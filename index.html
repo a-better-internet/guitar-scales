@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Guitar Scales 2</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pentatonic Scale Visualizer - Expanded Library</title>
+    <style>
+        /* --- EXACT BASELINE CSS (From Approved Version) --- */
+        :root {
+            --string-color: #a0a0a0;
+            --fret-color: #b0b0b0;
+            --note-bg: #ffae00; /* Amber color */
+            --root-bg: #000000;
+            --text-color: #000000;
+            --root-text-color: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+
+        /* Controls */
+        .controls {
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        /* Adjusted select slightly to handle the groups, but kept dimensions similar to baseline */
+        select {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+        }
+
+        /* Fretboard Layout */
+        .fretboard-container {
+            background: white;
+            padding: 20px 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        .fretboard {
+            display: grid;
+            /* REVERTED: Back to 60px for the first column */
+            grid-template-columns: 60px repeat(12, 60px); 
+            grid-template-rows: repeat(6, 50px); 
+            position: relative;
+            user-select: none;
+        }
+
+        /* Fret Numbers */
+        .fret-numbers {
+            display: grid;
+            /* REVERTED: Back to 60px */
+            grid-template-columns: 60px repeat(12, 60px);
+            margin-bottom: 10px;
+            padding-left: 0; 
+        }
+        .fret-num {
+            text-align: center;
+            font-weight: bold;
+            color: #555;
+            background: #e0e0e0;
+            border-radius: 4px;
+            width: 30px;
+            margin: 0 auto;
+        }
+        .fret-num.hidden {
+            visibility: hidden;
+        }
+
+        /* Strings and Frets */
+        .string-label-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-right: 10px;
+            z-index: 10; 
+        }
+
+        /* Tuning Dropdowns - REVERTED to Baseline Styling */
+        .tuning-select {
+            appearance: none;
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 1rem;
+            text-align: center;
+            width: 100%; /* Fits the 60px cell */
+            cursor: pointer;
+        }
+        .tuning-select:hover {
+            background-color: #555;
+        }
+
+        .fret-cell {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 4px solid var(--fret-color); 
+        }
+        
+        .fret-cell.fret-0 {
+            border-right: 8px solid #333;
+            background-color: #f9f9f9;
+        }
+
+        .string-line {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background-color: var(--string-color);
+            z-index: 1;
+            box-shadow: 0 2px 2px rgba(0,0,0,0.2);
+            pointer-events: none; 
+        }
+
+        .note-marker {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background-color: var(--note-bg);
+            color: var(--text-color);
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            opacity: 0; 
+            transition: opacity 0.2s;
+        }
+
+        .note-marker.visible {
+            opacity: 1;
+        }
+
+        .note-marker.root {
+            background-color: var(--root-bg);
+            color: var(--root-text-color);
+            border-radius: 6px; 
+            border: 2px solid white;
+        }
+
+        .inlay {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 50%;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <label>
+            <strong>Key (Root):</strong>
+            <select id="rootSelect"></select>
+        </label>
+        <label>
+            <strong>Scale Type:</strong>
+            <select id="scaleSelect">
+                <optgroup label="Pentatonic & Blues">
+                    <option value="major-pent">Major Pentatonic</option>
+                    <option value="minor-pent">Minor Pentatonic</option>
+                    <option value="blues">Blues Scale</option>
+                </optgroup>
+                <optgroup label="Standard Scales">
+                    <option value="major">Major (Ionian)</option>
+                    <option value="minor">Natural Minor (Aeolian)</option>
+                    <option value="harmonic-minor">Harmonic Minor</option>
+                </optgroup>
+                <optgroup label="The Modes">
+                    <option value="dorian">Dorian</option>
+                    <option value="phrygian">Phrygian</option>
+                    <option value="lydian">Lydian</option>
+                    <option value="mixolydian">Mixolydian</option>
+                    <option value="locrian">Locrian</option>
+                </optgroup>
+            </select>
+        </label>
+    </div>
+
+    <div class="fretboard-container">
+        <div class="fret-numbers">
+            <div class="fret-num hidden"></div> <div class="fret-num">0</div>
+            <div class="fret-num">1</div>
+            <div class="fret-num">2</div>
+            <div class="fret-num">3</div>
+            <div class="fret-num">4</div>
+            <div class="fret-num">5</div>
+            <div class="fret-num">6</div>
+            <div class="fret-num">7</div>
+            <div class="fret-num">8</div>
+            <div class="fret-num">9</div>
+            <div class="fret-num">10</div>
+            <div class="fret-num">11</div>
+            <div class="fret-num">12</div>
+        </div>
+        
+        <div id="fretboard" class="fretboard"></div>
+    </div>
+
+    <script>
+        // --- Music Theory Data ---
+        const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        
+        // Default Standard Tuning
+        const defaultTuning = ['E', 'B', 'G', 'D', 'A', 'E']; 
+        
+        // Scale Formulas (Expanded List)
+        const scales = {
+            // Pentatonic
+            'major-pent': [0, 2, 4, 7, 9],
+            'minor-pent': [0, 3, 5, 7, 10],
+            'blues': [0, 3, 5, 6, 7, 10], 
+            
+            // Standard
+            'major': [0, 2, 4, 5, 7, 9, 11], 
+            'minor': [0, 2, 3, 5, 7, 8, 10], 
+            'harmonic-minor': [0, 2, 3, 5, 7, 8, 11],
+            
+            // Modes
+            'dorian': [0, 2, 3, 5, 7, 9, 10],
+            'phrygian': [0, 1, 3, 5, 7, 8, 10],
+            'lydian': [0, 2, 4, 6, 7, 9, 11],
+            'mixolydian': [0, 2, 4, 5, 7, 9, 10],
+            'locrian': [0, 1, 3, 5, 6, 8, 10]
+        };
+
+        // --- DOM Elements ---
+        const fretboardDiv = document.getElementById('fretboard');
+        const rootSelect = document.getElementById('rootSelect');
+        const scaleSelect = document.getElementById('scaleSelect');
+
+        // --- Initialization ---
+        function init() {
+            // Populate Root Selector
+            notes.forEach(note => {
+                const option = document.createElement('option');
+                option.value = note;
+                option.textContent = note;
+                if(note === 'G') option.selected = true; 
+                rootSelect.appendChild(option);
+            });
+
+            buildBoard();
+            updateBoard();
+
+            // Global Event Listeners
+            rootSelect.addEventListener('change', updateBoard);
+            scaleSelect.addEventListener('change', updateBoard);
+        }
+
+        // --- Build the Grid ---
+        function buildBoard() {
+            fretboardDiv.innerHTML = '';
+
+            // Create 6 rows (strings)
+            for (let rowIndex = 0; rowIndex < 6; rowIndex++) {
+                
+                // 1. Tuning Dropdown Cell (Leftmost column)
+                const labelCell = document.createElement('div');
+                labelCell.className = 'string-label-cell';
+                labelCell.style.gridRow = rowIndex + 1;
+                labelCell.style.gridColumn = 1;
+
+                // Create the dropdown for this string
+                const tuningSelect = document.createElement('select');
+                tuningSelect.className = 'tuning-select';
+                tuningSelect.id = `tuning-${rowIndex}`; 
+                
+                // Populate tuning options (Chromatically)
+                notes.forEach(note => {
+                    const opt = document.createElement('option');
+                    opt.value = note;
+                    opt.textContent = note;
+                    if(note === defaultTuning[rowIndex]) opt.selected = true;
+                    tuningSelect.appendChild(opt);
+                });
+
+                // When tuning changes, update the board
+                tuningSelect.addEventListener('change', updateBoard);
+
+                labelCell.appendChild(tuningSelect);
+                fretboardDiv.appendChild(labelCell);
+
+
+                // 2. Frets (0 to 12)
+                for (let fret = 0; fret <= 12; fret++) {
+                    const cell = document.createElement('div');
+                    cell.className = `fret-cell fret-${fret}`;
+                    cell.style.gridRow = rowIndex + 1;
+                    cell.style.gridColumn = fret + 2; 
+                    
+                    // Add String Line
+                    const line = document.createElement('div');
+                    line.className = 'string-line';
+                    cell.appendChild(line);
+
+                    // Add Note Marker
+                    const marker = document.createElement('div');
+                    marker.className = 'note-marker';
+                    marker.id = `note-${rowIndex}-${fret}`; 
+                    cell.appendChild(marker);
+
+                    // Add Inlays
+                    if (rowIndex === 2 || rowIndex === 3) { 
+                        if ([3, 5, 7, 9].includes(fret) && rowIndex === 3) {
+                            addInlay(cell, 'center'); 
+                        }
+                        if (fret === 12) {
+                            if (rowIndex === 2) addInlay(cell, 'top');
+                            if (rowIndex === 4) addInlay(cell, 'bottom');
+                        }
+                    }
+
+                    fretboardDiv.appendChild(cell);
+                }
+            }
+        }
+
+        // Helper for Inlays
+        function addInlay(parent, pos) {
+            const dot = document.createElement('div');
+            dot.className = 'inlay';
+            if(pos === 'top') dot.style.top = '-10px';
+            if(pos === 'bottom') dot.style.bottom = '30px';
+            if(pos === 'center') {
+                dot.style.top = '-25px'; 
+            }
+            parent.appendChild(dot);
+        }
+
+        // --- Logic: Calculate and Render Scale ---
+        function updateBoard() {
+            const root = rootSelect.value;
+            const scaleType = scaleSelect.value;
+            const rootIndex = notes.indexOf(root);
+            
+            // 1. Calculate target scale notes
+            const scaleNotes = scales[scaleType].map(interval => {
+                return notes[(rootIndex + interval) % 12];
+            });
+
+            // 2. Iterate over every string row
+            for (let rowIndex = 0; rowIndex < 6; rowIndex++) {
+                
+                // Get the CURRENT tuning for this string from the dropdown
+                const tuningSelect = document.getElementById(`tuning-${rowIndex}`);
+                const openNote = tuningSelect.value;
+                const stringStartNoteIndex = notes.indexOf(openNote);
+
+                // Update every fret on this string
+                for (let fret = 0; fret <= 12; fret++) {
+                    const currentNoteIndex = (stringStartNoteIndex + fret) % 12;
+                    const currentNoteName = notes[currentNoteIndex];
+                    
+                    const marker = document.getElementById(`note-${rowIndex}-${fret}`);
+
+                    if (scaleNotes.includes(currentNoteName)) {
+                        marker.textContent = currentNoteName;
+                        marker.classList.add('visible');
+                        
+                        if (currentNoteName === root) {
+                            marker.classList.add('root');
+                        } else {
+                            marker.classList.remove('root');
+                        }
+                    } else {
+                        marker.classList.remove('visible');
+                        marker.classList.remove('root');
+                    }
+                }
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
