@@ -1,6 +1,6 @@
-# SPEC: Neckmap (guitar scale visualizer, v2)
+# SPEC: Neckmap (guitar scale visualizer, v3)
 
-Status: **Approved by the user and built (v2).** See §12 for build notes and deviations.
+Status: **v3 draft (trimmed), awaiting approval.** v2 was approved and built (§12). v3 adds the "Aurora" palette, a cool slate theme, marker animation, a sticky glass header, and glossy markers with a root glow (D21–D24, D28, D29). Dropdowns stay native everywhere (D11). Nothing in v3 gets built until the user approves.
 Scope: the single file `index.html`, with no build step, no frameworks, and no network access at runtime (it must work from `file://`). See `CLAUDE.md`.
 
 ---
@@ -28,7 +28,7 @@ Scope: the single file `index.html`, with no build step, no frameworks, and no n
 
 - PWA, service worker, native apps, accounts, backend, analytics.
 - Sound of any kind (it is in the backlog).
-- Share links and left-handed mode (backlog).
+- Bottom-sheet pickers, share links, left-handed mode, tap-to-highlight, key stepper arrows, colour-by-interval and an ebony fingerboard (all backlog, §9).
 - Instruments other than 6-string guitar.
 - Locking the physical screen orientation (iOS Safari can't). We change the layout instead.
 
@@ -48,7 +48,7 @@ Scope: the single file `index.html`, with no build step, no frameworks, and no n
 | D8 | In this build: **label modes** (Notes / Intervals / Degrees) and the **expanded scale library** (§7). Everything else in §9 goes to the backlog. | The user's answer to Q5. |
 | D9 | 30 tuning presets (§6). Choosing a preset sets all six string selects. Preset matching compares pitch classes only. If a hand edit produces an exact preset, that preset is selected. Anything else shows **"Custom"**. | Requirement 2 and the user's answer to Q6. "Custom" never shows when the strings match a preset. |
 | D10 | The per-string selects use one fixed spelling: **C C# D Eb E F F# G Ab A Bb B** (flats, except F# and C#). Preset option text uses each tuning's conventional names (for example "Drop C# — C# G# C# F# A# D#"). | The selects stay predictable, and the preset names stay idiomatic. The two may differ. That is intended. |
-| D11 | **(proposed)** Use native `<select>` elements restyled with `appearance:none`, 44px minimum height, 16px text, and `<optgroup>` for the presets. | Native pickers work best on touch and are accessible for free. |
+| D11 | Use native `<select>` elements restyled with `appearance:none`, 44px minimum height, 16px text, and `<optgroup>` for the presets. | Native pickers work best on touch and are accessible for free. Reconfirmed by the user in v3: native dropdowns stay everywhere, including the per-string pegs. |
 | D12 | **(proposed)** Compressed realistic fret spacing (§7). Equal spacing takes over when frets get too narrow. | It looks like a real neck without hurting readability. |
 | D13 | Rosewood fingerboard in both themes, with pearl inlays. | The user's answer to Q7. |
 | D14 | Three theme modes: System (the default), Light and Dark. The choice persists. Themes swap CSS variables only. | Requirement 4 and `CLAUDE.md`. |
@@ -58,6 +58,12 @@ Scope: the single file `index.html`, with no build step, no frameworks, and no n
 | D18 | **(proposed)** One mutable state object, `app`. Constant data tables (`NOTES`, `SCALES`, `TUNINGS`) are module-level `const`s. This is allowed under `CLAUDE.md`'s "one state object" rule, because they are data, not state. | Clarifies the rule for the builder. |
 | D19 | The root is a rounded square. Other notes are circles. | Colour-blind-safe shape difference (`CLAUDE.md`). |
 | D20 | Fix the document: one `<!DOCTYPE html>`, one `<html lang="en">`/`<head>`/`<body>`, charset, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<meta name="color-scheme" content="light dark">`, and a `<label>` for every control. | The current structure is invalid. `viewport-fit` is needed for notched phones. |
+| D21 | **"Aurora" marker palette.** Scale notes: mint `#6ee7b7` with text `#052e1f` (9.72:1). Root: violet `#7c3aed` with white text (5.70:1), and a 2px `#ede9fe` ring. These replace the old yellow and red everywhere: board markers, scale-strip chips, logo and theme accent. | The user's choice in v3. |
+| D22 | **Accent colour.** Light: `#6d28d9` with white text (7.10:1). Dark: `#c4b5fd` with `#2e1065` text (8.25:1). | The user's choice in v3. |
+| D23 | **Cool slate chrome.** Near-white cool greys in light, deep slate-navy in dark, with the exact tokens in §7. The rosewood board stays in both themes (D13). Ebony goes to the backlog. | The user's choice in v3. They did not pick ebony. |
+| D24 | **Two SVG layers.** A static board layer, rebuilt only when the geometry changes, and a marker layer of 96 fixed slots (6 strings × 16 frets), keyed by string and fret and updated in place. Markers fade and scale in and out in 180ms. No animation under `prefers-reduced-motion`. | Lets markers animate. A key, scale, tuning, label or spelling change no longer rebuilds the whole SVG (the reviewer's proposal, §12). A rebuild clears the slots' last-drawn cache, so every slot is redrawn (§7). |
+| D28 | **Sticky glass header** in the portrait and wide layouts: `position: sticky; top: 0`, a translucent surface with `backdrop-filter: blur(14px) saturate(140%)`, and a solid `--surface` fallback when `backdrop-filter` isn't supported. Short landscape keeps its 44px bar, styled the same, but **not** sticky: that layout fits on one screen. | The user's choice in v3. The controls and theme stay in reach while scrolling a long portrait board. |
+| D29 | **Glossy markers and a root glow** (§7). The text keeps AA contrast, and the root stays visibly a rounded square. | The user's choice in v3. |
 
 ## 5. Requirement 1: orientation
 
@@ -175,15 +181,67 @@ A disabled **Custom** option is shown and selected only while the strings match 
 - **Open-string column:** before the nut, with the background slightly lightened, so open notes read as "open".
 - **Spacing:** `pos(n) = 0.5·n/15 + 0.5·(1 − 2^(−n/12)) / (1 − 2^(−15/12))`. This makes fret 15 about 67% the width of fret 1 (true spacing gives 45%). **If the narrowest fret space would be under marker diameter + 6px, the board switches to equal spacing.** In practice, most landscape phones get equal spacing. If even equal spacing can't meet the minimum, the board's container scrolls horizontally (never the page).
 
-**Markers and readability:**
-- Marker diameter is `clamp(28px, …, 36px)`: 28px on short landscape phones, 32px in portrait phones, 36px on desktop. Labels are 13–16px bold.
-- Each marker has a 1px outline so it stands out against the dark wood. All text, including marker labels, meets WCAG AA (4.5:1) in both themes.
-- Body text and every `<select>` are at least 16px on phones (no iOS zoom on focus). Every control is at least 44×44px. Note markers are not interactive in this build.
-- Spacing uses `clamp()`/`min()` so layouts don't jump between breakpoints.
+**Colour tokens (v3, D21–D23).** All colours are CSS custom properties. Ratios are WCAG contrast ratios, computed from the hex values.
 
-**Theme:** colours are CSS variables on `:root`, and `[data-theme="dark"]` overrides them. The 3-state segmented toggle (System / Light / Dark) persists. System mode follows the OS live. Colour transitions are 150ms and are switched off under `prefers-reduced-motion`.
+| Token | Light | Dark | Contrast checks |
+|---|---|---|---|
+| `--bg` | `#f1f5f9` | `#0b1220` | text on it: 16.30 / 15.19 |
+| `--bg-glow` | `#f8fafc` | `#111a2e` | decorative page gradient |
+| `--surface` (cards, settings panel) | `#ffffff` | `#131c2e` | text 17.85 / 13.81; muted 7.58 / 6.64 |
+| `--surface-2` (fields, rows) | `#e9eef5` | `#1b2538` | text 15.31 / 12.45; muted 6.50 / 5.99 |
+| `--text` | `#0f172a` | `#e2e8f0` | see above |
+| `--muted` | `#475569` | `#94a3b8` | on bg: 6.92 / 7.30 |
+| `--border` (decorative dividers only) | `#cbd5e1` | `#2c3a52` | non-essential |
+| `--control-border` | `#64748b` | `#7c8aa3` | on surface 4.76 / 4.88; on surface-2 4.08 / 4.40 (needs 3:1) |
+| `--accent` / `--on-accent` | `#6d28d9` / `#ffffff` | `#c4b5fd` / `#2e1065` | 7.10 / 8.25; accent as text: 6.49 on bg (L), 9.22 on surface (D) |
+| `--focus` (2px ring) | `#6d28d9` | `#c4b5fd` | 7.10 on surface / 9.22 on surface |
+| `--peg-bg` / `--peg-text` | `#1e293b` / `#f1f5f9` | `#2a3650` / `#e2e8f0` | 13.35 / 9.78 |
+| `--fretnum` / `--fretnum-strong` | `#475569` / `#0f172a` | `#94a3b8` / `#e2e8f0` | on surface 7.58 / 6.64 at minimum |
+| `--header-glass` | `rgba(255,255,255,.80)` | `rgba(19,28,46,.80)` | worst case at 80% over any content: 11.8 (L, over rosewood) / 7.32 (D, over white) |
+| `--scrim` | `rgba(15,23,42,.45)` | `rgba(2,6,23,.60)` | — |
+| `--note-bg` / `--note-text` | `#6ee7b7` / `#052e1f` | same | 9.72 |
+| `--root-bg` / `--root-text` | `#7c3aed` / `#ffffff` | same | 5.70 |
+| `--root-ring` | `#ede9fe` | same | 13.49 against the rosewood (violet alone is 2.31, so the ring does the separating) |
+| `--root-glow` | `#a78bfa` | same | decorative |
+| `--chip-edge` (light only) | `#047857` | — | 5.48 on white. Mint alone is 1.52 on white, so light-mode note chips get a 1px edge |
 
-**Chrome:** a compact header with "Neckmap", the theme toggle and a settings button (spelling override). A system font stack, no web fonts.
+The marker tokens are the same in both themes because the board is rosewood in both. The `--header-glass` alpha must never drop below .80.
+
+**Markers:**
+- Marker diameter is `clamp(28px, …, 36px)` (D-B2 applies). Labels are 13–16px bold.
+- Non-root markers are mint circles with a 1px `rgba(5,46,31,.35)` edge. Roots are violet rounded squares (`rx` = 22% of the size) with a 2px `--root-ring` stroke.
+- **Gloss (D29):** gradients are defined once in the board layer's `<defs>` and shared by every marker.
+  - Circles: a white highlight ellipse in the top 45% of the circle, at up to 40% opacity, plus a bottom shade of up to 12% black. Worst cases for the text are 11.43 and 7.46. A lighter mint only raises the contrast with dark text.
+  - Roots: the highlight is confined to the top 30% of the square, at up to 25% white. **Over the text's bounding box the white overlay is at most 8%** (4.97:1, where 10% would give 4.77 and 15% would fail at 4.34). The bottom shade is up to 20% black (7.88).
+- **Root glow (D29):** one static SVG filter (`feGaussianBlur`, `stdDeviation` ≤ 2, of the shape's alpha, flooded `--root-glow` at 60%, merged under the graphic), applied only to root squares.
+  - The glow reaches at most 4px beyond the ring. That is less than the 6px minimum gap between markers, so it never touches a neighbour's text.
+  - The ring is painted above the glow and stays crisp, so the corners still read as square. There is no glow on circles and no pulsing.
+- Body text and every `<select>` are at least 16px on phones. Every control is at least 44×44px. Note markers are not interactive in this build.
+
+**Board layers and animation (D24):**
+- The `<svg>` holds `<defs>`, then `<g id="layer-board">` (wood, grain, inlays, nut, frets, strings, fret numbers), then `<g id="layer-markers">`.
+- **Geometry key:** `layout | width | height | S | F | m | spacing kind`. `render()` → `ensureBoard(g)` rebuilds the whole SVG (board plus empty slots) **only when the key changes** (rotation, resize, or the ResizeObserver). Then `updateMarkers(notes)` runs. This is still the single `render()` path.
+- **Marker slots:** 96 `<g class="slot" data-string="1–6" data-fret="0–15" transform="translate(x y)" aria-hidden="true">`. Each contains `<g class="mk">` holding the circle, the root square, their gloss overlays and the `<text>`.
+  - `updateMarkers` sets `.on` / `.root`, the text and the font size, and touches only slots whose values changed.
+  - `updateMarkers` compares against a per-slot cache of what was last drawn. **`ensureBoard` clears that cache whenever it rebuilds**, so after a geometry change every slot is redrawn from state, never skipped as "unchanged".
+  - The board's ResizeObserver calls `render()` only when the board wrap's **width** changes (as v2 does). Height changes, such as the scale strip growing on a scale change, never trigger a rebuild.
+  - A marker "shows" (in every AC) when its slot has `.on`.
+- **Motion:** `.mk` animates `opacity` 0→1 and `transform: scale(.6)`→`scale(1)` (`transform-box: fill-box; transform-origin: center`) in **180ms**, easing out. Off slots end at opacity 0 and then `visibility: hidden`.
+  - Root ↔ non-root changes crossfade the two shapes. A label change on a marker that stays visible swaps instantly.
+  - A geometry rebuild shows markers in their final state, with no animation.
+  - Theme changes only swap CSS variables. No layer is rebuilt.
+  - Under `prefers-reduced-motion: reduce`, every one of these transitions is `0s`.
+
+**Sticky glass header (D28):**
+- Portrait and wide layouts: `position: sticky; top: 0; z-index: 5`, `padding-top: max(8px, env(safe-area-inset-top))`, a `--header-glass` background, `backdrop-filter: blur(14px) saturate(140%)` (plus `-webkit-`), and a hairline `--border` bottom edge.
+- `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))` → a solid `--surface` background.
+- A ResizeObserver writes the header height to `--header-h`, and `html { scroll-padding-top: calc(var(--header-h) + 8px) }`, so focused or scrolled-to elements never sit under it.
+- Short landscape keeps its existing 44px summary bar (the §5 budget is unchanged) with the same glass styling. **It is not sticky** (`position: static`): that layout fits on one screen, so there is nothing to scroll past.
+- **Z-order:** header 5 (enough to sit above the board while sticky), panel scrim 10, settings panel 20. When the short-landscape panel is open, the header sits **below** the scrim and stays inert (D-B6).
+
+**Theme:** `:root` holds the light tokens and `[data-theme="dark"]` overrides them. The 3-state segmented toggle (System / Light / Dark) persists, and System mode follows the OS live. Colour transitions are 150ms and are switched off under `prefers-reduced-motion`. The pre-paint theme script (D-B7) is unchanged.
+
+**Chrome:** the sticky header holds the logo (rosewood tile with a mint dot and a violet square, D21), "Neckmap" and the theme toggle. The spelling control stays in the controls card (D-B1). A system font stack, no web fonts.
 
 ## 8. Fret count: 15
 
@@ -198,24 +256,30 @@ A disabled **Custom** option is shown and selected only while the strings match 
 1. An upright portrait board that works with any tuning (the core differentiator).
 2. Label modes: Notes / Intervals / Degrees. (S)
 3. Expanded, correctly spelled scale library (19 scales). (S)
+4. v3 polish: the Aurora palette, slate chrome, animated markers, a sticky glass header, and glossy markers. (M)
 
 **Backlog (ranked):**
 
 | Rank | Feature | Effort |
 |---|---|---|
 | 1 | Tap to hear: Web Audio pluck at the correct octave, using the §6 octaves | M |
-| 2 | Root drone (long-press the root) | S, after #1 |
-| 3 | Share link: URL hash encodes key, scale, tuning and options | S |
-| 4 | Left-handed mode (mirrored board) | S |
-| 5 | Rotate-labels toggle for users with rotation lock on who hold the phone sideways | S |
-| 6 | Position filter (CAGED or 3-notes-per-string boxes) | M |
-| 7 | Chord-tone overlay (for example, V7 tones inside the scale) | M |
-| 8 | Reverse scale finder (tap notes, list the scales that fit) | M |
-| 9 | Saved custom tunings | S |
-| 10 | Quiz / ear-training mode | M |
-| 11 | Fret-range setting (12 / 15 / 24) | S |
-| 12 | Other instruments (7-string, bass, ukulele) | M |
-| 13 | Export the board as PNG/SVG | S |
+| 2 | **Tap a note to highlight:** every instance of that pitch class gets emphasis; tap again to clear. Cheap once D24's slots exist | S |
+| 3 | Root drone (long-press the root) | S, after #1 |
+| 4 | Share link: URL hash encodes key, scale, tuning and options | S |
+| 5 | **Key stepper arrows:** ◀ ▶ beside Key, stepping by semitone and following the spelling rules | S |
+| 6 | Left-handed mode (mirrored board) | S |
+| 7 | **Colour-by-interval:** each interval gets its own colour from a colour-blind-safe set. The root keeps its square shape (D19) | S |
+| 8 | Rotate-labels toggle for users with rotation lock on who hold the phone sideways | S |
+| 9 | Position filter (CAGED or 3-notes-per-string boxes) | M |
+| 10 | Chord-tone overlay (for example, V7 tones inside the scale) | M |
+| 11 | Reverse scale finder (tap notes, list the scales that fit) | M |
+| 12 | Saved custom tunings | S |
+| 13 | Quiz / ear-training mode | M |
+| 14 | Fret-range setting (12 / 15 / 24) | S |
+| 15 | **Ebony fingerboard** (a wood option, or for the dark theme). Marker contrast must be re-checked against it | S |
+| 16 | Other instruments (7-string, bass, ukulele) | M |
+| 17 | Export the board as PNG/SVG | S |
+| 18 | **Bottom-sheet pickers on phones** for Tuning, Key and Scale. Specified in the v3 draft, then dropped when the user kept native dropdowns. **Needs a CLAUDE.md rule change** (it currently requires real `<select>`s) | M |
 
 ## 10. Acceptance criteria
 
@@ -236,10 +300,10 @@ Unless a test says otherwise, it starts from the D15 defaults (Standard, A, Mino
 
 **Readability and accessibility**
 10. Every select, button and toggle is at least 44×44 CSS px. Every `<select>` has a computed font-size of at least 16px.
-11. Contrast is at least 4.5:1 in Light and Dark for marker labels (root and non-root), fret numbers, and control text (axe-core or script).
-12. In every label mode, the root marker is a rounded square and the other markers are circles.
+11. Contrast is at least 4.5:1 in Light and Dark for every text pair in the §7 token table: marker labels (mint `#6ee7b7`/`#052e1f` and violet `#7c3aed`/white), fret numbers, control text, and accent buttons (axe-core plus a script over the computed colours). Control borders and the focus ring are at least 3:1 against their background. No `#f4b942`, `#b3261e` or other v2 cream or brown token remains in the CSS or in the logo.
+12. In every label mode, the root marker is a rounded square with a 2px `#ede9fe` ring, and the other markers are circles.
 13. axe-core reports no serious or critical violations. Every control has a `<label>` or `aria-label`.
-14. Under `prefers-reduced-motion: reduce`, no transitions or animations run.
+14. Under `prefers-reduced-motion: reduce`, no transitions or animations run. The marker and theme transitions all compute to `0s`, and the final state is applied in the same frame as the change.
 
 **Tunings**
 15. Choose Drop D: the string selects read D A D G B E (string 6 → 1). String 6 fret 5 shows G.
@@ -274,9 +338,40 @@ Unless a test says otherwise, it starts from the D15 defaults (Standard, A, Mino
 **Process**
 37. Before-and-after Playwright screenshots: desktop, phone portrait and phone landscape, each in Light and Dark (`CLAUDE.md`).
 
+**Palette, gloss and glow (v3)**
+
+38. In both themes: non-root marker shapes compute to fill `#6ee7b7` with text `#052e1f`. Root squares compute to `#7c3aed` with `#ffffff` text and a 2px `#ede9fe` stroke. Scale-strip chips and the logo use the same colours.
+39. The computed `:root` token values in Light and Dark equal the §7 token table exactly, and a script recomputes every listed ratio at or above its listed value. `--header-glass` alpha ≥ .80.
+40. **Gloss contrast, computed.** A script reads the gloss and shade gradients' stops from the DOM (offset, colour, opacity). It composites each stop that overlaps the text band (the middle 50% of the marker's height) over the marker fill, and computes the contrast with the marker's text colour. The worst case is at least 4.5:1 for both mint and violet. This implies a root white alpha of at most .08 over the text band (§7).
+41. **Glow, objective.**
+    - Only root squares carry the glow filter.
+    - Each root's shape and its ring are `<rect>` elements (not circles) with `rx` ≤ 25% of their width.
+    - The glow filter's `feGaussianBlur` has `stdDeviation` ≤ 2, and its filter region extends no more than 4px beyond the shape on each side (from `x`/`y`/`width`/`height` in user-space units).
+    - The ring is painted after the glow.
+    - No CSS animation or transition targets the glow.
+
+**Layers and animation (v3)**
+
+42. The `<svg>` contains exactly one `#layer-board` and one `#layer-markers`. `#layer-markers` contains exactly 96 `.slot` elements with unique (`data-string` 1–6, `data-fret` 0–15) pairs.
+43. **No full rebuild.** Standard, A, Minor pentatonic at 390×844 and 1440×900. Hold references to the `<svg>`, `#layer-board` and all 96 slots, and attach a MutationObserver (subtree) to `#layer-board`. Then change, one at a time: key A → C, scale → Dorian, preset → Drop D, peg string 1 → D, labels → Intervals, spelling → ♭, theme → Dark. After each change, every reference is identical (`===`) and the observer has recorded zero mutations. This holds even when the scale strip changes height, because the ResizeObserver reacts only to width (§7).
+44. **Geometry rebuild.** Standard, A, Minor pentatonic. Resize 390×844 → 844×390. `#layer-board` is replaced. The new `.slot.on` count equals the pre-resize count (every marker is drawn, none skipped by the cache), and string 6 fret 5 shows A as a root square. No transition is running.
+45. **Motion on.** Standard, Minor pentatonic, key A → C. `.mk` has a computed `transition-duration` of 180ms (±20) for `opacity` and `transform`. A slot turning on ends at opacity 1 and scale 1. A slot turning off ends at opacity 0 with `visibility: hidden`.
+46. **Motion off.** The same change under `prefers-reduced-motion: reduce`: the computed durations are `0s`, and the final opacities are read correctly synchronously after the change.
+
+**Sticky header (v3)**
+
+47. At 390×844 and 1440×900, after scrolling to the bottom of the page, the header is `position: sticky` and its bounding rect top is 0. It is fully visible.
+48. In the same state, Tab through every focusable control. Each focused element's rect top is ≥ the header's rect bottom. `scroll-padding-top` ≥ the header's height.
+49. The stylesheet contains the `@supports not (backdrop-filter …)` fallback that sets the header background to `--surface`. Where it is supported, the computed `backdrop-filter` includes `blur(`.
+50. At 844×390 and 640×360, the bar is exactly 44px tall (excluding the safe-area inset), and AC9 still passes.
+
+**Retired:** AC51–63 (bottom-sheet pickers) were dropped in v3 when the user kept native dropdowns. The numbers are not reused.
+
 ## 11. Open Questions
 
-None blocking. The user has answered Q1–Q9 (recorded as D1–D3, D6–D9, D13, D15 and D16). Decisions marked **(proposed)** stand unless the user objects when approving.
+None blocking. The v2 answers are recorded as D1–D20, and the v3 choices as D21–D24, D28 and D29. Native dropdowns stay (D11). D25–D27 and D30 are retired. Decisions marked **(proposed)** stand unless the user objects.
+
+1. **Rotating the phone.** Should the markers animate across a layout change? Default: **no, rebuild instantly** (D24). Animating across a geometry change looks like a jump.
 
 ## 12. Build notes (v2, after review)
 
@@ -294,4 +389,8 @@ Built by a single builder, then checked by the `reviewer` subagent. Its findings
 - **D-B9. `ResizeObserver` on the board container** re-lays out the board when scrollbars appear or disappear.
 - **D-B10. A `selfTest()` runs at load** and `console.assert`s the tuning table (AC20) and every scale formula (AC28). It logs only on failure.
 
-**Still open / backlog:** WebKit (Safari) testing on a real iPhone, including safe-area insets on a notched phone; everything in §9's backlog; the reviewer's alternative (split the SVG into a static layer and a marker layer that is patched in place) is worth doing when tap-to-hear lands.
+**Still open / backlog:** WebKit (Safari) testing on a real iPhone, including safe-area insets on a notched phone; everything in §9's backlog. The reviewer's proposed split into a static board layer and a marker layer is now in scope as D24.
+
+**WebKit verification plan:** after the v3 build, the user tests Neckmap on a real iPhone (Safari) and sends screenshots: portrait, landscape (notch and safe areas), Light and Dark, the native pickers, and marker animation with Reduce Motion on and off. Any defects go back to the builder, and the results are recorded here. Until then, WebKit is unverified, and AC2's WebKit part stays open.
+
+**v3:** not built yet. Its build notes will go here.
