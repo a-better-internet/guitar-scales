@@ -1,6 +1,6 @@
 # SPEC: Neckmap (guitar scale visualizer, v3)
 
-Status: **v3 draft (trimmed), awaiting approval.** v2 was approved and built (§12). v3 adds the "Aurora" palette, a cool slate theme, marker animation, a sticky glass header, and glossy markers with a root glow (D21–D24, D28, D29). Dropdowns stay native everywhere (D11). Nothing in v3 gets built until the user approves.
+Status: **v3 approved and built** (build notes in §12). v2 was approved and built before it. v3 adds the "Aurora" palette, a cool slate theme, marker animation, a sticky glass header, and glossy markers with a root glow (D21–D24, D28, D29). Dropdowns stay native everywhere (D11).
 Scope: the single file `index.html`, with no build step, no frameworks, and no network access at runtime (it must work from `file://`). See `CLAUDE.md`.
 
 ---
@@ -393,4 +393,17 @@ Built by a single builder, then checked by the `reviewer` subagent. Its findings
 
 **WebKit verification plan:** after the v3 build, the user tests Neckmap on a real iPhone (Safari) and sends screenshots: portrait, landscape (notch and safe areas), Light and Dark, the native pickers, and marker animation with Reduce Motion on and off. Any defects go back to the builder, and the results are recorded here. Until then, WebKit is unverified, and AC2's WebKit part stays open.
 
-**v3:** not built yet. Its build notes will go here.
+## 13. Build notes (v3, after review)
+
+Built by a single builder and checked by the `reviewer` subagent. Its findings were fixed as listed below. Playwright on Chromium covers all 34 v2 checks plus AC38–50, all passing. AC9 now also requires no horizontal scroll inside the board at 844×390 and 640×360. axe-core reports no violations at 1440×900, 390×844 and 844×390 in both themes. Comparison screenshots (v2 vs v3, Light and Dark, for phone landscape, phone portrait and desktop) are in `docs/screenshots/v3-compare-*.png`. **WebKit is still unverified**, pending the user's iPhone test (§12).
+
+**Decisions made while building or reviewing:**
+- **D-B11. Full-bleed header.** The header now sits outside `.app` and cancels the body padding, including safe-area insets, so the glass spans the whole viewport. An inner wrapper keeps the content at 1240px max. The reason: inside the max-width column, page content showed beside the bar at 1440px.
+- **D-B12. `scrollbar-gutter: stable`** on `html`, except on short landscape, which never scrolls vertically and needs every pixel for D-B3. Without it, a classic desktop scrollbar appearing changed the board width and caused an unneeded rebuild (AC43).
+- **D-B13. No `.instant` class.** Slots inserted by a rebuild get their final classes before their first style resolution, so they never animate. The glow filter applies via CSS only to `.slot.root .mk-root`, not to all 96 squares. The SVG's CSS `drop-shadow` is replaced by two static offset rects in the board layer, so the whole board isn't re-rasterised on every marker animation frame (an iOS performance concern).
+- **D-B14. `transform-origin: 0 0`** instead of `transform-box: fill-box`. Slot contents are centred on the slot's local origin, which avoids Safari's bounding-box quirks. Verified: a marker mid-animation stays centred on its slot.
+- **D-B15. Marker text colour** crossfades over 180ms with the shapes, so a root ↔ non-root change never shows white text on mint.
+- **D-B16. Theme tokens only.** The glow flood, chip glow and marker shadow use tokens (`--root-glow`, `--marker-shadow`, `--board-shadow`). The logo's nut and strings moved from cream to slate tones. The tagline uses `--text` (at 85% opacity) so it holds contrast over the glass. The peg border is transparent, since the dark peg fill is itself the boundary.
+- **D-B17.** On short landscape, `--header-h` is `0px`, because that bar isn't sticky and needs no scroll padding.
+
+**Still open:** the real-iPhone (WebKit) check (§12). The reviewer's alternative, opacity-only fades with no scale, is held in reserve in case Safari shows jank.

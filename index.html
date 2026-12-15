@@ -21,54 +21,68 @@
    Light and dark swap only these variables. The fingerboard itself is
    rosewood in both themes (SPEC D13), so marker colours are shared.
    ===================================================================== */
+/* Light: cool slate (SPEC v3 §7 token table) */
 :root {
-  --bg: #f4eee6;
-  --bg-glow: #fbf7f1;
+  --bg: #f1f5f9;
+  --bg-glow: #f8fafc;
   --surface: #ffffff;
-  --surface-2: #f6f0e8;
-  --border: #e0d4c4;
-  --text: #22190f;
-  --muted: #5e5144;
-  --accent: #a84b14;
+  --surface-2: #e9eef5;
+  --border: #cbd5e1;            /* decorative dividers only */
+  --control-border: #64748b;    /* >= 3:1 on surface and surface-2 */
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #6d28d9;
   --on-accent: #ffffff;
-  --peg-bg: #2b2018;
-  --peg-bg-hover: #3d2e23;
-  --peg-text: #f7ecdd;
-  --fretnum: #5e5144;
-  --fretnum-strong: #22190f;
-  --shadow: 0 1px 2px rgba(60, 40, 20, .08), 0 10px 28px rgba(60, 40, 20, .12);
-  --scrim: rgba(34, 25, 15, .45);
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235e5144' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --focus: #6d28d9;
+  --peg-bg: #1e293b;
+  --peg-bg-hover: #334155;
+  --peg-text: #f1f5f9;
+  --fretnum: #475569;
+  --fretnum-strong: #0f172a;
+  --header-glass: rgba(255, 255, 255, .80);
+  --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 10px 30px rgba(15, 23, 42, .10);
+  --scrim: rgba(15, 23, 42, .45);
+  --chip-edge: #047857;         /* mint alone is 1.52:1 on white */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-  /* Board colours: identical in both themes (rosewood everywhere). */
-  --note-bg: #f4b942;
-  --note-text: #1e1404;
-  --note-ring: rgba(255, 244, 222, .75); /* light ring separates markers from dark wood */
-  --root-bg: #b3261e;
+  /* Board colours ("Aurora", SPEC D21): identical in both themes (rosewood everywhere). */
+  --note-bg: #6ee7b7;
+  --note-text: #052e1f;
+  --note-ring: rgba(5, 46, 31, .35);
+  --root-bg: #7c3aed;
   --root-text: #ffffff;
-  --root-ring: #fff3dc;
+  --root-ring: #ede9fe;
+  --root-glow: #a78bfa;
+  --marker-shadow: rgba(0, 0, 0, .35);
+  --board-shadow: rgba(0, 0, 0, .18);
 
+  --header-h: 60px;
   color-scheme: light;
 }
 
+/* Dark: deep slate-navy */
 [data-theme="dark"] {
-  --bg: #15110d;
-  --bg-glow: #221a14;
-  --surface: #211b16;
-  --surface-2: #2a231d;
-  --border: #3d332a;
-  --text: #f2e9dd;
-  --muted: #bcae9c;
-  --accent: #e8914f;
-  --on-accent: #1a0f06;
-  --peg-bg: #3b3028;
-  --peg-bg-hover: #4a3d33;
-  --peg-text: #f7ecdd;
-  --fretnum: #bcae9c;
-  --fretnum-strong: #f2e9dd;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .5);
-  --scrim: rgba(0, 0, 0, .6);
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23bcae9c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --bg: #0b1220;
+  --bg-glow: #111a2e;
+  --surface: #131c2e;
+  --surface-2: #1b2538;
+  --border: #2c3a52;
+  --control-border: #7c8aa3;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #c4b5fd;
+  --on-accent: #2e1065;
+  --focus: #c4b5fd;
+  --peg-bg: #2a3650;
+  --peg-bg-hover: #36446a;
+  --peg-text: #e2e8f0;
+  --fretnum: #94a3b8;
+  --fretnum-strong: #e2e8f0;
+  --header-glass: rgba(19, 28, 46, .80);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 12px 32px rgba(0, 0, 0, .55);
+  --scrim: rgba(2, 6, 23, .60);
+  --chip-edge: rgba(5, 46, 31, .35);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   color-scheme: dark;
 }
@@ -78,7 +92,12 @@
    ===================================================================== */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 8px);
+  scrollbar-gutter: stable; /* a scrollbar appearing must not change the board width (AC43) */
+}
 
 body {
   margin: 0;
@@ -109,7 +128,7 @@ body {
 
 button, select, input { font: inherit; color: inherit; }
 
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .app {
   max-width: 1240px;
@@ -122,11 +141,44 @@ button, select, input { font: inherit; color: inherit; }
 /* =====================================================================
    HEADER
    ===================================================================== */
-.header {
+.header { margin-bottom: 14px; }
+.header-inner {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 44px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/* Sticky glass header (SPEC D28): portrait and wide layouts only.
+   Full-bleed: it cancels the body padding (including safe-area insets). */
+.layout-portrait .header,
+.layout-wide .header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin:
+    calc(-1 * max(12px, env(safe-area-inset-top)))
+    calc(-1 * max(12px, env(safe-area-inset-right)))
+    14px
+    calc(-1 * max(12px, env(safe-area-inset-left)));
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    8px
+    max(12px, env(safe-area-inset-left));
+  background: var(--header-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--border);
+}
+.layout-portrait .header { margin-bottom: 12px; }
+.layout-short .header { margin-bottom: 6px; }
+.layout-short .header-inner { max-width: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .layout-portrait .header,
+  .layout-wide .header { background: var(--surface); }
 }
 
 .brand {
@@ -142,7 +194,8 @@ button, select, input { font: inherit; color: inherit; }
 .brand svg { flex: none; display: block; }
 
 .tagline {
-  color: var(--muted);
+  color: var(--text);
+  opacity: .85;
   font-size: .9375rem;
   white-space: nowrap;
   overflow: hidden;
@@ -155,9 +208,11 @@ button, select, input { font: inherit; color: inherit; }
   min-width: 0;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 12px;
-  background: var(--surface);
+  background: var(--header-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
   box-shadow: var(--shadow);
   font-weight: 600;
   text-align: left;
@@ -180,7 +235,7 @@ button, select, input { font: inherit; color: inherit; }
   display: inline-flex;
   max-width: 100%;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  box-shadow: inset 0 0 0 1px var(--control-border); /* inset so the control stays exactly 44px tall */
   border-radius: 12px;
 }
 .seg-opts label {
@@ -210,7 +265,7 @@ button, select, input { font: inherit; color: inherit; }
   transition: background-color .15s, color .15s;
 }
 .seg-opts input:checked + span { background: var(--accent); color: var(--on-accent); }
-.seg-opts input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.seg-opts input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
 .seg-opts .glyph { font-size: 1.125rem; line-height: 1; }
 
 /* =====================================================================
@@ -249,7 +304,7 @@ select {
   background-image: var(--chevron);
   background-repeat: no-repeat;
   background-position: right 14px center;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 12px;
   cursor: pointer;
   text-overflow: ellipsis;
@@ -281,7 +336,7 @@ select:hover { border-color: var(--accent); }
   position: relative;
   margin: 0 auto;
 }
-.board-inner svg { display: block; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .28)); }
+.board-inner svg { display: block; } /* board shadow is static SVG geometry, not a CSS filter (repaint cost) */
 
 /* Per-string tuning selects ("pegs"). No chevron: they must fit ~48px. */
 select.peg {
@@ -295,7 +350,7 @@ select.peg {
   color: var(--peg-text);
   background-color: var(--peg-bg);
   background-image: none;
-  border: 1px solid rgba(255, 255, 255, .12);
+  border: 1px solid transparent; /* the dark peg fill itself is the boundary (>= 9:1) */
   border-radius: 10px;
 }
 select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--accent); }
@@ -303,11 +358,34 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
 /* SVG parts that take theme colours */
 .fnum { fill: var(--fretnum); font-weight: 600; }
 .fnum.strong { fill: var(--fretnum-strong); font-weight: 800; }
+
+/* Marker slots (SPEC D24): 96 fixed slots, toggled with .on / .root. */
 .mk-note { fill: var(--note-bg); stroke: var(--note-ring); stroke-width: 1; }
-.mk-root { fill: var(--root-bg); stroke: var(--root-ring); stroke-width: 2; }
-.mk-shadow { fill: rgba(0, 0, 0, .35); }
-.mk-text { fill: var(--note-text); font-weight: 800; }
-.mk-text.root { fill: var(--root-text); }
+.mk-root { fill: var(--root-bg); }
+.mk-ring { fill: none; stroke: var(--root-ring); stroke-width: 2; }
+.mk-shadow { fill: var(--marker-shadow); }
+.slot.root .mk-root { filter: url(#glow); } /* glow only on root slots (SPEC D29) */
+.mk-text { fill: var(--note-text); font-weight: 800; transition: fill .18s ease-out; }
+.slot.root .mk-text { fill: var(--root-text); }
+
+.mk {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(.6);
+  transform-origin: 0 0; /* slot contents are centred on the slot's local origin */
+  transition: opacity .18s ease-out, transform .18s ease-out, visibility 0s linear .18s;
+}
+.slot.on .mk {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  transition: opacity .18s ease-out, transform .18s ease-out, visibility 0s;
+}
+.mk-c, .mk-r { transition: opacity .18s ease-out; }
+.mk-r { opacity: 0; }
+.slot.root .mk-r { opacity: 1; }
+.slot.root .mk-c { opacity: 0; }
+/* A geometry rebuild draws markers in their final state, without animation. */
 
 /* =====================================================================
    SCALE STRIP (legend under the board)
@@ -330,18 +408,18 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
   justify-content: center;
   width: 38px; height: 38px;
   border-radius: 50%;
-  background: var(--note-bg);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, .12)), var(--note-bg);
   color: var(--note-text);
-  border: 1px solid var(--note-ring);
+  border: 1px solid var(--chip-edge);
   font-weight: 800;
   font-size: 15px;
 }
 .chip.root .chip-dot {
   border-radius: 9px;
-  background: var(--root-bg);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, .25), rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, .2)), var(--root-bg);
   color: var(--root-text);
   border: 2px solid var(--root-ring);
-  box-shadow: 0 0 0 1px var(--border);
+  box-shadow: 0 0 0 1px var(--border), 0 0 8px var(--root-glow);
 }
 .chip-int { color: var(--muted); font-size: .875rem; font-weight: 700; }
 
@@ -430,7 +508,7 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
 .panel-close {
   min-width: 44px;
   min-height: 44px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 12px;
   background: var(--surface-2);
   font-size: 1.25rem;
@@ -446,18 +524,17 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
 </style>
 </head>
 <body>
-<div class="app">
-
   <!-- ============================ HEADER ============================ -->
   <header class="header" id="header">
+  <div class="header-inner">
     <h1 class="brand">
       <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
         <rect x="1" y="5" width="28" height="20" rx="4" fill="#4e2a1b"/>
-        <rect x="7" y="5" width="2.5" height="20" fill="#efe6cf"/>
-        <g stroke="#c9ccd1" stroke-width="1.2"><path d="M16 5v20M23 5v20"/></g>
-        <g stroke="#e6dcc8" stroke-width="1"><path d="M1 10h28M1 15h28M1 20h28"/></g>
-        <circle cx="19.5" cy="15" r="3.2" fill="#f4b942"/>
-        <rect x="9.8" y="7.3" width="5" height="5" rx="1.2" fill="#b3261e" stroke="#fff3dc" stroke-width=".8"/>
+        <rect x="7" y="5" width="2.5" height="20" fill="#e2e8f0"/>
+        <g stroke="#94a3b8" stroke-width="1.2"><path d="M16 5v20M23 5v20"/></g>
+        <g stroke="#cbd5e1" stroke-width="1"><path d="M1 10h28M1 15h28M1 20h28"/></g>
+        <circle cx="19.5" cy="15" r="3.2" fill="#6ee7b7"/>
+        <rect x="9.8" y="7.3" width="5" height="5" rx="1.2" fill="#7c3aed" stroke="#ede9fe" stroke-width=".8"/>
       </svg>
       Neckmap
     </h1>
@@ -473,7 +550,10 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
         <label title="Dark"><input type="radio" name="theme" value="dark"><span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.6A7 7 0 0 1 7.4 3.5a7 7 0 1 0 9.1 9.1z" fill="currentColor"/></svg><span class="seg-text" aria-hidden="true">Dark</span><span class="vh">Dark theme</span></span></label>
       </div>
     </fieldset>
+  </div>
   </header>
+<div class="app">
+
 
   <!-- =========================== CONTROLS =========================== -->
   <section class="controls" id="controls" aria-label="Scale and tuning settings">
@@ -678,6 +758,10 @@ const app = {
   rafPending: false,
   els: {},
   pegs: [],
+  boardKey: '',
+  slots: [],
+  blendPos: null,
+  equalPos: null,
   darkQuery: window.matchMedia('(prefers-color-scheme: dark)'),
   portraitQuery: window.matchMedia('(orientation: portrait)'),
 };
@@ -781,6 +865,10 @@ function setup() {
       const w = Math.round(entries[0].contentRect.width);
       if (w !== lastW) { lastW = w; schedule(); }
     }).observe(E.boardWrap);
+    // Keep scroll-padding-top in step with the sticky header's height (SPEC D28).
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--header-h', app.layout === 'short' ? '0px' : E.header.offsetHeight + 'px');
+    }).observe(E.header);
   }
 }
 
@@ -817,7 +905,7 @@ function geometry(layout) {
   const wrapCS = getComputedStyle(app.els.boardWrap);
   const wrapW = app.els.boardWrap.clientWidth - parseFloat(wrapCS.paddingLeft) - parseFloat(wrapCS.paddingRight);
   const g = { portrait: layout === 'portrait', N: 10, endPad: 8 };
-  const blend = fretPositions('blend');
+  const blend = app.blendPos;
   const blendMin = minSpace(blend);
 
   if (g.portrait) {
@@ -841,7 +929,7 @@ function geometry(layout) {
     g.m = Math.max(28, Math.min(mBase, Math.floor(g.F / FRETS) - 6));
     if (g.F * blendMin >= g.m + 6) g.pos = blend;
     else {
-      g.pos = fretPositions('equal');
+      g.pos = app.equalPos;
       if (g.F / FRETS < g.m + 6) g.F = FRETS * (g.m + 6); // board scrolls inside its container
     }
     g.width = fixed + g.F;
@@ -871,7 +959,12 @@ function mapper(g) {
 const r1 = n => Math.round(n * 10) / 10;
 const escapeXml = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function boardSvg(g, notes, labelMode, ariaLabel) {
+/**
+ * Build the whole board SVG for one geometry (SPEC D24):
+ * <defs>, the static #layer-board, and #layer-markers with 96 empty slots.
+ * Called only when the geometry key changes; markers are filled by updateMarkers().
+ */
+function boardSvg(g) {
   const M = mapper(g);
   const B = 6 * g.S; // board width across strings
   const parts = [];
@@ -913,6 +1006,8 @@ function boardSvg(g, notes, labelMode, ariaLabel) {
 
   // Fingerboard wood + grain + lighter open-string zone
   const wood = M.rect(0, g.A, 0, B);
+  parts.push(rectEl({ x: wood.x + 1, y: wood.y + 5, w: wood.w, h: wood.h }, 'rx="6" style="fill: var(--board-shadow)"'));
+  parts.push(rectEl({ x: wood.x, y: wood.y + 2, w: wood.w, h: wood.h }, 'rx="5" style="fill: var(--board-shadow)"'));
   parts.push(rectEl(wood, 'rx="4" fill="url(#wood)"'));
   parts.push(rectEl(wood, 'rx="4" fill="url(#grain)"'));
   parts.push(rectEl(M.rect(0, g.O, 0, B), 'fill="rgba(255,236,210,.10)"'));
@@ -951,28 +1046,83 @@ function boardSvg(g, notes, labelMode, ariaLabel) {
     parts.push(`<text class="${cls}" x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}" dominant-baseline="central" font-size="14">${f}</text>`);
   }
 
-  // Note markers
-  const byPc = new Map(notes.map(n => [n.pc, n]));
-  const m = g.m, half = m / 2;
+  // Marker defs: shared gloss gradients and the root glow (SPEC §7, D29)
+  const m = g.m, half = m / 2, rx = r1(m * 0.22);
+  const defs = parts.shift().replace('</defs>', `
+    <linearGradient id="gloss-c" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".40"/><stop offset=".45" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".70" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="gloss-r" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".25"/><stop offset=".30" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".70" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".20"/>
+    </linearGradient>
+    <filter id="glow" filterUnits="userSpaceOnUse" x="${r1(-half - 4)}" y="${r1(-half - 4)}" width="${m + 8}" height="${m + 8}">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/>
+      <feFlood style="flood-color: var(--root-glow)" flood-opacity=".6"/>
+      <feComposite in2="blur" operator="in" result="glow"/>
+      <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>`);
+
+  // 96 fixed marker slots, centred on their fret space; contents drawn around (0,0)
+  const slots = [];
   for (let i = 0; i < 6; i++) {
     for (let f = 0; f <= FRETS; f++) {
-      const note = byPc.get(mod12(app.state.strings[i] + f));
-      if (!note) continue;
       const [x, y] = M.P(M.center(f), M.across(i));
-      const label = labelMode === 'intervals' ? prettyToken(note.token)
-        : labelMode === 'degrees' ? String(note.degree) : note.name;
-      const shape = note.isRoot
-        ? `<rect class="mk-shadow" x="${r1(x - half)}" y="${r1(y - half + 1.5)}" width="${m}" height="${m}" rx="${r1(m * 0.22)}"/>` +
-          `<rect class="mk-root" x="${r1(x - half)}" y="${r1(y - half)}" width="${m}" height="${m}" rx="${r1(m * 0.22)}"/>`
-        : `<circle class="mk-shadow" cx="${r1(x)}" cy="${r1(y + 1.5)}" r="${half}"/>` +
-          `<circle class="mk-note" cx="${r1(x)}" cy="${r1(y)}" r="${half}"/>`;
-      const fs = label.length > 2 ? g.font - 2 : g.font;
-      parts.push(`<g class="marker${note.isRoot ? ' root' : ''}" data-string="${6 - i}" data-fret="${f}">${shape}` +
-        `<text class="mk-text${note.isRoot ? ' root' : ''}" x="${r1(x)}" y="${r1(y)}" text-anchor="middle" dominant-baseline="central" font-size="${fs}">${escapeXml(label)}</text></g>`);
+      slots.push(`<g class="slot" data-string="${6 - i}" data-fret="${f}" transform="translate(${r1(x)} ${r1(y)})" aria-hidden="true">` +
+        `<g class="mk">` +
+          `<g class="mk-c"><circle class="mk-shadow" cy="1.5" r="${half}"/><circle class="mk-note" r="${half}"/>` +
+            `<circle r="${half}" fill="url(#gloss-c)"/></g>` +
+          `<g class="mk-r"><rect class="mk-root" x="${-half}" y="${-half}" width="${m}" height="${m}" rx="${rx}"/>` +
+            `<rect x="${-half}" y="${-half}" width="${m}" height="${m}" rx="${rx}" fill="url(#gloss-r)"/>` +
+            `<rect class="mk-ring" x="${-half}" y="${-half}" width="${m}" height="${m}" rx="${rx}"/></g>` +
+          `<text class="mk-text" text-anchor="middle" dominant-baseline="central"></text>` +
+        `</g></g>`);
     }
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${g.width}" height="${g.height}" viewBox="0 0 ${g.width} ${g.height}" role="img" aria-label="${escapeXml(ariaLabel)}" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">${parts.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${g.width}" height="${g.height}" viewBox="0 0 ${g.width} ${g.height}" role="img" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">` +
+    `${defs}<g id="layer-board">${parts.join('')}</g><g id="layer-markers">${slots.join('')}</g></svg>`;
+}
+
+/** Rebuild the SVG only when the geometry changes; clears the slot cache (SPEC D24). */
+function ensureBoard(g, layout) {
+  const key = [layout, g.width, g.height, g.S, g.F, g.m, g.pos === app.equalPos ? 'equal' : 'blend'].join('|');
+  if (key === app.boardKey) return false;
+  app.boardKey = key;
+  const E = app.els;
+  E.boardInner.style.width = g.width + 'px';
+  E.boardInner.style.height = g.height + 'px';
+  E.boardSvg.innerHTML = boardSvg(g);
+  E.svg = E.boardSvg.firstElementChild;
+  app.slots = [...E.svg.querySelectorAll('.slot')].map(node => ({ node, text: node.querySelector('text'), last: null }));
+  return true;
+}
+
+/** Update the 96 marker slots in place, touching only slots whose values changed. */
+function updateMarkers(g, notes, labelMode) {
+  const byPc = new Map(notes.map(n => [n.pc, n]));
+  app.slots.forEach((slot, idx) => {
+    const i = Math.floor(idx / (FRETS + 1)), f = idx % (FRETS + 1);
+    const note = byPc.get(mod12(app.state.strings[i] + f));
+    let want = 'off';
+    let label = '', fs = g.font;
+    if (note) {
+      label = labelMode === 'intervals' ? prettyToken(note.token)
+        : labelMode === 'degrees' ? String(note.degree) : note.name;
+      fs = label.length > 2 ? g.font - 2 : g.font;
+      want = `${note.isRoot ? 'root' : 'note'}|${label}|${fs}`;
+    }
+    if (want === slot.last) return;
+    slot.last = want;
+    slot.node.classList.toggle('on', !!note);
+    slot.node.classList.toggle('root', !!(note && note.isRoot));
+    if (note) {
+      slot.text.textContent = label;
+      slot.text.setAttribute('font-size', fs);
+    }
+  });
 }
 
 /* =====================================================================
@@ -1025,6 +1175,8 @@ function render() {
   app.layout = layout;
 
   document.documentElement.dataset.theme = resolvedTheme();
+  // Short landscape never scrolls vertically, so it needs no reserved scrollbar gutter (D-B3 width budget).
+  document.documentElement.style.scrollbarGutter = layout === 'short' ? 'auto' : '';
   document.body.className = `layout-${layout}${app.panelOpen ? ' panel-open' : ''}`;
   // Short-landscape settings panel behaves as a modal dialog.
   if (app.panelOpen) { E.controls.setAttribute('role', 'dialog'); E.controls.setAttribute('aria-modal', 'true'); }
@@ -1045,9 +1197,13 @@ function render() {
   const M = mapper(g);
   const aria = `${s.key} ${scale.name} in ${tuningName} tuning (${s.strings.map(pc => PC_PEG[pc]).join(' ')}). ` +
     `Notes: ${notes.map(n => n.name).join(' ')}.`;
-  E.boardInner.style.width = g.width + 'px';
-  E.boardInner.style.height = g.height + 'px';
-  E.boardSvg.innerHTML = boardSvg(g, notes, s.labels, aria);
+  const rebuilt = ensureBoard(g, layout);
+  E.svg.setAttribute('aria-label', aria);
+  // Freshly inserted slots get their final state before first style resolution,
+  // so a rebuild never animates (SPEC D24).
+  updateMarkers(g, notes, s.labels);
+  // The short-landscape bar is not sticky, so it reserves no scroll padding (SPEC D28).
+  document.documentElement.style.setProperty('--header-h', layout === 'short' ? '0px' : E.header.offsetHeight + 'px');
 
   app.pegs.forEach((peg, i) => {
     peg.value = String(s.strings[i]);
@@ -1080,6 +1236,8 @@ function selfTest() {
 }
 
 app.state = loadState();
+app.blendPos = fretPositions('blend');
+app.equalPos = fretPositions('equal');
 selfTest();
 setup();
 render();
