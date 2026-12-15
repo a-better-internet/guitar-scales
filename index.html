@@ -1,419 +1,1088 @@
 <!DOCTYPE html>
 <html lang="en">
-
-  <head>
-    <meta charset="UTF-8">
-    <title>Guitar Scales 2</title>
-    
-
-  </head>
-    
-  <body>
-  <!DOCTYPE html>
-<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pentatonic Scale Visualizer - Expanded Library</title>
-    <style>
-        /* --- EXACT BASELINE CSS (From Approved Version) --- */
-        :root {
-            --string-color: #a0a0a0;
-            --fret-color: #b0b0b0;
-            --note-bg: #ffae00; /* Amber color */
-            --root-bg: #000000;
-            --text-color: #000000;
-            --root-text-color: #ffffff;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Neckmap: guitar scales in any tuning, readable in any orientation.">
+<title>Neckmap</title>
+<script>
+  /* Set the theme before first paint so dark-mode users never see a light flash. */
+  (function () {
+    var t = 'system';
+    try { t = (JSON.parse(localStorage.getItem('neckmap.v1') || '{}') || {}).theme || 'system'; } catch (e) { /* storage unavailable */ }
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<style>
+/* =====================================================================
+   THEME TOKENS
+   Light and dark swap only these variables. The fingerboard itself is
+   rosewood in both themes (SPEC D13), so marker colours are shared.
+   ===================================================================== */
+:root {
+  --bg: #f4eee6;
+  --bg-glow: #fbf7f1;
+  --surface: #ffffff;
+  --surface-2: #f6f0e8;
+  --border: #e0d4c4;
+  --text: #22190f;
+  --muted: #5e5144;
+  --accent: #a84b14;
+  --on-accent: #ffffff;
+  --peg-bg: #2b2018;
+  --peg-bg-hover: #3d2e23;
+  --peg-text: #f7ecdd;
+  --fretnum: #5e5144;
+  --fretnum-strong: #22190f;
+  --shadow: 0 1px 2px rgba(60, 40, 20, .08), 0 10px 28px rgba(60, 40, 20, .12);
+  --scrim: rgba(34, 25, 15, .45);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235e5144' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f4f4;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 40px;
-        }
+  /* Board colours: identical in both themes (rosewood everywhere). */
+  --note-bg: #f4b942;
+  --note-text: #1e1404;
+  --note-ring: rgba(255, 244, 222, .75); /* light ring separates markers from dark wood */
+  --root-bg: #b3261e;
+  --root-text: #ffffff;
+  --root-ring: #fff3dc;
 
-        /* Controls */
-        .controls {
-            margin-bottom: 30px;
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
+  color-scheme: light;
+}
 
-        /* Adjusted select slightly to handle the groups, but kept dimensions similar to baseline */
-        select {
-            padding: 10px;
-            font-size: 16px;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-            cursor: pointer;
-        }
+[data-theme="dark"] {
+  --bg: #15110d;
+  --bg-glow: #221a14;
+  --surface: #211b16;
+  --surface-2: #2a231d;
+  --border: #3d332a;
+  --text: #f2e9dd;
+  --muted: #bcae9c;
+  --accent: #e8914f;
+  --on-accent: #1a0f06;
+  --peg-bg: #3b3028;
+  --peg-bg-hover: #4a3d33;
+  --peg-text: #f7ecdd;
+  --fretnum: #bcae9c;
+  --fretnum-strong: #f2e9dd;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .5);
+  --scrim: rgba(0, 0, 0, .6);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23bcae9c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-        /* Fretboard Layout */
-        .fretboard-container {
-            background: white;
-            padding: 20px 40px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            overflow-x: auto;
-        }
+  color-scheme: dark;
+}
 
-        .fretboard {
-            display: grid;
-            /* REVERTED: Back to 60px for the first column */
-            grid-template-columns: 60px repeat(12, 60px); 
-            grid-template-rows: repeat(6, 50px); 
-            position: relative;
-            user-select: none;
-        }
+/* =====================================================================
+   BASE
+   ===================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
 
-        /* Fret Numbers */
-        .fret-numbers {
-            display: grid;
-            /* REVERTED: Back to 60px */
-            grid-template-columns: 60px repeat(12, 60px);
-            margin-bottom: 10px;
-            padding-left: 0; 
-        }
-        .fret-num {
-            text-align: center;
-            font-weight: bold;
-            color: #555;
-            background: #e0e0e0;
-            border-radius: 4px;
-            width: 30px;
-            margin: 0 auto;
-        }
-        .fret-num.hidden {
-            visibility: hidden;
-        }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
-        /* Strings and Frets */
-        .string-label-cell {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding-right: 10px;
-            z-index: 10; 
-        }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text);
+  background: radial-gradient(ellipse at top, var(--bg-glow), var(--bg) 60%) fixed, var(--bg);
+  transition: background-color .15s, color .15s;
+}
 
-        /* Tuning Dropdowns - REVERTED to Baseline Styling */
-        .tuning-select {
-            appearance: none;
-            background-color: #333;
-            color: white;
-            border: none;
-            padding: 5px 8px;
-            border-radius: 4px;
-            font-weight: bold;
-            font-family: monospace;
-            font-size: 1rem;
-            text-align: center;
-            width: 100%; /* Fits the 60px cell */
-            cursor: pointer;
-        }
-        .tuning-select:hover {
-            background-color: #555;
-        }
+.vh {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 
-        .fret-cell {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-right: 4px solid var(--fret-color); 
-        }
-        
-        .fret-cell.fret-0 {
-            border-right: 8px solid #333;
-            background-color: #f9f9f9;
-        }
+button, select, input { font: inherit; color: inherit; }
 
-        .string-line {
-            position: absolute;
-            width: 100%;
-            height: 4px;
-            background-color: var(--string-color);
-            z-index: 1;
-            box-shadow: 0 2px 2px rgba(0,0,0,0.2);
-            pointer-events: none; 
-        }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-        .note-marker {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background-color: var(--note-bg);
-            color: var(--text-color);
-            z-index: 2;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 14px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-            opacity: 0; 
-            transition: opacity 0.2s;
-        }
+.app {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 
-        .note-marker.visible {
-            opacity: 1;
-        }
+/* =====================================================================
+   HEADER
+   ===================================================================== */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
 
-        .note-marker.root {
-            background-color: var(--root-bg);
-            color: var(--root-text-color);
-            border-radius: 6px; 
-            border: 2px solid white;
-        }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.brand svg { flex: none; display: block; }
 
-        .inlay {
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            background-color: #e0e0e0;
-            border-radius: 50%;
-            z-index: 0;
-        }
-    </style>
+.tagline {
+  color: var(--muted);
+  font-size: .9375rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.summary-btn {
+  display: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.summary-btn .chev { color: var(--muted); margin-left: 4px; }
+
+.header .theme-seg { margin-left: auto; }
+
+/* =====================================================================
+   SEGMENTED CONTROLS (radio groups)
+   ===================================================================== */
+.seg { border: 0; margin: 0; padding: 0; min-width: 0; }
+.seg legend { padding: 0; }
+
+.seg-opts {
+  display: inline-flex;
+  max-width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.seg-opts label {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+}
+.seg-opts input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.seg-opts label > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  width: 100%;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color .15s, color .15s;
+}
+.seg-opts input:checked + span { background: var(--accent); color: var(--on-accent); }
+.seg-opts input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.seg-opts .glyph { font-size: 1.125rem; line-height: 1; }
+
+/* =====================================================================
+   CONTROLS CARD
+   ===================================================================== */
+.controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) minmax(110px, 1fr) minmax(200px, 2fr) auto auto;
+  align-items: end;
+  gap: 14px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .field > legend {
+  font-size: .875rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: .02em;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 38px 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--surface-2);
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  transition: background-color .15s, border-color .15s;
+}
+select:hover { border-color: var(--accent); }
+
+.panel-head { display: none; }
+
+/* =====================================================================
+   BOARD
+   ===================================================================== */
+.board-card {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.board-wrap {
+  padding: 4px 6px 12px; /* room for the board's drop shadow */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+
+.board-inner {
+  position: relative;
+  margin: 0 auto;
+}
+.board-inner svg { display: block; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .28)); }
+
+/* Per-string tuning selects ("pegs"). No chevron: they must fit ~48px. */
+select.peg {
+  position: absolute;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 2px;
+  text-align: center;
+  text-align-last: center;
+  font-weight: 700;
+  color: var(--peg-text);
+  background-color: var(--peg-bg);
+  background-image: none;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 10px;
+}
+select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--accent); }
+
+/* SVG parts that take theme colours */
+.fnum { fill: var(--fretnum); font-weight: 600; }
+.fnum.strong { fill: var(--fretnum-strong); font-weight: 800; }
+.mk-note { fill: var(--note-bg); stroke: var(--note-ring); stroke-width: 1; }
+.mk-root { fill: var(--root-bg); stroke: var(--root-ring); stroke-width: 2; }
+.mk-shadow { fill: rgba(0, 0, 0, .35); }
+.mk-text { fill: var(--note-text); font-weight: 800; }
+.mk-text.root { fill: var(--root-text); }
+
+/* =====================================================================
+   SCALE STRIP (legend under the board)
+   ===================================================================== */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.strip-title { color: var(--muted); font-size: .875rem; font-weight: 700; }
+.chip { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.chip-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--note-bg);
+  color: var(--note-text);
+  border: 1px solid var(--note-ring);
+  font-weight: 800;
+  font-size: 15px;
+}
+.chip.root .chip-dot {
+  border-radius: 9px;
+  background: var(--root-bg);
+  color: var(--root-text);
+  border: 2px solid var(--root-ring);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.chip-int { color: var(--muted); font-size: .875rem; font-weight: 700; }
+
+.footer { text-align: center; color: var(--muted); font-size: .875rem; }
+
+.scrim { display: none; }
+
+/* =====================================================================
+   LAYOUT: PORTRAIT PHONE  (portrait and width < 700px, SPEC D2)
+   ===================================================================== */
+.layout-portrait .app { gap: 12px; }
+.layout-portrait .tagline { display: none; }
+.layout-portrait .controls {
+  grid-template-columns: 1fr 1fr;
+  padding: 14px;
+}
+.layout-portrait .field-tuning,
+.layout-portrait .field-scale,
+.layout-portrait .field-labels { grid-column: 1 / -1; }
+.layout-portrait .field-labels .seg-opts,
+.layout-portrait .field-spelling .seg-opts { display: flex; }
+.layout-portrait .board-card { padding: 10px 8px; }
+.layout-portrait .theme-seg .seg-text,
+.layout-short .theme-seg .seg-text { display: none; }
+.layout-portrait .theme-seg label > span,
+.layout-short .theme-seg label > span { padding: 0; }
+.seg-opts svg { display: block; flex: none; }
+
+/* Medium-width horizontal layouts: wrap controls onto two rows */
+@media (max-width: 1180px) {
+  .layout-wide .controls { grid-template-columns: 1fr 1fr; }
+  .layout-wide .field-tuning { grid-column: 1 / -1; }
+  .layout-wide .field-spelling .seg-opts { align-self: flex-start; }
+}
+
+/* =====================================================================
+   LAYOUT: SHORT LANDSCAPE (height < 500px)
+   The header doubles as a 44px summary bar; controls open as a panel.
+   ===================================================================== */
+.layout-short {
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+}
+.layout-short .app { gap: 6px; max-width: none; }
+.layout-short .tagline,
+.layout-short .strip,
+.layout-short .footer { display: none; }
+.layout-short .brand { font-size: 1.125rem; }
+.layout-short .summary-btn { display: block; }
+.layout-short .board-card { padding: 0; background: none; border: 0; box-shadow: none; }
+.layout-short .board-wrap { padding: 0; }
+.layout-short .board-inner svg { filter: none; }
+
+.layout-short .controls { display: none; }
+.layout-short.panel-open .controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: fixed;
+  z-index: 20;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+}
+.layout-short.panel-open .scrim {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--scrim);
+}
+.layout-short .panel-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.layout-short .panel-head h2 { margin: 0; font-size: 1.125rem; }
+.layout-short .field-tuning { grid-column: 1 / -1; }
+.panel-close {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+/* =====================================================================
+   MOTION
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
 </head>
 <body>
+<div class="app">
 
-    <div class="controls">
-        <label>
-            <strong>Key (Root):</strong>
-            <select id="rootSelect"></select>
-        </label>
-        <label>
-            <strong>Scale Type:</strong>
-            <select id="scaleSelect">
-                <optgroup label="Pentatonic & Blues">
-                    <option value="major-pent">Major Pentatonic</option>
-                    <option value="minor-pent">Minor Pentatonic</option>
-                    <option value="blues">Blues Scale</option>
-                </optgroup>
-                <optgroup label="Standard Scales">
-                    <option value="major">Major (Ionian)</option>
-                    <option value="minor">Natural Minor (Aeolian)</option>
-                    <option value="harmonic-minor">Harmonic Minor</option>
-                </optgroup>
-                <optgroup label="The Modes">
-                    <option value="dorian">Dorian</option>
-                    <option value="phrygian">Phrygian</option>
-                    <option value="lydian">Lydian</option>
-                    <option value="mixolydian">Mixolydian</option>
-                    <option value="locrian">Locrian</option>
-                </optgroup>
-            </select>
-        </label>
+  <!-- ============================ HEADER ============================ -->
+  <header class="header" id="header">
+    <h1 class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <rect x="1" y="5" width="28" height="20" rx="4" fill="#4e2a1b"/>
+        <rect x="7" y="5" width="2.5" height="20" fill="#efe6cf"/>
+        <g stroke="#c9ccd1" stroke-width="1.2"><path d="M16 5v20M23 5v20"/></g>
+        <g stroke="#e6dcc8" stroke-width="1"><path d="M1 10h28M1 15h28M1 20h28"/></g>
+        <circle cx="19.5" cy="15" r="3.2" fill="#f4b942"/>
+        <rect x="9.8" y="7.3" width="5" height="5" rx="1.2" fill="#b3261e" stroke="#fff3dc" stroke-width=".8"/>
+      </svg>
+      Neckmap
+    </h1>
+    <span class="tagline">Scales in any tuning</span>
+    <button type="button" class="summary-btn" id="summaryBtn" aria-expanded="false" aria-controls="controls">
+      <span id="summaryText"></span><span class="chev" aria-hidden="true">▾</span>
+    </button>
+    <fieldset class="seg theme-seg">
+      <legend class="vh">Theme</legend>
+      <div class="seg-opts">
+        <label title="Follow system"><input type="radio" name="theme" value="system"><span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg><span class="seg-text" aria-hidden="true">System</span><span class="vh">System theme</span></span></label>
+        <label title="Light"><input type="radio" name="theme" value="light"><span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M4 16l1.4-1.4M14.6 5.4L16 4"/></g></svg><span class="seg-text" aria-hidden="true">Light</span><span class="vh">Light theme</span></span></label>
+        <label title="Dark"><input type="radio" name="theme" value="dark"><span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.6A7 7 0 0 1 7.4 3.5a7 7 0 1 0 9.1 9.1z" fill="currentColor"/></svg><span class="seg-text" aria-hidden="true">Dark</span><span class="vh">Dark theme</span></span></label>
+      </div>
+    </fieldset>
+  </header>
+
+  <!-- =========================== CONTROLS =========================== -->
+  <section class="controls" id="controls" aria-label="Scale and tuning settings">
+    <div class="panel-head">
+      <h2>Settings</h2>
+      <button type="button" class="panel-close" id="panelClose" aria-label="Close settings">✕</button>
     </div>
-
-    <div class="fretboard-container">
-        <div class="fret-numbers">
-            <div class="fret-num hidden"></div> <div class="fret-num">0</div>
-            <div class="fret-num">1</div>
-            <div class="fret-num">2</div>
-            <div class="fret-num">3</div>
-            <div class="fret-num">4</div>
-            <div class="fret-num">5</div>
-            <div class="fret-num">6</div>
-            <div class="fret-num">7</div>
-            <div class="fret-num">8</div>
-            <div class="fret-num">9</div>
-            <div class="fret-num">10</div>
-            <div class="fret-num">11</div>
-            <div class="fret-num">12</div>
-        </div>
-        
-        <div id="fretboard" class="fretboard"></div>
+    <div class="field field-tuning">
+      <label for="presetSelect">Tuning</label>
+      <select id="presetSelect"></select>
     </div>
+    <div class="field field-key">
+      <label for="keySelect">Key</label>
+      <select id="keySelect"></select>
+    </div>
+    <div class="field field-scale">
+      <label for="scaleSelect">Scale</label>
+      <select id="scaleSelect"></select>
+    </div>
+    <fieldset class="field seg field-labels">
+      <legend>Labels</legend>
+      <div class="seg-opts">
+        <label><input type="radio" name="labels" value="notes"><span>Notes</span></label>
+        <label><input type="radio" name="labels" value="intervals"><span>Intervals</span></label>
+        <label><input type="radio" name="labels" value="degrees"><span>Degrees</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="field seg field-spelling">
+      <legend>Spelling</legend>
+      <div class="seg-opts">
+        <label><input type="radio" name="spelling" value="auto"><span>Auto</span></label>
+        <label><input type="radio" name="spelling" value="sharp"><span><span class="glyph" aria-hidden="true">♯</span><span class="vh">Sharps</span></span></label>
+        <label><input type="radio" name="spelling" value="flat"><span><span class="glyph" aria-hidden="true">♭</span><span class="vh">Flats</span></span></label>
+      </div>
+    </fieldset>
+  </section>
+  <div class="scrim" id="scrim"></div>
 
-    <script>
-        // --- Music Theory Data ---
-        const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-        
-        // Default Standard Tuning
-        const defaultTuning = ['E', 'B', 'G', 'D', 'A', 'E']; 
-        
-        // Scale Formulas (Expanded List)
-        const scales = {
-            // Pentatonic
-            'major-pent': [0, 2, 4, 7, 9],
-            'minor-pent': [0, 3, 5, 7, 10],
-            'blues': [0, 3, 5, 6, 7, 10], 
-            
-            // Standard
-            'major': [0, 2, 4, 5, 7, 9, 11], 
-            'minor': [0, 2, 3, 5, 7, 8, 10], 
-            'harmonic-minor': [0, 2, 3, 5, 7, 8, 11],
-            
-            // Modes
-            'dorian': [0, 2, 3, 5, 7, 9, 10],
-            'phrygian': [0, 1, 3, 5, 7, 8, 10],
-            'lydian': [0, 2, 4, 6, 7, 9, 11],
-            'mixolydian': [0, 2, 4, 5, 7, 9, 10],
-            'locrian': [0, 1, 3, 5, 6, 8, 10]
-        };
+  <!-- ============================ BOARD ============================= -->
+  <main class="board-card">
+    <div class="board-wrap" id="boardWrap">
+      <div class="board-inner" id="boardInner">
+        <div id="boardSvg"></div>
+      </div>
+    </div>
+    <div class="strip" id="strip" role="group" aria-label="Notes in this scale"></div>
+  </main>
 
-        // --- DOM Elements ---
-        const fretboardDiv = document.getElementById('fretboard');
-        const rootSelect = document.getElementById('rootSelect');
-        const scaleSelect = document.getElementById('scaleSelect');
+  <footer class="footer">Square = root · Circle = scale note · Strings numbered 1 (high) to 6 (low)</footer>
+</div>
 
-        // --- Initialization ---
-        function init() {
-            // Populate Root Selector
-            notes.forEach(note => {
-                const option = document.createElement('option');
-                option.value = note;
-                option.textContent = note;
-                if(note === 'G') option.selected = true; 
-                rootSelect.appendChild(option);
-            });
+<script>
+'use strict';
 
-            buildBoard();
-            updateBoard();
+/* =====================================================================
+   DATA TABLES (constant; SPEC D18)
+   ===================================================================== */
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
+const MAJOR_OFFSETS = [0, 2, 4, 5, 7, 9, 11]; // semitones for degrees 1..7
+const PC_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const PC_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const PC_PEG = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']; // SPEC D10
 
-            // Global Event Listeners
-            rootSelect.addEventListener('change', updateBoard);
-            scaleSelect.addEventListener('change', updateBoard);
-        }
+const KEYS = ['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B'];
 
-        // --- Build the Grid ---
-        function buildBoard() {
-            fretboardDiv.innerHTML = '';
+// Scales as interval formulas (SPEC §7). Pitch and letter both derive from these.
+const SCALES = [
+  { id: 'major-pent',     group: 'Pentatonic & Blues', name: 'Major pentatonic',         formula: '1 2 3 5 6' },
+  { id: 'minor-pent',     group: 'Pentatonic & Blues', name: 'Minor pentatonic',         formula: '1 b3 4 5 b7' },
+  { id: 'blues',          group: 'Pentatonic & Blues', name: 'Blues',                    formula: '1 b3 4 b5 5 b7' },
+  { id: 'major-blues',    group: 'Pentatonic & Blues', name: 'Major blues',              formula: '1 2 b3 3 5 6' },
+  { id: 'major',          group: 'Diatonic modes',     name: 'Major (Ionian)',           formula: '1 2 3 4 5 6 7' },
+  { id: 'dorian',         group: 'Diatonic modes',     name: 'Dorian',                   formula: '1 2 b3 4 5 6 b7' },
+  { id: 'phrygian',       group: 'Diatonic modes',     name: 'Phrygian',                 formula: '1 b2 b3 4 5 b6 b7' },
+  { id: 'lydian',         group: 'Diatonic modes',     name: 'Lydian',                   formula: '1 2 3 #4 5 6 7' },
+  { id: 'mixolydian',     group: 'Diatonic modes',     name: 'Mixolydian',               formula: '1 2 3 4 5 6 b7' },
+  { id: 'minor',          group: 'Diatonic modes',     name: 'Natural minor (Aeolian)',  formula: '1 2 b3 4 5 b6 b7' },
+  { id: 'locrian',        group: 'Diatonic modes',     name: 'Locrian',                  formula: '1 b2 b3 4 b5 b6 b7' },
+  { id: 'harmonic-minor', group: 'Minor variants',     name: 'Harmonic minor',           formula: '1 2 b3 4 5 b6 7' },
+  { id: 'melodic-minor',  group: 'Minor variants',     name: 'Melodic minor (ascending)', formula: '1 2 b3 4 5 6 7' },
+  { id: 'phrygian-dom',   group: 'Minor variants',     name: 'Phrygian dominant',        formula: '1 b2 3 4 5 b6 b7' },
+  { id: 'hungarian-minor', group: 'Minor variants',    name: 'Hungarian minor',          formula: '1 2 b3 #4 5 b6 7' },
+  { id: 'harmonic-major', group: 'Minor variants',     name: 'Harmonic major',           formula: '1 2 3 4 5 b6 7' },
+  { id: 'whole-tone',     group: 'Symmetric',          name: 'Whole tone',               formula: '1 2 3 #4 #5 b7' },
+  { id: 'dim-wh',         group: 'Symmetric',          name: 'Diminished (W-H)',         formula: '1 2 b3 4 b5 #5 6 7' },
+  { id: 'dim-hw',         group: 'Symmetric',          name: 'Diminished (H-W)',         formula: '1 b2 #2 3 #4 5 6 b7' },
+];
 
-            // Create 6 rows (strings)
-            for (let rowIndex = 0; rowIndex < 6; rowIndex++) {
-                
-                // 1. Tuning Dropdown Cell (Leftmost column)
-                const labelCell = document.createElement('div');
-                labelCell.className = 'string-label-cell';
-                labelCell.style.gridRow = rowIndex + 1;
-                labelCell.style.gridColumn = 1;
+// 30 tunings, string 6 (low) -> string 1 (high), with octaves (SPEC §6).
+const TUNINGS = [
+  { id: 'standard',        group: 'Standard & down-tuned', name: 'Standard',              notes: 'E2 A2 D3 G3 B3 E4' },
+  { id: 'eb-standard',     group: 'Standard & down-tuned', name: 'Eb Standard',           notes: 'Eb2 Ab2 Db3 Gb3 Bb3 Eb4' },
+  { id: 'd-standard',      group: 'Standard & down-tuned', name: 'D Standard',            notes: 'D2 G2 C3 F3 A3 D4' },
+  { id: 'cs-standard',     group: 'Standard & down-tuned', name: 'C# Standard',           notes: 'C#2 F#2 B2 E3 G#3 C#4' },
+  { id: 'c-standard',      group: 'Standard & down-tuned', name: 'C Standard',            notes: 'C2 F2 Bb2 Eb3 G3 C4' },
+  { id: 'b-standard',      group: 'Standard & down-tuned', name: 'B Standard',            notes: 'B1 E2 A2 D3 F#3 B3' },
+  { id: 'drop-d',          group: 'Drop',                  name: 'Drop D',                notes: 'D2 A2 D3 G3 B3 E4' },
+  { id: 'double-drop-d',   group: 'Drop',                  name: 'Double Drop D',         notes: 'D2 A2 D3 G3 B3 D4' },
+  { id: 'drop-cs',         group: 'Drop',                  name: 'Drop C#',               notes: 'C#2 G#2 C#3 F#3 A#3 D#4' },
+  { id: 'drop-c',          group: 'Drop',                  name: 'Drop C',                notes: 'C2 G2 C3 F3 A3 D4' },
+  { id: 'drop-b',          group: 'Drop',                  name: 'Drop B',                notes: 'B1 F#2 B2 E3 G#3 C#4' },
+  { id: 'drop-a',          group: 'Drop',                  name: 'Drop A',                notes: 'A1 E2 A2 D3 F#3 B3' },
+  { id: 'open-e',          group: 'Open major',            name: 'Open E',                notes: 'E2 B2 E3 G#3 B3 E4' },
+  { id: 'open-d',          group: 'Open major',            name: 'Open D',                notes: 'D2 A2 D3 F#3 A3 D4' },
+  { id: 'open-g',          group: 'Open major',            name: 'Open G',                notes: 'D2 G2 D3 G3 B3 D4' },
+  { id: 'open-a',          group: 'Open major',            name: 'Open A',                notes: 'E2 A2 E3 A3 C#4 E4' },
+  { id: 'open-c',          group: 'Open major',            name: 'Open C',                notes: 'C2 G2 C3 G3 C4 E4' },
+  { id: 'open-f',          group: 'Open major',            name: 'Open F',                notes: 'C2 F2 C3 F3 A3 C4' },
+  { id: 'open-b',          group: 'Open major',            name: 'Open B',                notes: 'B1 F#2 B2 F#3 B3 D#4' },
+  { id: 'open-em',         group: 'Open minor',            name: 'Open E minor',          notes: 'E2 B2 E3 G3 B3 E4' },
+  { id: 'open-dm',         group: 'Open minor',            name: 'Open D minor',          notes: 'D2 A2 D3 F3 A3 D4' },
+  { id: 'open-gm',         group: 'Open minor',            name: 'Open G minor',          notes: 'D2 G2 D3 G3 Bb3 D4' },
+  { id: 'open-am',         group: 'Open minor',            name: 'Open A minor',          notes: 'E2 A2 E3 A3 C4 E4' },
+  { id: 'dadgad',          group: 'Modal / suspended',     name: 'DADGAD (Dsus4)',        notes: 'D2 A2 D3 G3 A3 D4' },
+  { id: 'dadead',          group: 'Modal / suspended',     name: 'DADEAD (Dsus2)',        notes: 'D2 A2 D3 E3 A3 D4' },
+  { id: 'open-gsus4',      group: 'Modal / suspended',     name: 'Open G sus4 (DGDGCD)',  notes: 'D2 G2 D3 G3 C4 D4' },
+  { id: 'orkney',          group: 'Modal / suspended',     name: 'Orkney (CGDGCD)',       notes: 'C2 G2 D3 G3 C4 D4' },
+  { id: 'open-c6',         group: 'Other',                 name: 'Open C6 (CACGCE)',      notes: 'C2 A2 C3 G3 C4 E4' },
+  { id: 'all-fourths',     group: 'Other',                 name: 'All Fourths',           notes: 'E2 A2 D3 G3 C4 F4' },
+  { id: 'nst',             group: 'Other',                 name: 'New Standard Tuning',   notes: 'C2 G2 D3 A3 E4 G4' },
+];
 
-                // Create the dropdown for this string
-                const tuningSelect = document.createElement('select');
-                tuningSelect.className = 'tuning-select';
-                tuningSelect.id = `tuning-${rowIndex}`; 
-                
-                // Populate tuning options (Chromatically)
-                notes.forEach(note => {
-                    const opt = document.createElement('option');
-                    opt.value = note;
-                    opt.textContent = note;
-                    if(note === defaultTuning[rowIndex]) opt.selected = true;
-                    tuningSelect.appendChild(opt);
-                });
+const FRETS = 15;
+const SINGLE_INLAYS = [3, 5, 7, 9, 15];
+const DOUBLE_INLAY = 12;
+const STRONG_FRETS = [3, 5, 7, 9, 12, 15];
+// String thickness by string number (index 0 = string 6, low) — SPEC §7
+const STRING_WIDTH = [3.5, 3.0, 2.5, 2.0, 1.5, 1.2];
+const STORAGE_KEY = 'neckmap.v1';
+const DEFAULTS = {
+  key: 'A', scale: 'minor-pent', strings: [4, 9, 2, 7, 11, 4], // Standard tuning pitch classes
+  labels: 'notes', spelling: 'auto', theme: 'system',
+};
 
-                // When tuning changes, update the board
-                tuningSelect.addEventListener('change', updateBoard);
+/* =====================================================================
+   MUSIC LOGIC (single source of note math)
+   ===================================================================== */
+const mod12 = n => ((n % 12) + 12) % 12;
 
-                labelCell.appendChild(tuningSelect);
-                fretboardDiv.appendChild(labelCell);
+/** Pitch class of a note name like "Eb", "C#3" or "F". */
+function pcOf(name) {
+  const m = /^([A-G])([#b]*)/.exec(name);
+  let pc = LETTER_PC[LETTERS.indexOf(m[1])];
+  for (const c of m[2]) pc += c === '#' ? 1 : -1;
+  return mod12(pc);
+}
 
+/** Pitch classes of a tuning (string 6 -> 1). */
+const tuningPcs = t => t.notes.split(' ').map(pcOf);
+/** Note names of a tuning without octaves, e.g. "D A D G B E". */
+const tuningLabel = t => t.notes.split(' ').map(n => n.replace(/\d+$/, '')).join(' ');
 
-                // 2. Frets (0 to 12)
-                for (let fret = 0; fret <= 12; fret++) {
-                    const cell = document.createElement('div');
-                    cell.className = `fret-cell fret-${fret}`;
-                    cell.style.gridRow = rowIndex + 1;
-                    cell.style.gridColumn = fret + 2; 
-                    
-                    // Add String Line
-                    const line = document.createElement('div');
-                    line.className = 'string-line';
-                    cell.appendChild(line);
+/** The preset whose pitch classes equal the given strings, or null (SPEC D9). */
+function matchPreset(strings) {
+  return TUNINGS.find(t => tuningPcs(t).every((pc, i) => pc === strings[i])) || null;
+}
 
-                    // Add Note Marker
-                    const marker = document.createElement('div');
-                    marker.className = 'note-marker';
-                    marker.id = `note-${rowIndex}-${fret}`; 
-                    cell.appendChild(marker);
+/** Name for a pitch class written on a given letter; never shows double accidentals. */
+function spellOnLetter(letter, pc) {
+  const natural = LETTER_PC[LETTERS.indexOf(letter)];
+  const diff = mod12(pc - natural + 6) - 6; // -6..5
+  if (diff === 0) return letter;
+  if (diff === 1) return letter + '#';
+  if (diff === -1) return letter + 'b';
+  // Double accidental needed: use the simplest enharmonic (SPEC §7 rule 3).
+  const nat = LETTER_PC.indexOf(pc);
+  if (nat >= 0) return LETTERS[nat];
+  return diff > 0 ? PC_SHARP[pc] : PC_FLAT[pc];
+}
 
-                    // Add Inlays
-                    if (rowIndex === 2 || rowIndex === 3) { 
-                        if ([3, 5, 7, 9].includes(fret) && rowIndex === 3) {
-                            addInlay(cell, 'center'); 
-                        }
-                        if (fret === 12) {
-                            if (rowIndex === 2) addInlay(cell, 'top');
-                            if (rowIndex === 4) addInlay(cell, 'bottom');
-                        }
-                    }
+/**
+ * Spell a scale. Returns one entry per formula token:
+ * { pc, name, token, degree, isRoot }.
+ */
+function spellScale(key, scale, spelling) {
+  const rootPc = pcOf(key);
+  const rootLetter = LETTERS.indexOf(key[0]);
+  return scale.formula.split(' ').map((token, i) => {
+    const m = /^([#b]*)(\d+)$/.exec(token);
+    const num = Number(m[2]);
+    let acc = 0;
+    for (const c of m[1]) acc += c === '#' ? 1 : -1;
+    const pc = mod12(rootPc + MAJOR_OFFSETS[(num - 1) % 7] + acc);
+    let name;
+    if (spelling === 'sharp') name = PC_SHARP[pc];
+    else if (spelling === 'flat') name = PC_FLAT[pc];
+    else name = spellOnLetter(LETTERS[(rootLetter + num - 1) % 7], pc);
+    return { pc, name, token, degree: i + 1, isRoot: i === 0 };
+  });
+}
 
-                    fretboardDiv.appendChild(cell);
-                }
-            }
-        }
+const prettyToken = t => t.replace(/b/g, '♭').replace(/#/g, '♯');
 
-        // Helper for Inlays
-        function addInlay(parent, pos) {
-            const dot = document.createElement('div');
-            dot.className = 'inlay';
-            if(pos === 'top') dot.style.top = '-10px';
-            if(pos === 'bottom') dot.style.bottom = '30px';
-            if(pos === 'center') {
-                dot.style.top = '-25px'; 
-            }
-            parent.appendChild(dot);
-        }
+/* =====================================================================
+   APP STATE (the one mutable object; SPEC D18)
+   ===================================================================== */
+const app = {
+  state: null,
+  panelOpen: false,
+  layout: null,
+  rafPending: false,
+  els: {},
+  pegs: [],
+  darkQuery: window.matchMedia('(prefers-color-scheme: dark)'),
+  portraitQuery: window.matchMedia('(orientation: portrait)'),
+};
 
-        // --- Logic: Calculate and Render Scale ---
-        function updateBoard() {
-            const root = rootSelect.value;
-            const scaleType = scaleSelect.value;
-            const rootIndex = notes.indexOf(root);
-            
-            // 1. Calculate target scale notes
-            const scaleNotes = scales[scaleType].map(interval => {
-                return notes[(rootIndex + interval) % 12];
-            });
+function sanitize(saved) {
+  const s = { ...DEFAULTS, strings: DEFAULTS.strings.slice() };
+  if (!saved || typeof saved !== 'object') return s;
+  if (KEYS.includes(saved.key)) s.key = saved.key;
+  if (SCALES.some(x => x.id === saved.scale)) s.scale = saved.scale;
+  if (Array.isArray(saved.strings) && saved.strings.length === 6 &&
+      saved.strings.every(n => Number.isInteger(n) && n >= 0 && n < 12)) s.strings = saved.strings.slice();
+  if (['notes', 'intervals', 'degrees'].includes(saved.labels)) s.labels = saved.labels;
+  if (['auto', 'sharp', 'flat'].includes(saved.spelling)) s.spelling = saved.spelling;
+  if (['system', 'light', 'dark'].includes(saved.theme)) s.theme = saved.theme;
+  return s;
+}
 
-            // 2. Iterate over every string row
-            for (let rowIndex = 0; rowIndex < 6; rowIndex++) {
-                
-                // Get the CURRENT tuning for this string from the dropdown
-                const tuningSelect = document.getElementById(`tuning-${rowIndex}`);
-                const openNote = tuningSelect.value;
-                const stringStartNoteIndex = notes.indexOf(openNote);
+function loadState() {
+  let saved = null;
+  try { saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { saved = null; }
+  return sanitize(saved);
+}
 
-                // Update every fret on this string
-                for (let fret = 0; fret <= 12; fret++) {
-                    const currentNoteIndex = (stringStartNoteIndex + fret) % 12;
-                    const currentNoteName = notes[currentNoteIndex];
-                    
-                    const marker = document.getElementById(`note-${rowIndex}-${fret}`);
+function saveState() {
+  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(app.state)); } catch (e) { /* storage unavailable */ }
+}
 
-                    if (scaleNotes.includes(currentNoteName)) {
-                        marker.textContent = currentNoteName;
-                        marker.classList.add('visible');
-                        
-                        if (currentNoteName === root) {
-                            marker.classList.add('root');
-                        } else {
-                            marker.classList.remove('root');
-                        }
-                    } else {
-                        marker.classList.remove('visible');
-                        marker.classList.remove('root');
-                    }
-                }
-            }
-        }
+/* =====================================================================
+   ONE-TIME DOM SETUP
+   ===================================================================== */
+function el(tag, props = {}, children = []) {
+  const node = document.createElement(tag);
+  Object.assign(node, props);
+  children.forEach(c => node.appendChild(c));
+  return node;
+}
 
-        init();
-    </script>
+function setup() {
+  const $ = id => document.getElementById(id);
+  const E = app.els;
+  ['header', 'controls', 'presetSelect', 'keySelect', 'scaleSelect', 'summaryBtn', 'summaryText',
+   'panelClose', 'scrim', 'boardWrap', 'boardInner', 'boardSvg', 'strip'].forEach(id => { E[id] = $(id); });
+
+  // Tuning presets, grouped
+  const groups = [...new Set(TUNINGS.map(t => t.group))];
+  groups.forEach(g => {
+    const og = el('optgroup', { label: g });
+    TUNINGS.filter(t => t.group === g).forEach(t =>
+      og.appendChild(el('option', { value: t.id, textContent: `${t.name} — ${tuningLabel(t)}` })));
+    E.presetSelect.appendChild(og);
+  });
+  E.customOption = el('option', { value: 'custom', textContent: 'Custom', disabled: true });
+
+  KEYS.forEach(k => E.keySelect.appendChild(el('option', { value: k, textContent: k })));
+
+  [...new Set(SCALES.map(s => s.group))].forEach(g => {
+    const og = el('optgroup', { label: g });
+    SCALES.filter(s => s.group === g).forEach(s => og.appendChild(el('option', { value: s.id, textContent: s.name })));
+    E.scaleSelect.appendChild(og);
+  });
+
+  // Per-string tuning selects, DOM order string 6 -> string 1
+  for (let i = 0; i < 6; i++) {
+    const peg = el('select', { className: 'peg' });
+    peg.setAttribute('aria-label', `String ${6 - i} tuning`);
+    PC_PEG.forEach((n, pc) => peg.appendChild(el('option', { value: String(pc), textContent: n })));
+    peg.addEventListener('change', () => { app.state.strings[i] = Number(peg.value); render(); });
+    app.pegs.push(peg);
+  }
+
+  // Events
+  E.presetSelect.addEventListener('change', () => {
+    const t = TUNINGS.find(x => x.id === E.presetSelect.value);
+    if (t) app.state.strings = tuningPcs(t);
+    render();
+  });
+  E.keySelect.addEventListener('change', () => { app.state.key = E.keySelect.value; render(); });
+  E.scaleSelect.addEventListener('change', () => { app.state.scale = E.scaleSelect.value; render(); });
+  ['labels', 'spelling', 'theme'].forEach(name => {
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r =>
+      r.addEventListener('change', () => { if (r.checked) { app.state[name] = r.value; render(); } }));
+  });
+
+  E.summaryBtn.addEventListener('click', () => setPanel(!app.panelOpen));
+  E.panelClose.addEventListener('click', () => setPanel(false));
+  E.scrim.addEventListener('click', () => setPanel(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.panelOpen) setPanel(false); });
+
+  const schedule = () => {
+    if (app.rafPending) return;
+    app.rafPending = true;
+    requestAnimationFrame(() => { app.rafPending = false; render(); });
+  };
+  window.addEventListener('resize', schedule);
+  window.addEventListener('orientationchange', schedule);
+  app.darkQuery.addEventListener('change', schedule);
+  // Scrollbars appearing or disappearing change the board's width without a resize event.
+  if ('ResizeObserver' in window) {
+    let lastW = -1;
+    new ResizeObserver(entries => {
+      const w = Math.round(entries[0].contentRect.width);
+      if (w !== lastW) { lastW = w; schedule(); }
+    }).observe(E.boardWrap);
+  }
+}
+
+function setPanel(open) {
+  app.panelOpen = open;
+  render();
+  if (open) app.els.presetSelect.focus();
+  else app.els.summaryBtn.focus();
+}
+
+/* =====================================================================
+   LAYOUT + GEOMETRY
+   ===================================================================== */
+function computeLayout() {
+  if (app.portraitQuery.matches && window.innerWidth < 700) return 'portrait'; // SPEC D2
+  if (window.innerHeight < 500) return 'short';
+  return 'wide';
+}
+
+/** Normalised fret-wire positions 0..1 for frets 0..FRETS (SPEC §7). */
+function fretPositions(kind) {
+  const out = [];
+  const denom = 1 - Math.pow(2, -FRETS / 12);
+  for (let n = 0; n <= FRETS; n++) {
+    const equal = n / FRETS;
+    const real = (1 - Math.pow(2, -n / 12)) / denom;
+    out.push(kind === 'equal' ? equal : 0.5 * equal + 0.5 * real);
+  }
+  return out;
+}
+const minSpace = pos => Math.min(...pos.slice(1).map((p, i) => p - pos[i]));
+
+function geometry(layout) {
+  const wrapCS = getComputedStyle(app.els.boardWrap);
+  const wrapW = app.els.boardWrap.clientWidth - parseFloat(wrapCS.paddingLeft) - parseFloat(wrapCS.paddingRight);
+  const g = { portrait: layout === 'portrait', N: 10, endPad: 8 };
+  const blend = fretPositions('blend');
+  const blendMin = minSpace(blend);
+
+  if (g.portrait) {
+    g.gutter = 30;
+    g.head = 52;
+    g.S = Math.max(44, Math.floor((wrapW - g.gutter) / 6));
+    g.m = Math.min(32, g.S - 10);
+    g.O = g.m + 18;
+    g.pos = blend;
+    g.F = Math.round((g.m + 10) / blendMin);
+    g.width = g.gutter + 6 * g.S;
+    g.height = g.head + g.O + g.N + g.F + g.endPad;
+  } else {
+    const short = layout === 'short';
+    g.TC = 56;
+    g.S = short ? 44 : 48;
+    g.O = short ? 40 : 50;
+    const mBase = short ? 32 : 36; // 28px floor applies when frets are narrow (e.g. 640x360)
+    const fixed = g.TC + g.O + g.N + g.endPad;
+    g.F = Math.min(Math.max(wrapW - fixed, 0), 1100);
+    g.m = Math.max(28, Math.min(mBase, Math.floor(g.F / FRETS) - 6));
+    if (g.F * blendMin >= g.m + 6) g.pos = blend;
+    else {
+      g.pos = fretPositions('equal');
+      if (g.F / FRETS < g.m + 6) g.F = FRETS * (g.m + 6); // board scrolls inside its container
+    }
+    g.width = fixed + g.F;
+    g.height = 6 * g.S + 26;
+  }
+  g.A = g.O + g.N + g.F + g.endPad; // total length along the neck
+  g.font = Math.round(Math.min(16, Math.max(13, g.m * 0.44)));
+  return g;
+}
+
+/* Board-space helpers: "along" runs nut -> body, "across" runs between strings. */
+function mapper(g) {
+  const P = (al, ac) => g.portrait ? [g.gutter + ac, g.head + al] : [g.TC + al, ac];
+  return {
+    P,
+    rect(a0, a1, c0, c1) {
+      const [x0, y0] = P(a0, c0), [x1, y1] = P(a1, c1);
+      return { x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) };
+    },
+    // string index i: 0 = string 6 (low). Portrait: low on the left. Landscape: string 1 on top.
+    across: i => (g.portrait ? i : 5 - i) * g.S + g.S / 2,
+    wire: n => g.O + g.N + g.pos[n] * g.F,
+    center: f => f === 0 ? g.O / 2 : g.O + g.N + (g.pos[f - 1] + g.pos[f]) / 2 * g.F,
+  };
+}
+
+const r1 = n => Math.round(n * 10) / 10;
+const escapeXml = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function boardSvg(g, notes, labelMode, ariaLabel) {
+  const M = mapper(g);
+  const B = 6 * g.S; // board width across strings
+  const parts = [];
+  const rectEl = (r, attrs) => `<rect x="${r1(r.x)}" y="${r1(r.y)}" width="${r1(r.w)}" height="${r1(r.h)}" ${attrs}/>`;
+  const line = (a0, c0, a1, c1, attrs) => {
+    const [x0, y0] = M.P(a0, c0), [x1, y1] = M.P(a1, c1);
+    return `<line x1="${r1(x0)}" y1="${r1(y0)}" x2="${r1(x1)}" y2="${r1(y1)}" ${attrs}/>`;
+  };
+  // Gradients follow the board's orientation (across vs along)
+  const acrossGrad = g.portrait ? 'x1="0" y1="0" x2="1" y2="0"' : 'x1="0" y1="0" x2="0" y2="1"';
+  const alongGrad = g.portrait ? 'x1="0" y1="0" x2="0" y2="1"' : 'x1="0" y1="0" x2="1" y2="0"';
+
+  parts.push(`<defs>
+    <linearGradient id="wood" ${acrossGrad}>
+      <stop offset="0" stop-color="#341b11"/><stop offset=".18" stop-color="#4a2717"/>
+      <stop offset=".5" stop-color="#55301d"/><stop offset=".82" stop-color="#4a2717"/>
+      <stop offset="1" stop-color="#341b11"/>
+    </linearGradient>
+    <pattern id="grain" patternUnits="userSpaceOnUse" width="260" height="46"${g.portrait ? ' patternTransform="rotate(90)"' : ''}>
+      <path d="M0 5 C60 2 120 9 260 5" stroke="rgba(0,0,0,.28)" stroke-width="1.4" fill="none"/>
+      <path d="M0 14 C80 17 170 10 260 14" stroke="rgba(0,0,0,.2)" stroke-width="1" fill="none"/>
+      <path d="M0 22 C50 20 140 26 260 22" stroke="rgba(255,214,170,.07)" stroke-width="2" fill="none"/>
+      <path d="M0 31 C90 28 160 35 260 31" stroke="rgba(0,0,0,.24)" stroke-width="1.2" fill="none"/>
+      <path d="M0 40 C70 43 190 37 260 40" stroke="rgba(0,0,0,.16)" stroke-width=".8" fill="none"/>
+    </pattern>
+    <linearGradient id="fret" ${alongGrad}>
+      <stop offset="0" stop-color="#7c828a"/><stop offset=".45" stop-color="#f3f5f7"/><stop offset="1" stop-color="#6d737b"/>
+    </linearGradient>
+    <linearGradient id="nut" ${alongGrad}>
+      <stop offset="0" stop-color="#d9ccae"/><stop offset=".4" stop-color="#f4ecd8"/><stop offset="1" stop-color="#c9b994"/>
+    </linearGradient>
+    <radialGradient id="pearl" cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#fffdf6"/><stop offset=".6" stop-color="#e7dfcf"/><stop offset="1" stop-color="#b9ae9a"/>
+    </radialGradient>
+    <pattern id="wind" patternUnits="userSpaceOnUse" width="3" height="3">
+      <path d="M-1 1 L1 -1 M0 3 L3 0 M2 4 L4 2" stroke="rgba(40,25,10,.55)" stroke-width=".9"/>
+    </pattern>
+  </defs>`);
+
+  // Fingerboard wood + grain + lighter open-string zone
+  const wood = M.rect(0, g.A, 0, B);
+  parts.push(rectEl(wood, 'rx="4" fill="url(#wood)"'));
+  parts.push(rectEl(wood, 'rx="4" fill="url(#grain)"'));
+  parts.push(rectEl(M.rect(0, g.O, 0, B), 'fill="rgba(255,236,210,.10)"'));
+
+  // Binding strips along both edges of the neck
+  parts.push(line(g.O, 1, g.A, 1, 'stroke="#e9dcc2" stroke-width="2"'));
+  parts.push(line(g.O, B - 1, g.A, B - 1, 'stroke="#e9dcc2" stroke-width="2"'));
+
+  // Inlays (centred in their fret space; positions from geometry only)
+  const inlayR = f => Math.min(g.S * 0.17, (g.pos[f] - g.pos[f - 1]) * g.F * 0.2, 9);
+  const dot = (f, ac) => { const [x, y] = M.P(M.center(f), ac); return `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(inlayR(f))}" fill="url(#pearl)" opacity=".92"/>`; };
+  SINGLE_INLAYS.forEach(f => parts.push(dot(f, 3 * g.S)));
+  parts.push(dot(DOUBLE_INLAY, 2 * g.S), dot(DOUBLE_INLAY, 4 * g.S));
+
+  // Nut and fret wires
+  parts.push(rectEl(M.rect(g.O, g.O + g.N, 0, B), 'fill="url(#nut)"'));
+  for (let n = 1; n <= FRETS; n++) {
+    const a = M.wire(n);
+    parts.push(rectEl(M.rect(a - 1.5, a + 1.5, 0, B), 'fill="url(#fret)"'));
+  }
+
+  // Strings: shadow, body, winding for strings 4-6
+  for (let i = 0; i < 6; i++) {
+    const ac = M.across(i), w = STRING_WIDTH[i], wound = i < 3;
+    parts.push(line(0, ac + 1.6, g.A, ac + 1.6, `stroke="rgba(0,0,0,.4)" stroke-width="${w}"`));
+    parts.push(line(0, ac, g.A, ac, `stroke="${wound ? '#d2bb8e' : '#e4e7ea'}" stroke-width="${w}"`));
+    if (wound) parts.push(line(0, ac, g.A, ac, `stroke="url(#wind)" stroke-width="${w}"`));
+  }
+
+  // Fret numbers (outside the wood, always upright)
+  for (let f = 0; f <= FRETS; f++) {
+    const cls = STRONG_FRETS.includes(f) ? 'fnum strong' : 'fnum';
+    let x, y, anchor;
+    if (g.portrait) { [x, y] = [g.gutter - 8, g.head + M.center(f)]; anchor = 'end'; }
+    else { [x, y] = [g.TC + M.center(f), B + 15]; anchor = 'middle'; }
+    parts.push(`<text class="${cls}" x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}" dominant-baseline="central" font-size="14">${f}</text>`);
+  }
+
+  // Note markers
+  const byPc = new Map(notes.map(n => [n.pc, n]));
+  const m = g.m, half = m / 2;
+  for (let i = 0; i < 6; i++) {
+    for (let f = 0; f <= FRETS; f++) {
+      const note = byPc.get(mod12(app.state.strings[i] + f));
+      if (!note) continue;
+      const [x, y] = M.P(M.center(f), M.across(i));
+      const label = labelMode === 'intervals' ? prettyToken(note.token)
+        : labelMode === 'degrees' ? String(note.degree) : note.name;
+      const shape = note.isRoot
+        ? `<rect class="mk-shadow" x="${r1(x - half)}" y="${r1(y - half + 1.5)}" width="${m}" height="${m}" rx="${r1(m * 0.22)}"/>` +
+          `<rect class="mk-root" x="${r1(x - half)}" y="${r1(y - half)}" width="${m}" height="${m}" rx="${r1(m * 0.22)}"/>`
+        : `<circle class="mk-shadow" cx="${r1(x)}" cy="${r1(y + 1.5)}" r="${half}"/>` +
+          `<circle class="mk-note" cx="${r1(x)}" cy="${r1(y)}" r="${half}"/>`;
+      const fs = label.length > 2 ? g.font - 2 : g.font;
+      parts.push(`<g class="marker${note.isRoot ? ' root' : ''}" data-string="${6 - i}" data-fret="${f}">${shape}` +
+        `<text class="mk-text${note.isRoot ? ' root' : ''}" x="${r1(x)}" y="${r1(y)}" text-anchor="middle" dominant-baseline="central" font-size="${fs}">${escapeXml(label)}</text></g>`);
+    }
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${g.width}" height="${g.height}" viewBox="0 0 ${g.width} ${g.height}" role="img" aria-label="${escapeXml(ariaLabel)}" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">${parts.join('')}</svg>`;
+}
+
+/* =====================================================================
+   RENDER (the one render path)
+   ===================================================================== */
+function resolvedTheme() {
+  const t = app.state.theme;
+  return t === 'system' ? (app.darkQuery.matches ? 'dark' : 'light') : t;
+}
+
+function syncControls(preset) {
+  const s = app.state, E = app.els;
+  // Preset select: show "Custom" only while no preset matches
+  if (preset) {
+    if (E.customOption.parentNode) E.customOption.remove();
+    E.presetSelect.value = preset.id;
+  } else {
+    if (!E.customOption.parentNode) E.presetSelect.insertBefore(E.customOption, E.presetSelect.firstChild);
+    E.customOption.selected = true;
+  }
+  E.keySelect.value = s.key;
+  E.scaleSelect.value = s.scale;
+  ['labels', 'spelling', 'theme'].forEach(name => {
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r => { r.checked = r.value === s[name]; });
+  });
+  E.summaryBtn.setAttribute('aria-expanded', String(app.panelOpen));
+}
+
+function renderStrip(notes) {
+  const strip = app.els.strip;
+  strip.textContent = '';
+  strip.appendChild(el('span', { className: 'strip-title', textContent: 'Scale notes' }));
+  notes.forEach(n => {
+    strip.appendChild(el('span', { className: 'chip' + (n.isRoot ? ' root' : '') }, [
+      el('span', { className: 'chip-dot', textContent: n.name }),
+      el('span', { className: 'chip-int', textContent: prettyToken(n.token) }),
+    ]));
+  });
+}
+
+function render() {
+  const s = app.state, E = app.els;
+  const layout = computeLayout();
+  if (layout !== 'short') app.panelOpen = false;
+  // Pegs follow visual order for keyboard users: string 6 -> 1 in portrait, string 1 -> 6 in landscape.
+  if (layout !== app.layout) {
+    const order = layout === 'portrait' ? app.pegs : app.pegs.slice().reverse();
+    order.forEach(peg => E.boardInner.appendChild(peg));
+  }
+  app.layout = layout;
+
+  document.documentElement.dataset.theme = resolvedTheme();
+  document.body.className = `layout-${layout}${app.panelOpen ? ' panel-open' : ''}`;
+  // Short-landscape settings panel behaves as a modal dialog.
+  if (app.panelOpen) { E.controls.setAttribute('role', 'dialog'); E.controls.setAttribute('aria-modal', 'true'); }
+  else { E.controls.removeAttribute('role'); E.controls.removeAttribute('aria-modal'); }
+  document.querySelectorAll('.header, .board-card, .footer').forEach(n => { n.inert = app.panelOpen; });
+
+  const scale = SCALES.find(x => x.id === s.scale);
+  const preset = matchPreset(s.strings);
+  const tuningName = preset ? preset.name : 'Custom';
+  const notes = spellScale(s.key, scale, s.spelling);
+
+  syncControls(preset);
+  E.summaryText.textContent = `${s.key} · ${scale.name} · ${tuningName}`;
+  renderStrip(notes);
+
+  // Board
+  const g = geometry(layout);
+  const M = mapper(g);
+  const aria = `${s.key} ${scale.name} in ${tuningName} tuning (${s.strings.map(pc => PC_PEG[pc]).join(' ')}). ` +
+    `Notes: ${notes.map(n => n.name).join(' ')}.`;
+  E.boardInner.style.width = g.width + 'px';
+  E.boardInner.style.height = g.height + 'px';
+  E.boardSvg.innerHTML = boardSvg(g, notes, s.labels, aria);
+
+  app.pegs.forEach((peg, i) => {
+    peg.value = String(s.strings[i]);
+    const ac = M.across(i);
+    if (g.portrait) {
+      const w = Math.max(44, g.S - 4);
+      Object.assign(peg.style, { left: (g.gutter + ac - w / 2) + 'px', top: '4px', width: w + 'px' });
+    } else {
+      Object.assign(peg.style, { left: '0px', top: (ac - 22) + 'px', width: (g.TC - 6) + 'px' });
+    }
+  });
+
+  saveState();
+}
+
+/* =====================================================================
+   START
+   ===================================================================== */
+/** Console unit check for AC20 and AC28; logs only on failure. */
+function selfTest() {
+  const counts = {};
+  TUNINGS.forEach(t => { counts[t.group] = (counts[t.group] || 0) + 1; });
+  console.assert(TUNINGS.length === 30 && Object.values(counts).join('/') === '6/6/7/4/4/3', 'Neckmap: tuning table counts');
+  console.assert(new Set(TUNINGS.map(t => tuningPcs(t).join())).size === 30, 'Neckmap: duplicate tuning presets');
+  const semis = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 };
+  SCALES.forEach(sc => {
+    const expected = sc.formula.split(' ').map(t => mod12(semis[t.replace(/[#b]/g, '')] + (t.split('#').length - 1) - (t.split('b').length - 1)));
+    console.assert(spellScale('C', sc, 'auto').map(n => n.pc).join() === expected.join(), `Neckmap: formula ${sc.id}`);
+  });
+}
+
+app.state = loadState();
+selfTest();
+setup();
+render();
+</script>
 </body>
-</html>
-    
-  </body>
-  
 </html>

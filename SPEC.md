@@ -1,6 +1,6 @@
 # SPEC: Neckmap (guitar scale visualizer, v2)
 
-Status: **REVISED after the user's answers and the critic's review. Ready for user approval.** Nothing gets built until the user approves.
+Status: **Approved by the user and built (v2).** See §12 for build notes and deviations.
 Scope: the single file `index.html`, with no build step, no frameworks, and no network access at runtime (it must work from `file://`). See `CLAUDE.md`.
 
 ---
@@ -69,7 +69,7 @@ Rejected alternatives: (B) a horizontal board that scrolls sideways in portrait 
 
 **Portrait layout (D2):**
 - The six tuning selects form a row **above the nut**, one centred over each string, string 6 → string 1 from left to right. Per-string selects hide the chevron to fit about 48px of width.
-- Fret numbers sit in a 28px gutter **left** of the board, written horizontally. Frets 3, 5, 7, 9, 12 and 15 are bold.
+- Fret numbers sit in a 30px gutter **left** of the board, written horizontally. Frets 3, 5, 7, 9, 12 and 15 are bold.
 - The preset, key, scale, label mode and settings controls stack above. The page scrolls vertically. The board is never wider than the viewport.
 - String spacing is (viewport width − gutter − padding − side safe-area insets) ÷ 6, about 50px at 360px wide.
 
@@ -77,7 +77,7 @@ Rejected alternatives: (B) a horizontal board that scrolls sideways in portrait 
 - The tuning selects form a column **left of the nut**, string 1 at the top. Fret numbers sit in a row **below** the board.
 - Padding includes `env(safe-area-inset-left/right/bottom)` so the notch and home bar never cover the board.
 - **Short landscape (height under 500px), e.g. 844×390 and 640×360.** The controls collapse into one 44px summary bar ("A · Minor pentatonic · Standard ▾") that opens a panel. The vertical budget at 360px is: 44px bar + 6 strings × 44px + 20px fret-number row + 16px padding = 344px. String spacing is `min(44px, available ÷ 6)`, with a 36px minimum. If even 36px doesn't fit, the page scrolls vertically. It never overflows or clips.
-- Width at 640×360 is 640 − 52px tuning column − 40px open-string column − 16px padding = 532px over 15 frets, about 35px per fret. That uses equal spacing and 28px markers (§7).
+- Width at 640×360 is 640 − 52px tuning column − 40px open-string column − 16px padding = 532px over 15 frets, 34px per fret as built (8px side padding). That uses equal spacing and 28px markers (§7).
 
 ## 6. The 30 tunings (low → high, string 6 → string 1)
 
@@ -277,3 +277,21 @@ Unless a test says otherwise, it starts from the D15 defaults (Standard, A, Mino
 ## 11. Open Questions
 
 None blocking. The user has answered Q1–Q9 (recorded as D1–D3, D6–D9, D13, D15 and D16). Decisions marked **(proposed)** stand unless the user objects when approving.
+
+## 12. Build notes (v2, after review)
+
+Built by a single builder, then checked by the `reviewer` subagent. Its findings were fixed as listed below. All 34 automatable acceptance criteria pass in a Playwright script (Chromium), and axe-core reports no violations at 1440×900, 390×844 and 844×390 in both themes. **WebKit was not tested**: only Chromium is installed in the build environment.
+
+**Deviations from the text above (decided while building):**
+- **D-B1. Spelling override location.** The Auto / ♯ / ♭ control sits in the controls card (in the short-landscape panel on landscape phones), not behind a separate header settings button. One fewer tap, and the header stays a single row on phones.
+- **D-B2. Short-landscape marker size.** Markers are up to 32px on short landscape phones when the frets allow it (844×390 gives 32px). The 28px floor applies on narrower screens such as 640×360. The reason is readability: 28px looked small with 42px frets.
+- **D-B3. Short landscape uses 8px side padding** (or the safe-area inset, if larger) so 640×360 fits 15 frets at 34px without horizontal scroll.
+- **D-B4. Scale strip.** Below the board on tall layouts, a legend lists the scale's notes with their intervals. It is hidden on short landscape.
+- **D-B5. Keyboard order of the string selects.** It follows the visual order: string 6 to 1 in portrait, string 1 to 6 in landscape.
+- **D-B6. The settings panel is a modal dialog on short landscape** (`role="dialog"`, `aria-modal`, the rest of the page is made `inert`, and Escape, the scrim and ✕ all close it). Focus returns to the summary button.
+- **D-B7. Theme before first paint.** A tiny `<head>` script sets `data-theme` from storage or `prefers-color-scheme`, so dark-mode users see no light flash.
+- **D-B8. Implied octave for hand-set strings (§6) is deferred** to the audio backlog item. State stores pitch classes only, and presets keep their octaves in the data table.
+- **D-B9. `ResizeObserver` on the board container** re-lays out the board when scrollbars appear or disappear.
+- **D-B10. A `selfTest()` runs at load** and `console.assert`s the tuning table (AC20) and every scale formula (AC28). It logs only on failure.
+
+**Still open / backlog:** WebKit (Safari) testing on a real iPhone, including safe-area insets on a notched phone; everything in §9's backlog; the reviewer's alternative (split the SVG into a static layer and a marker layer that is patched in place) is worth doing when tap-to-hear lands.
