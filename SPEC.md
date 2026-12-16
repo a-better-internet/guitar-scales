@@ -1,6 +1,6 @@
-# SPEC: Neckmap (guitar scale visualizer, v3)
+# SPEC: Neckmap (guitar scale visualizer, v4)
 
-Status: **v3 approved and built** (build notes in §12). v2 was approved and built before it. v3 adds the "Aurora" palette, a cool slate theme, marker animation, a sticky glass header, and glossy markers with a root glow (D21–D24, D28, D29). Dropdowns stay native everywhere (D11).
+Status: **v4 approved; build notes in §14.** v4 adds a fold-in-place portrait settings card and a portrait board that fits the screen (D31–D37). v3 was approved and built (build notes in §12–13). v2 was approved and built before it. v3 adds the "Aurora" palette, a cool slate theme, marker animation, a sticky glass header, and glossy markers with a root glow (D21–D24, D28, D29). Dropdowns stay native everywhere (D11).
 Scope: the single file `index.html`, with no build step, no frameworks, and no network access at runtime (it must work from `file://`). See `CLAUDE.md`.
 
 ---
@@ -64,6 +64,13 @@ Scope: the single file `index.html`, with no build step, no frameworks, and no n
 | D24 | **Two SVG layers.** A static board layer, rebuilt only when the geometry changes, and a marker layer of 96 fixed slots (6 strings × 16 frets), keyed by string and fret and updated in place. Markers fade and scale in and out in 180ms. No animation under `prefers-reduced-motion`. | Lets markers animate. A key, scale, tuning, label or spelling change no longer rebuilds the whole SVG (the reviewer's proposal, §12). A rebuild clears the slots' last-drawn cache, so every slot is redrawn (§7). |
 | D28 | **Sticky glass header** in the portrait and wide layouts: `position: sticky; top: 0`, a translucent surface with `backdrop-filter: blur(14px) saturate(140%)`, and a solid `--surface` fallback when `backdrop-filter` isn't supported. Short landscape keeps its 44px bar, styled the same, but **not** sticky: that layout fits on one screen. | The user's choice in v3. The controls and theme stay in reach while scrolling a long portrait board. |
 | D29 | **Glossy markers and a root glow** (§7). The text keeps AA contrast, and the root stays visibly a rounded square. | The user's choice in v3. |
+| D31 | **Portrait settings fold in place.** In the portrait layout, the controls card folds up to zero height under a Settings toggle. Opening it pushes the board down; it is not an overlay, so there is no scrim and nothing becomes inert. Short landscape keeps its summary-bar panel (D-B6), and the wide layout is unchanged. **Supersedes** §5's "controls stack above" for portrait. | The user's v4 choice ("fold in place"). It keeps the board one tap away without covering it. |
+| D32 | **The toggle lives in the sticky header** in portrait, as a single row: logo, "Neckmap", then the toggle filling the rest. To make room, **the theme toggle moves into the folded card in portrait** (it stays in the header on wide layouts). **Supersedes** D28/§7 "Chrome" for the portrait header contents. | The toggle stays reachable however far the page is scrolled. A single header row keeps the vertical overhead at about 60px, which the fit math (D34) depends on. A separate card-header row would cost about 56px more and scroll away. The theme changes rarely, so it can sit one tap deeper. |
+| D33 | **Collapsed by default on the first portrait visit, and the choice is remembered** in a new persisted field, `controlsOpen` (boolean, default `false`). It is read only in the portrait layout. `sanitize()` accepts only `true`/`false`; anything else becomes `false` (D17). | The user's v4 choice. |
+| D34 | **Portrait shrink-to-fit.** With the controls collapsed, the whole board (peg row, open strings, nut, frets 1–15 and the end pad) fits within the visible height. Markers shrink as needed down to **24px**, marker text stays **≥ 12px bold**, and in portrait fit mode only the fret space minimum is relaxed from m + 6 to **m + 4px**. If even 24px won't fit, the minimum sizes are used and the page scrolls. The formula is in §7. **Supersedes** the 28px portrait floor and the m + 6 rule (AC32) in portrait. | The user's v4 choice ("shrink to fit"). |
+| D35 | **Spacing: equal only when needed.** Decision order: (1) find the largest marker size that fits with **equal** spacing; (2) use the **blend** only if it also fits at that same marker size; (3) otherwise use equal spacing. A larger marker with equal spacing always beats the blend with a smaller marker. | The user's v4 choice. Readability comes before realism. |
+| D36 | **Portrait geometry ignores whether the controls are open.** It is always computed as if they were collapsed, so opening or closing the card never rebuilds the board (D24). It only moves the board. | Avoids a rebuild and a jump on every toggle. With the controls expanded, the board may scroll, which the user accepted. |
+| D37 | **Visible height and re-fit: stay steady (user's v4 answer, after the critic's review).**<ul><li>`Hv = min(innerHeight, visualViewport.height)`.</li><li>The portrait fit height is **latched**: it is recomputed on a width or orientation change, or when the visible height **shrinks** below the latched value. It never grows mid-session, so Safari's bars collapsing while scrolling never resizes the board.</li><li>Height changes are ignored while `visualViewport.scale ≠ 1` (pinch-zoom) or while a `<select>` has focus (native picker or keyboard).</li><li>Re-fits are debounced by 350ms, longer than Safari's bar animation, and rebuild only when the geometry key changes (D24).</li></ul> | The user chose "stay steady": notes must never move under the finger while scrolling. This also removes the critic's three iOS risks: the zoom feedback, a picker closing on rebuild, and a double rebuild while the bars animate. |
 
 ## 5. Requirement 1: orientation
 
@@ -76,7 +83,7 @@ Rejected alternatives: (B) a horizontal board that scrolls sideways in portrait 
 **Portrait layout (D2):**
 - The six tuning selects form a row **above the nut**, one centred over each string, string 6 → string 1 from left to right. Per-string selects hide the chevron to fit about 48px of width.
 - Fret numbers sit in a 30px gutter **left** of the board, written horizontally. Frets 3, 5, 7, 9, 12 and 15 are bold.
-- The preset, key, scale, label mode and settings controls stack above. The page scrolls vertically. The board is never wider than the viewport.
+- **v4 (D31–D36):** the controls card sits between the header and the board and **folds in place** under the header's Settings toggle. It is collapsed by default. While it is collapsed, the board fits the visible height (shrink-to-fit, §7). Expanded, the page may scroll. The board is never wider than the viewport.
 - String spacing is (viewport width − gutter − padding − side safe-area insets) ÷ 6, about 50px at 360px wide.
 
 **Horizontal layout (everything else):**
@@ -208,7 +215,7 @@ A disabled **Custom** option is shown and selected only while the strings match 
 The marker tokens are the same in both themes because the board is rosewood in both. The `--header-glass` alpha must never drop below .80.
 
 **Markers:**
-- Marker diameter is `clamp(28px, …, 36px)` (D-B2 applies). Labels are 13–16px bold.
+- Marker diameter is `clamp(28px, …, 36px)` (D-B2 applies). Labels are 13–16px bold. **Portrait fit mode (D34):** markers can go down to 24px, with labels at least 12px bold.
 - Non-root markers are mint circles with a 1px `rgba(5,46,31,.35)` edge. Roots are violet rounded squares (`rx` = 22% of the size) with a 2px `--root-ring` stroke.
 - **Gloss (D29):** gradients are defined once in the board layer's `<defs>` and shared by every marker.
   - Circles: a white highlight ellipse in the top 45% of the circle, at up to 40% opacity, plus a bottom shade of up to 12% black. Worst cases for the text are 11.43 and 7.46. A lighter mint only raises the contrast with dark text.
@@ -241,7 +248,48 @@ The marker tokens are the same in both themes because the board is rosewood in b
 
 **Theme:** `:root` holds the light tokens and `[data-theme="dark"]` overrides them. The 3-state segmented toggle (System / Light / Dark) persists, and System mode follows the OS live. Colour transitions are 150ms and are switched off under `prefers-reduced-motion`. The pre-paint theme script (D-B7) is unchanged.
 
-**Chrome:** the sticky header holds the logo (rosewood tile with a mint dot and a violet square, D21), "Neckmap" and the theme toggle. The spelling control stays in the controls card (D-B1). A system font stack, no web fonts.
+**Portrait fold and fit (v4, D31–D37):**
+- **Header row (portrait):** `[logo] Neckmap [Settings toggle →]`. The toggle is `<button type="button" id="settingsToggle" aria-expanded="false|true" aria-controls="controls">`, at least 44px tall, and fills the rest of the row (about 195px at 360 wide).
+  - Its content is two lines plus a chevron. Line 1 is "Key · Scale" (16px, bold). Line 2 is the tuning name (14px).
+  - Both lines use `--text`, not `--muted`. Muted text over the dark glass drops to 3.52:1 when white content scrolls behind it.
+  - Each line truncates with an ellipsis. The full summary is in the accessible name ("Settings: A, Minor pentatonic, Standard tuning") and in `title`.
+  - The chevron rotates 180° when the card is expanded (200ms, instant under reduced motion).
+  - The toggle shows the summary whether the card is open or closed, so the row height never changes.
+  - The toggle is `display: none` on the short and wide layouts.
+- **The fold:** the card is wrapped in `.controls-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 200ms ease }`. Its inner element has `overflow: hidden; min-height: 0`, and `[aria-expanded="true"]` sets `1fr`.
+  - While collapsed, the card is `inert`, and `visibility: hidden` takes effect after the transition, so its controls are out of the tab order and hidden from assistive tech.
+  - Under `prefers-reduced-motion: reduce` the transition is `0s`.
+  - Engines that can't animate `grid-template-rows` just snap open or closed.
+- **Toggle behaviour:**
+  - Opening the card while it is above the viewport (after scrolling down) scrolls it into view under the header, smoothly, or instantly under reduced motion. `scroll-padding-top` from D28 does the offset.
+  - Collapsing while focus is inside the card moves focus to the toggle.
+  - Every toggle saves `controlsOpen` (D33).
+- **Theme toggle in portrait:** a "Theme" field, last in the card, with the same 3-state segmented control.
+- **Fit formula (portrait):**
+  - `Hv` comes from D37. `Hh` is the header's `offsetHeight` (about 61px including its border). 6px header margin, 4px board-card padding at the top and bottom, and a 4px safety margin.
+  - `avail = Hv − Hh − 6 − 8 − 4 − 66`, where 66 = peg row 46 + open-column extra 8 + nut 8 + end pad 4.
+  - Board length along the neck: `46 + (m + 8) + 8 + F + 4`, with `F` = the 15-fret length.
+  - `mMax = min(32, S − 10)`.
+  - `mEq = min(mMax, floor((avail − 60) / 16))`, from `m + 15·(m + 4) ≤ avail`.
+  - **If `mEq ≥ 24`:** `m = mEq` and `F = min(avail − m, round((m + 10) / blendMin))`. The cap is v3's portrait length, so tall phones don't stretch. Use the **blend** if `F · blendMin ≥ m + 4`, otherwise **equal** (D35).
+  - **Else (fallback):** `m = 24`, equal spacing, `F = 15 · 28 = 420`, and the page scrolls.
+  - Marker text: `font = max(12, min(16, round(m · 0.44)))`. Labels of 3 or more characters use `max(12, font − 2)`.
+  - Fit mode overhead: peg row 46px (pegs 44px), open column `m + 8`, nut 8, end pad 4, board card padding `4px 8px`, header margin-bottom 6px.
+- **Feasibility (equal spacing, Hh ≈ 61):**
+
+  | Visible area | avail | m | Fret space | Spacing | Result |
+  |---|---|---|---|---|---|
+  | 390×664 (Safari, bars expanded) | 519 | 28 | ≈ 32px | equal | fits |
+  | 390×750 (bars minimised) | 605 | 32 | ≈ 38px | equal | fits |
+  | 430×740 | 595 | 32 | ≈ 37px | equal | fits |
+  | 375×548 (iPhone SE, bars expanded) | 403 | 21 → **24** | 28px | equal | **page scrolls** |
+
+  **Root glow in fit mode (critic, v4):** when the gap between neighbouring markers is under 6px, the glow uses `stdDeviation` 1 and a filter region of 2px per side, so it never reaches a neighbour. AC41's 4px ceiling still holds.
+
+  The blend fits at m = 32 only when `avail ≥ 32 + 36 / blendMin ≈ 688`, i.e. about 833px of visible height or more (no current phone with Safari bars showing).
+- **Below the board:** the scale strip (D-B4) and the footer stay below the board and may sit below the fold. The header summary covers key, scale and tuning while they are out of view.
+
+**Chrome:** on wide layouts, the sticky header holds the logo (rosewood tile with a mint dot and a violet square, D21), "Neckmap" and the theme toggle. In portrait it holds the logo, "Neckmap" and the Settings toggle, and the theme toggle moves into the card (D32). The spelling control stays in the controls card (D-B1). A system font stack, no web fonts.
 
 ## 8. Fret count: 15
 
@@ -327,12 +375,12 @@ Unless a test says otherwise, it starts from the D15 defaults (Standard, A, Mino
 **Visual**
 30. A double-dot inlay at fret 12, and single dots at frets 3, 5, 7, 9 and 15, each centred in its fret space.
 31. Strings 4–6 are visibly thicker and patterned. Thickness decreases from string 6 to string 1.
-32. At 1440×900, fret spaces get visibly narrower toward fret 15. At every viewport, no fret space is narrower than marker diameter + 6px.
+32. At 1440×900, fret spaces get visibly narrower toward fret 15. At every viewport, no fret space is narrower than marker diameter + 6px. **v4:** in portrait fit mode the minimum is m + 4px (D34), checked by AC70–71.
 33. The fingerboard is rosewood in both themes. The grain is a static pattern (no `feTurbulence` in the DOM).
 
 **Theme and persistence**
 34. With no saved choice, the theme follows emulated `prefers-color-scheme`. The toggle overrides it and survives a reload.
-35. After a reload, the key, scale, tuning (preset or per-string custom), label mode, spelling override and theme are restored.
+35. After a reload, the key, scale, tuning (preset or per-string custom), label mode, spelling override and theme are restored. **v4:** the portrait `controlsOpen` setting is restored too (AC65).
 36. With `localStorage` throwing on access: the app loads with the D15 defaults and logs no console errors.
 
 **Process**
@@ -360,18 +408,64 @@ Unless a test says otherwise, it starts from the D15 defaults (Standard, A, Mino
 
 **Sticky header (v3)**
 
-47. At 390×844 and 1440×900, after scrolling to the bottom of the page, the header is `position: sticky` and its bounding rect top is 0. It is fully visible.
-48. In the same state, Tab through every focusable control. Each focused element's rect top is ≥ the header's rect bottom. `scroll-padding-top` ≥ the header's height.
+47. At 390×844 (with the card **expanded**, so the page scrolls) and 1440×900, after scrolling to the bottom of the page, the header is `position: sticky` and its bounding rect top is 0. It is fully visible.
+48. In the same state (portrait card expanded), Tab through every focusable control. Each focused element's rect top is ≥ the header's rect bottom. `scroll-padding-top` ≥ the header's height.
 49. The stylesheet contains the `@supports not (backdrop-filter …)` fallback that sets the header background to `--surface`. Where it is supported, the computed `backdrop-filter` includes `blur(`.
 50. At 844×390 and 640×360, the bar is exactly 44px tall (excluding the safe-area inset), and AC9 still passes.
 
 **Retired:** AC51–63 (bottom-sheet pickers) were dropped in v3 when the user kept native dropdowns. The numbers are not reused.
 
+**Portrait fold and fit (v4)**
+
+Unless a test says otherwise, it runs in the portrait layout with `localStorage` cleared and the D15 defaults. "m" is the root marker's rendered width.
+
+64. **Toggle semantics.**
+    - At 360×640 and 390×844, the header contains `button#settingsToggle` with `aria-controls="controls"`, and `aria-expanded` matches the card's state. It is at least 44×44px.
+    - Focusing it and pressing Enter, then Space, each flip the state. The chevron's computed rotation is 180° when expanded and 0° when collapsed.
+    - At 844×390 and 1440×900 the toggle is not displayed, and the short-landscape summary bar (AC50) is unchanged.
+65. **Default and persistence.**
+    - On a first visit, the card is collapsed (`aria-expanded="false"`, height 0, `inert`).
+    - Expand it, then reload: it is expanded. Collapse it, then reload: it is collapsed.
+    - A saved `controlsOpen: "yes"` loads as collapsed.
+    - At 1440×900 the controls are visible whatever `controlsOpen` says.
+66. **Summary.** Collapsed, defaults: the toggle reads "A · Minor pentatonic" and "Standard", and its accessible name contains all three values. After choosing Drop D and collapsing, it reads "Drop D". The row's height doesn't change between collapsed and expanded.
+67. **Fold in place, not an overlay.**
+    - Expanding moves the board card's top down by the card's height (±2px).
+    - The card's computed `position` is `static`, no scrim is displayed, and the board and header have no `inert`.
+    - Collapsing restores the board's original top.
+    - Both directions keep the same `#layer-board` node (D36).
+68. **Open while scrolled.** At 390×844, collapse the card, scroll down 300px, then activate the toggle. The card's top is ≥ the header's bottom and within the viewport.
+69. **Focus.** Collapsing while a control inside the card has focus moves focus to the toggle. While collapsed, Tab never lands inside the card.
+70. **Fit.** At 390×664, 390×750 and 430×740, collapsed:
+    - The board card's bottom is ≤ `innerHeight`, the fret 15 slots are fully inside the viewport, and `scrollY` is 0.
+    - m is 28 (±1) at 390×664, and 32 at 390×750 and 430×740.
+    - Every marker label's computed font-size is ≥ 12px and bold.
+    - Every fret space is ≥ m + 4px.
+71. **Fallback.** At 375×548: m = 24, equal spacing, every fret space = 28px (±1). `scrollHeight > innerHeight`, so the page scrolls, and AC5 still holds (no horizontal overflow).
+72. **Spacing order (D35).**
+    - In every AC70 and AC71 viewport, m equals `mEq` from the §7 formula, and the blend is used only if it fits at that m. Equal spacing is used at all four sizes.
+    - At 390×1200 the blend is used, with m = 32.
+73. **Expanded.** At 360×640 and 390×664 with the card expanded:
+    - No horizontal overflow, and AC6 holds.
+    - Every control in the card, including the theme field, is at least 44px tall.
+    - The board's geometry is unchanged, and the page scrolls to reveal the whole board.
+74. **Fold motion.** Without reduced motion, `.controls-fold` has a computed `transition-duration` of 200ms (±20) on `grid-template-rows`. Under `prefers-reduced-motion: reduce` it is `0s`, and the final height is read synchronously after the toggle.
+75. **Rebuild discipline.** At 390×750, hold a reference to `#layer-board`. These cause **no** rebuild:
+    - toggling the card;
+    - a key change;
+    - a `visualViewport` resize event with the same height;
+    - a `visualViewport` resize while `scale` is stubbed to 2.
+
+    Resizing to 390×664 causes **exactly one** rebuild, after the debounce, and m becomes 28. Resizing back to 390×750 causes **no** rebuild, because the fit height is latched (D37). A height drop while a peg `<select>` has focus causes no rebuild.
+76. **Theme in portrait.** The theme toggle is in the card at 390×844 and in the header at 1440×900. AC34 passes in portrait with the card expanded.
+
+**Still valid in v4:** AC5 (no horizontal overflow; the 375×548 fallback scrolls vertically only), AC6 (pegs above the nut, string 6 → 1), and AC9, AC50 (short landscape unchanged). AC47–48 now run with the portrait card expanded.
+
 ## 11. Open Questions
 
-None blocking. The v2 answers are recorded as D1–D20, and the v3 choices as D21–D24, D28 and D29. Native dropdowns stay (D11). D25–D27 and D30 are retired. Decisions marked **(proposed)** stand unless the user objects.
+None blocking. The v2 answers are recorded as D1–D20, the v3 choices as D21–D24, D28 and D29, and the v4 choices as D31, D33, D34 and D35. Native dropdowns stay (D11). D25–D27 and D30 are retired. Decisions marked **(proposed)** stand unless the user objects.
 
-1. **Rotating the phone.** Should the markers animate across a layout change? Default: **no, rebuild instantly** (D24). Animating across a geometry change looks like a jump.
+Resolved by the user for v4: the board **stays steady** and never grows when Safari's bars collapse (D37); the theme toggle goes **into the card** in portrait (D32); rotation rebuilds instantly, with no animation (D24).
 
 ## 12. Build notes (v2, after review)
 
@@ -407,3 +501,7 @@ Built by a single builder and checked by the `reviewer` subagent. Its findings w
 - **D-B17.** On short landscape, `--header-h` is `0px`, because that bar isn't sticky and needs no scroll padding.
 
 **Still open:** the real-iPhone (WebKit) check (§12). The reviewer's alternative, opacity-only fades with no scale, is held in reserve in case Safari shows jank.
+
+## 14. Build notes (v4)
+
+Not built yet. After the build, the user re-checks portrait on a real iPhone with Safari's bars both expanded and minimised (the §12 WebKit plan).
