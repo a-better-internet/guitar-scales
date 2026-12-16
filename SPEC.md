@@ -1,6 +1,6 @@
 # SPEC: Neckmap (guitar scale visualizer, v4)
 
-Status: **v4 approved; build notes in §14.** v4 adds a fold-in-place portrait settings card and a portrait board that fits the screen (D31–D37). v3 was approved and built (build notes in §12–13). v2 was approved and built before it. v3 adds the "Aurora" palette, a cool slate theme, marker animation, a sticky glass header, and glossy markers with a root glow (D21–D24, D28, D29). Dropdowns stay native everywhere (D11).
+Status: **v4 built and reviewed; build notes in §14.** v4 adds a fold-in-place portrait settings card and a portrait board that fits the screen (D31–D37). v3 was approved and built (build notes in §12–13). v2 was approved and built before it. v3 adds the "Aurora" palette, a cool slate theme, marker animation, a sticky glass header, and glossy markers with a root glow (D21–D24, D28, D29). Dropdowns stay native everywhere (D11).
 Scope: the single file `index.html`, with no build step, no frameworks, and no network access at runtime (it must work from `file://`). See `CLAUDE.md`.
 
 ---
@@ -437,7 +437,7 @@ Unless a test says otherwise, it runs in the portrait layout with `localStorage`
 68. **Open while scrolled.** At 390×844, collapse the card, scroll down 300px, then activate the toggle. The card's top is ≥ the header's bottom and within the viewport.
 69. **Focus.** Collapsing while a control inside the card has focus moves focus to the toggle. While collapsed, Tab never lands inside the card.
 70. **Fit.** At 390×664, 390×750 and 430×740, collapsed:
-    - The board card's bottom is ≤ `innerHeight`, the fret 15 slots are fully inside the viewport, and `scrollY` is 0.
+    - The board's bottom (`#boardWrap`, i.e. the board without the scale strip below it) is ≤ `innerHeight`, the fret 15 slots are fully inside the viewport, and `scrollY` is 0.
     - m is 28 (±1) at 390×664, and 32 at 390×750 and 430×740.
     - Every marker label's computed font-size is ≥ 12px and bold.
     - Every fret space is ≥ m + 4px.
@@ -504,4 +504,20 @@ Built by a single builder and checked by the `reviewer` subagent. Its findings w
 
 ## 14. Build notes (v4)
 
-Not built yet. After the build, the user re-checks portrait on a real iPhone with Safari's bars both expanded and minimised (the §12 WebKit plan).
+Built and reviewed. In Chromium, all v2 checks (34), v3 checks (AC38–50) and v4 checks (AC64–76, 14 of 14) pass. axe-core finds no violations at 1440×900, 390×844 (card collapsed and expanded) and 844×390, light and dark. Before-and-after screenshots: `docs/screenshots/v4-compare-*.png`.
+
+Measured fit, card collapsed: 390×664 → m 28, equal spacing, board bottom 657px. 390×750 and 430×740 → m 32, equal. 390×844 → m 32, equal. 390×1200 → m 32, blend. 375×548 → m 24, equal, the page scrolls.
+
+- **D-B18 (AC70 wording).** "Board card's bottom" now reads "board's bottom (`#boardWrap`)". The card also holds the scale strip, which sits below the board and was never meant to fit the first screen (D34 says "the whole board").
+- **D-B19 (latch, after review).** The fit latch is keyed on width **and** orientation. It also re-measures when the visible height grows by more than 150px (`FIT_REGROW`), so a desktop window made taller regrows the board. Safari's bars (about 80–110px) stay below that threshold, so the board still stays steady on iPhone. This refines D37's "never grows".
+- **D-B20 (latch, after review).** While pinch-zoomed, the latch measures `innerHeight`, not the zoomed `visualViewport.height`.
+- **D-B21 (select focus, after review).** A shrink ignored while a `<select>` had focus is applied when focus leaves the select. iOS keeps focus on a select after its picker closes, so without this the board could overflow once Safari's bars return. AC75 now also checks this.
+- **D-B22 (layout changes, after review).** A height-only resize that changes the layout (portrait ↔ wide ↔ short) renders at once. Only same-layout height changes wait for the 350ms debounce.
+- **D-B23 (header height, after review).** If the header height changes in portrait (text zoom, a wrap), the board re-fits.
+- **D-B24 (label floor).** Labels of 3+ characters use `max(12, font − 2)` in every layout. Landscape was 11px before.
+- **Not changed (reviewer, low):**
+  - The toggle's accessible name ("Settings: A, Minor pentatonic, Standard tuning") follows the spec wording rather than repeating the visible text exactly.
+  - The fold's `overflow: hidden` can clip focus rings at the card's edge while it animates.
+  - At 320px wide (below the test sizes), 44px string spacing can make the board about 6px wider than its container.
+  - `aria-controls` points at `#controls` rather than the fold wrapper.
+- **Open:** WebKit is unverified here. The user re-checks portrait on a real iPhone with Safari's bars both expanded and minimised.
