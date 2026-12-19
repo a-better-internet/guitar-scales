@@ -55,6 +55,9 @@
   --root-glow: #a78bfa;
   --marker-shadow: rgba(0, 0, 0, .35);
   --board-shadow: rgba(0, 0, 0, .18);
+  /* Fret-sweep band (SPEC §7b): same in both themes, because the board is rosewood in both. */
+  --sweep-band: rgba(196, 181, 253, .24);
+  --sweep-edge: rgba(237, 233, 254, .70);
 
   --header-h: 60px;
   color-scheme: light;
@@ -223,7 +226,33 @@ button, select, input { font: inherit; color: inherit; }
 }
 .summary-btn .chev { color: var(--muted); margin-left: 4px; }
 
-.header .theme-seg { margin-left: auto; }
+.header .theme-seg { margin-left: auto; flex: none; }
+.header .brand { flex: none; }
+.layout-short .summary-btn { flex: 1 1 0; } /* only the summary gives way in the 44px bar */
+
+/* Fret-sweep transport in the header (SPEC D50): Play/Pause, plus Stop while not stopped. */
+.transport { display: flex; gap: 8px; flex: none; }
+.layout-wide .transport { margin-left: auto; }
+.layout-wide .header .theme-seg { margin-left: 0; }
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.icon-btn[hidden] { display: none; }
+.icon-btn svg { display: block; }
+.icon-btn.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+#sweepPlay .i-pause { display: none; }
+#sweepPlay.running .i-play { display: none; }
+#sweepPlay.running .i-pause { display: block; }
 
 /* =====================================================================
    SEGMENTED CONTROLS (radio groups)
@@ -314,6 +343,94 @@ select:hover { border-color: var(--accent); }
 
 .panel-head { display: none; }
 
+/* Fret sweep fieldset and Export PDF (SPEC §7a D48, §7b): full card width, last in the card. */
+.sweep-field {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+.sweep-field > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 2px;
+  font-size: .875rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: .02em;
+}
+.sweep-field .field { flex: 0 1 auto; }
+.sweep-field select { min-width: 120px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:disabled { cursor: default; opacity: .6; }
+.btn svg { flex: none; display: block; }
+.tempo { display: flex; align-items: center; gap: 6px; }
+.tempo .btn { padding: 0; width: 44px; font-size: 1.25rem; }
+#sweepBpm {
+  width: 68px;
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+}
+.checks { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.check input:disabled, .check input:disabled + span { cursor: default; }
+.check input:disabled + span { color: var(--muted); }
+.check-click { display: flex; flex-direction: column; }
+.hint { font-size: 14px; color: var(--muted); line-height: 1.3; }
+.export-btn {
+  grid-column: 1 / -1;
+  width: 100%;
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+@media (hover: hover) { .export-btn:hover { background: var(--accent); color: var(--on-accent); } }
+.export-status { grid-column: 1 / -1; margin: -4px 0 0; }
+.export-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; } /* out of the grid flow but still rendered, so role=status announcements are not dropped */
+.export-status a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
 /* =====================================================================
    BOARD
    ===================================================================== */
@@ -386,6 +503,14 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
 .slot.root .mk-r { opacity: 1; }
 .slot.root .mk-c { opacity: 0; }
 /* A geometry rebuild draws markers in their final state, without animation. */
+/* Fret sweep veil (SPEC D52): a veiled slot stays .on but takes the off state, same fade. */
+.slot.on.veiled .mk {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(.6);
+  transition: opacity .18s ease-out, transform .18s ease-out, visibility 0s linear .18s;
+}
+#sweep-band { fill: var(--sweep-band); stroke: var(--sweep-edge); stroke-width: 1; transition: none; }
 
 /* =====================================================================
    SCALE STRIP (legend under the board)
@@ -437,6 +562,14 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
 .layout-portrait .app { gap: 0; }
 .layout-portrait .header { margin-bottom: 6px; }
 .layout-portrait .header .brand { font-size: 1.125rem; gap: 8px; }
+.layout-portrait .header-inner { gap: 8px; }
+/* Narrow portrait: the word "Neckmap" is visually hidden (still the <h1> text) to keep the toggle wide (SPEC D50). */
+@media (max-width: 419.98px) {
+  .layout-portrait .brand-text {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+}
 
 .layout-portrait .settings-toggle {
   display: flex;
@@ -578,12 +711,21 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
         <circle cx="19.5" cy="15" r="3.2" fill="#6ee7b7"/>
         <rect x="9.8" y="7.3" width="5" height="5" rx="1.2" fill="#7c3aed" stroke="#ede9fe" stroke-width=".8"/>
       </svg>
-      Neckmap
+      <span class="brand-text">Neckmap</span>
     </h1>
     <span class="tagline">Scales in any tuning</span>
     <button type="button" class="summary-btn" id="summaryBtn" aria-expanded="false" aria-controls="controls">
       <span id="summaryText"></span><span class="chev" aria-hidden="true">▾</span>
     </button>
+    <div class="transport">
+      <button type="button" class="icon-btn" id="sweepPlay" aria-label="Play fret sweep" title="Play fret sweep">
+        <svg class="i-play" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2A.8.8 0 0 0 6 3.8z" fill="currentColor"/></svg>
+        <svg class="i-pause" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="3.5" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="11.5" y="3.5" width="4" height="13" rx="1.2" fill="currentColor"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="sweepStopHdr" aria-label="Stop fret sweep" title="Stop fret sweep" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="4.5" width="11" height="11" rx="2" fill="currentColor"/></svg>
+      </button>
+    </div>
     <button type="button" class="settings-toggle" id="settingsToggle" aria-expanded="false" aria-controls="controls">
       <span class="st-lines">
         <span class="st-line1" id="stLine1"></span>
@@ -640,10 +782,45 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
         <label><input type="radio" name="spelling" value="flat"><span><span class="glyph" aria-hidden="true">♭</span><span class="vh">Flats</span></span></label>
       </div>
     </fieldset>
+    <fieldset class="sweep-field" id="sweepField">
+      <legend>Fret sweep</legend>
+      <button type="button" class="btn" id="sweepStop" disabled>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.6" fill="currentColor"/></svg>Stop
+      </button>
+      <div class="field">
+        <label for="sweepBpm">Tempo (BPM)</label>
+        <div class="tempo">
+          <button type="button" class="btn" id="sweepSlower" aria-label="Slower">−</button>
+          <input type="number" id="sweepBpm" min="40" max="200" step="1" inputmode="numeric">
+          <button type="button" class="btn" id="sweepFaster" aria-label="Faster">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="sweepBeats">Beats per fret</label>
+        <select id="sweepBeats"><option value="1">1</option><option value="2">2</option><option value="4">4</option></select>
+      </div>
+      <div class="field">
+        <label for="sweepDir">Direction</label>
+        <select id="sweepDir"><option value="up">Up</option><option value="down">Down</option><option value="updown">Up &amp; down</option></select>
+      </div>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="sweepLoop"><span>Loop</span></label>
+        <label class="check"><input type="checkbox" id="sweepCountIn"><span id="sweepCountInText">Count-in</span></label>
+        <div class="check-click">
+          <label class="check"><input type="checkbox" id="sweepClick" aria-describedby="sweepClickHint"><span>Click</span></label>
+          <span class="hint" id="sweepClickHint">Silent mode on iPhone mutes the click.</span>
+        </div>
+      </div>
+    </fieldset>
+    <button type="button" class="btn export-btn" id="exportPdf">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5v8.5M5.2 7.5L9 11.3l3.8-3.8M3 13.5v1.2c0 .5.4.8.8.8h10.4c.4 0 .8-.3.8-.8v-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Export PDF
+    </button>
+    <p class="export-status" id="exportStatus" role="status"></p>
   </section>
   </div>
   </div>
   <div class="scrim" id="scrim"></div>
+  <div id="sweepLive" class="vh" aria-live="polite"></div>
 
   <!-- ============================ BOARD ============================= -->
   <main class="board-card">
@@ -696,7 +873,7 @@ const SCALES = [
   { id: 'dim-hw',         group: 'Symmetric',          name: 'Diminished (H-W)',         formula: '1 b2 #2 3 #4 5 6 b7' },
 ];
 
-// 30 tunings, string 6 (low) -> string 1 (high), with octaves (SPEC §6).
+// 41 tunings, string 6 (low) -> string 1 (high), with octaves (SPEC §6).
 const TUNINGS = [
   { id: 'standard',        group: 'Standard & down-tuned', name: 'Standard',              notes: 'E2 A2 D3 G3 B3 E4' },
   { id: 'eb-standard',     group: 'Standard & down-tuned', name: 'Eb Standard',           notes: 'Eb2 Ab2 Db3 Gb3 Bb3 Eb4' },
@@ -728,7 +905,20 @@ const TUNINGS = [
   { id: 'open-c6',         group: 'Other',                 name: 'Open C6 (CACGCE)',      notes: 'C2 A2 C3 G3 C4 E4' },
   { id: 'all-fourths',     group: 'Other',                 name: 'All Fourths',           notes: 'E2 A2 D3 G3 C4 F4' },
   { id: 'nst',             group: 'Other',                 name: 'New Standard Tuning',   notes: 'C2 G2 D3 A3 E4 G4' },
+  // v5 (SPEC D38-D40): named by their notes, in the user's order; octaves by D39.
+  { id: 'fs-fs-fs-fs-e-b', group: 'More alternate',        name: 'F# F# F# F# E B',       notes: 'F#2 F#2 F#3 F#3 E4 B3' },
+  { id: 'g-g-d-d-ds-d',    group: 'More alternate',        name: 'G G D D D# D',          notes: 'G2 G2 D3 D3 D#4 D4' },
+  { id: 'g-a-b-d-e-g',     group: 'More alternate',        name: 'G A B D E G',           notes: 'G2 A2 B2 D3 E4 G4' },
+  { id: 'a-fs-e-fs-e-b',   group: 'More alternate',        name: 'A F# E F# E B',         notes: 'A2 F#2 E3 F#3 E4 B3' },
+  { id: 'e-g-d-g-e-d',     group: 'More alternate',        name: 'E G D G E D',           notes: 'E2 G2 D3 G3 E4 D4' },
+  { id: 'f-a-d-g-b-e',     group: 'More alternate',        name: 'F A D G B E',           notes: 'F2 A2 D3 G3 B3 E4' },
+  { id: 'd-a-e-a-a-d',     group: 'More alternate',        name: 'D A E A A D',           notes: 'D2 A2 E3 A3 A3 D4' },
+  { id: 'fs-a-e-g-a-e',    group: 'More alternate',        name: 'F# A E G A E',          notes: 'F#2 A2 E3 G3 A3 E4' },
+  { id: 'fs-a-e-gs-a-e',   group: 'More alternate',        name: 'F# A E G# A E',         notes: 'F#2 A2 E3 G#3 A3 E4' },
+  { id: 'e-a-d-g-a-d',     group: 'More alternate',        name: 'E A D G A D',           notes: 'E2 A2 D3 G3 A3 D4' },
+  { id: 'g-a-d-g-a-e',     group: 'More alternate',        name: 'G A D G A E',           notes: 'G2 A2 D3 G3 A3 E4' },
 ];
+const TUNING_GROUPS = '6/6/7/4/4/3/11'; // checked by selfTest (AC80)
 
 const FRETS = 15;
 const SINGLE_INLAYS = [3, 5, 7, 9, 15];
@@ -741,7 +931,50 @@ const DEFAULTS = {
   key: 'A', scale: 'minor-pent', strings: [4, 9, 2, 7, 11, 4], // Standard tuning pitch classes
   labels: 'notes', spelling: 'auto', theme: 'system',
   controlsOpen: false, // portrait settings fold (SPEC D33)
+  // Fret sweep settings (SPEC D53)
+  sweepBpm: 60, sweepBeats: 2, sweepDir: 'up', sweepLoop: true, sweepClick: false, sweepCountIn: true,
 };
+const SWEEP_BEATS = [1, 2, 4];
+const SWEEP_DIRS = ['up', 'down', 'updown'];
+const BPM_MIN = 40, BPM_MAX = 200, BPM_STEP = 5;
+const SWEEP_TICK_MS = 25, SWEEP_LOOKAHEAD_MS = 100;
+
+/* PDF export data (SPEC §7a). Sizes in pt, colours from the paper palette (D43). */
+const PDF_PAPER = { letter: [792, 612], a4: [841.89, 595.28] };
+const LETTER_REGIONS = ['US', 'CA', 'MX', 'PH'];
+const PDF_MARGIN = 36;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const INK = {
+  text: '#0f172a', secondary: '#475569', footer: '#64748b', accent: '#6d28d9', hairline: '#cbd5e1',
+  face: '#f1f5f9', open: '#ffffff', wire: '#94a3b8', string: '#64748b', nut: '#334155',
+  pill: '#e9eef5', note: '#6ee7b7', noteEdge: '#047857', noteText: '#052e1f', root: '#7c3aed',
+  rootText: '#ffffff', wood: '#4e2a1b',
+};
+const PDF_STRING_WIDTH = [1.4, 1.2, 1.0, 0.8, 0.65, 0.5]; // index 0 = string 6
+const LABEL_WORDS = { notes: 'Notes', intervals: 'Intervals', degrees: 'Degrees' };
+const SPELL_WORDS = { auto: 'Auto', sharp: 'Sharps', flat: 'Flats' };
+// WinAnsi codes the PDF text uses beyond ASCII 32-126: en dash, em dash, middle dot (SPEC D47).
+const WINANSI_EXTRA = { '–': 0x96, '—': 0x97, '·': 0xB7 };
+// Advance widths (1/1000 em) for codes 32-126, then 0x96, 0x97, 0xB7. Generated from
+// reportlab.pdfbase._fontdata (Adobe Core14 AFM metrics), not typed from memory.
+const HELVETICA_WIDTHS = [
+  278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556,
+  556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667,
+  611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667,
+  667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500,
+  222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
+  556, 1000, 278,
+];
+const HELVETICA_BOLD_WIDTHS = [
+  278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556,
+  556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667,
+  611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667,
+  667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556,
+  278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584,
+  556, 1000, 278,
+];
+// Vector accidentals (SPEC D47): advance in em, ActualText for extraction, a tag for tests.
+const PDF_GLYPHS = { '♭': { adv: 0.42, hex: 'FEFF266D', tag: 'NmFlat' }, '♯': { adv: 0.50, hex: 'FEFF266F', tag: 'NmSharp' } };
 
 /* =====================================================================
    MUSIC LOGIC (single source of note math)
@@ -802,6 +1035,20 @@ function spellScale(key, scale, spelling) {
 
 const prettyToken = t => t.replace(/b/g, '♭').replace(/#/g, '♯');
 
+/** The scale note at string index i (0 = string 6) and fret f, or undefined. Used by the board and the PDF. */
+const fretNote = (byPc, strings, i, f) => byPc.get(mod12(strings[i] + f));
+const notesByPc = notes => new Map(notes.map(n => [n.pc, n]));
+/** A marker's label in a label mode (SPEC §7 "Label modes"). */
+const markerLabel = (note, mode) => mode === 'intervals' ? prettyToken(note.token)
+  : mode === 'degrees' ? String(note.degree) : note.name;
+/** Preset option text; never repeats the name when it already is the notes (SPEC D40). */
+const tuningOptionText = t => t.name === tuningLabel(t) ? t.name : `${t.name} — ${tuningLabel(t)}`;
+/** Tuning summary for the current strings: { preset, name, notes }. */
+function tuningInfo(strings) {
+  const preset = matchPreset(strings);
+  return { preset, name: preset ? preset.name : 'Custom', pegs: strings.map(pc => PC_PEG[pc]).join(' ') };
+}
+
 /* =====================================================================
    APP STATE (the one mutable object; SPEC D18)
    ===================================================================== */
@@ -817,6 +1064,11 @@ const app = {
   slots: [],
   blendPos: null,
   equalPos: null,
+  geo: null,            // last board geometry (a sweep step reuses it)
+  lastSaved: null,      // last JSON written to storage (steps never rewrite it)
+  exportUrl: null,      // object URL behind the fallback "Download PDF" link (SPEC D42)
+  // Fret sweep runtime, not persisted (SPEC §7b, D53)
+  sweep: { status: 'stopped', step: 0, stepEnd: 0, beats: [], timer: 0, tick: 0, ctx: null, pre: -1, voices: [] },
   darkQuery: window.matchMedia('(prefers-color-scheme: dark)'),
   portraitQuery: window.matchMedia('(orientation: portrait)'),
 };
@@ -832,6 +1084,11 @@ function sanitize(saved) {
   if (['auto', 'sharp', 'flat'].includes(saved.spelling)) s.spelling = saved.spelling;
   if (['system', 'light', 'dark'].includes(saved.theme)) s.theme = saved.theme;
   s.controlsOpen = saved.controlsOpen === true;
+  // Fret sweep settings (SPEC D53): anything unexpected falls back to the default.
+  if (Number.isInteger(saved.sweepBpm) && saved.sweepBpm >= BPM_MIN && saved.sweepBpm <= BPM_MAX) s.sweepBpm = saved.sweepBpm;
+  if (SWEEP_BEATS.includes(saved.sweepBeats)) s.sweepBeats = saved.sweepBeats;
+  if (SWEEP_DIRS.includes(saved.sweepDir)) s.sweepDir = saved.sweepDir;
+  ['sweepLoop', 'sweepClick', 'sweepCountIn'].forEach(k => { if (typeof saved[k] === 'boolean') s[k] = saved[k]; });
   return s;
 }
 
@@ -841,8 +1098,11 @@ function loadState() {
   return sanitize(saved);
 }
 
+/** Persist state; skips the write when nothing changed since the last one (SPEC §7b). */
 function saveState() {
-  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(app.state)); } catch (e) { /* storage unavailable */ }
+  const json = JSON.stringify(app.state);
+  if (json === app.lastSaved) return;
+  try { window.localStorage.setItem(STORAGE_KEY, json); app.lastSaved = json; } catch (e) { /* storage unavailable */ }
 }
 
 /* =====================================================================
@@ -860,7 +1120,10 @@ function setup() {
   const E = app.els;
   ['header', 'controls', 'presetSelect', 'keySelect', 'scaleSelect', 'summaryBtn', 'summaryText',
    'panelClose', 'scrim', 'boardWrap', 'boardInner', 'boardSvg', 'strip',
-   'settingsToggle', 'controlsFold', 'stLine1', 'stLine2', 'themeField', 'themeLegend'].forEach(id => { E[id] = $(id); });
+   'settingsToggle', 'controlsFold', 'stLine1', 'stLine2', 'themeField', 'themeLegend',
+   'sweepPlay', 'sweepStopHdr', 'sweepField', 'sweepStop', 'sweepSlower', 'sweepFaster', 'sweepBpm', 'sweepBeats',
+   'sweepDir', 'sweepLoop', 'sweepCountIn', 'sweepCountInText', 'sweepClick', 'sweepClickHint', 'sweepLive',
+   'exportPdf', 'exportStatus'].forEach(id => { E[id] = $(id); });
   E.themeHome = E.themeField.parentNode; // header slot used outside portrait
 
   // Tuning presets, grouped
@@ -868,7 +1131,7 @@ function setup() {
   groups.forEach(g => {
     const og = el('optgroup', { label: g });
     TUNINGS.filter(t => t.group === g).forEach(t =>
-      og.appendChild(el('option', { value: t.id, textContent: `${t.name} — ${tuningLabel(t)}` })));
+      og.appendChild(el('option', { value: t.id, textContent: tuningOptionText(t) })));
     E.presetSelect.appendChild(og);
   });
   E.customOption = el('option', { value: 'custom', textContent: 'Custom', disabled: true });
@@ -908,6 +1171,48 @@ function setup() {
   E.panelClose.addEventListener('click', () => setPanel(false));
   E.scrim.addEventListener('click', () => setPanel(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.panelOpen) setPanel(false); });
+
+  // Fret sweep (SPEC §7b)
+  E.sweepPlay.addEventListener('click', sweepToggle);
+  E.sweepStopHdr.addEventListener('click', () => { sweepStop(); E.sweepPlay.focus(); });
+  E.sweepStop.addEventListener('click', () => { sweepStop(); E.sweepSlower.focus(); });
+  E.sweepSlower.addEventListener('click', () => setBpm(app.state.sweepBpm - BPM_STEP));
+  E.sweepFaster.addEventListener('click', () => setBpm(app.state.sweepBpm + BPM_STEP));
+  E.sweepBpm.addEventListener('change', () => {
+    const v = Number(E.sweepBpm.value);
+    if (E.sweepBpm.value.trim() === '' || !Number.isFinite(v)) { E.sweepBpm.value = String(app.state.sweepBpm); return; }
+    setBpm(v);
+    E.sweepBpm.value = String(app.state.sweepBpm); // the field has focus, so syncControls leaves it alone
+  });
+  E.sweepBeats.addEventListener('change', () => { app.state.sweepBeats = Number(E.sweepBeats.value); render(); });
+  E.sweepDir.addEventListener('change', () => { app.state.sweepDir = E.sweepDir.value; sweepRestart(); render(); });
+  E.sweepLoop.addEventListener('change', () => { app.state.sweepLoop = E.sweepLoop.checked; render(); });
+  E.sweepCountIn.addEventListener('change', () => { app.state.sweepCountIn = E.sweepCountIn.checked; render(); });
+  E.sweepClick.addEventListener('change', () => {
+    app.state.sweepClick = E.sweepClick.checked;
+    if (app.state.sweepClick && app.sweep.status !== 'stopped') ensureAudio(); // inside the gesture (SPEC D55)
+    syncClickTick();
+    render();
+  });
+  if (!audioAvailable()) {
+    E.sweepClick.disabled = true;
+    E.sweepClickHint.textContent = "Click sound isn't available in this browser.";
+  }
+  // Space toggles Play/Pause unless a control has focus or the short-landscape panel is open (SPEC D54).
+  document.addEventListener('keydown', e => {
+    if (e.key !== ' ' || e.altKey || e.ctrlKey || e.metaKey || app.panelOpen) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && a.closest('input, select, textarea, button, a[href], [contenteditable]')) return;
+    e.preventDefault();
+    if (!e.repeat) sweepToggle();
+  });
+  // Background timers are throttled: pause instead of drifting (SPEC D55).
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && sweepRunning()) sweepPause();
+  });
+
+  // PDF export (SPEC §7a)
+  E.exportPdf.addEventListener('click', exportPdf);
 
   const schedule = () => {
     if (app.rafPending) return;
@@ -989,6 +1294,183 @@ function setPanel(open) {
   render();
   if (open) app.els.presetSelect.focus();
   else app.els.summaryBtn.focus();
+}
+
+/* =====================================================================
+   FRET SWEEP (SPEC §7b, D49-D57)
+   One performance.now() time base. Visual steps: a setTimeout aimed at each
+   step's due time. Clicks: a 25ms lookahead tick, only while the click is on.
+   ===================================================================== */
+/** Frets of each step for a direction. */
+function sweepSeq(dir) {
+  const up = Array.from({ length: FRETS + 1 }, (_, f) => f);
+  if (dir === 'down') return up.slice().reverse();
+  if (dir === 'updown') return up.concat(up.slice(0, -1).reverse()); // 0..15..0, 31 steps
+  return up;
+}
+const sweepFret = () => { const seq = sweepSeq(app.state.sweepDir); return seq[Math.min(app.sweep.step, seq.length - 1)]; };
+const sweepRunning = () => app.sweep.status === 'playing' || app.sweep.status === 'counting';
+/** The reveal test for updateMarkers: null while Stopped (every fret shows). */
+function sweepReveal() {
+  if (app.sweep.status === 'stopped') return null;
+  const c = sweepFret();
+  return app.state.sweepDir === 'down' ? f => f >= c : f => f <= c;
+}
+const announce = text => { // a repeated message gets a trailing no-break space so it is read again
+  const live = app.els.sweepLive;
+  live.textContent = live.textContent === text ? text + '\u00a0' : text;
+};
+const audioAvailable = () => !!(window.AudioContext || window.webkitAudioContext);
+
+/** Fix a step's boundary and beat times, then aim the timer at its end (no render). */
+function startStep(idx, t) {
+  const sw = app.sweep, s = app.state;
+  const beat = 60000 / s.sweepBpm;
+  sw.step = idx;
+  sw.beats = sw.beats.filter(b => b.t >= performance.now() - 50);
+  // Beat 0 sits on the boundary; the click tick may already have scheduled it ahead of time.
+  for (let i = sw.pre === t ? 1 : 0; i < s.sweepBeats; i++) sw.beats.push({ t: t + i * beat, accent: i === 0 });
+  sw.pre = -1;
+  sw.stepEnd = t + s.sweepBeats * beat;
+  armStepTimer();
+}
+function armStepTimer() {
+  const sw = app.sweep;
+  clearTimeout(sw.timer);
+  sw.timer = setTimeout(onStepDue, Math.max(0, sw.stepEnd - performance.now()));
+}
+/** A step is due. A late timer never skips a step: the next one keeps its planned time. */
+function onStepDue() {
+  const sw = app.sweep, s = app.state;
+  sw.timer = 0;
+  if (sw.status === 'counting') { sw.status = 'playing'; startStep(0, sw.stepEnd); render('sweep'); return; }
+  if (sw.status !== 'playing') return;
+  const seq = sweepSeq(s.sweepDir);
+  let next = sw.step + 1;
+  if (next >= seq.length) {
+    if (!s.sweepLoop) { sweepEnd('Fret sweep finished'); return; }
+    next = s.sweepDir === 'updown' ? 1 : 0; // the seam's repeated 0 is skipped
+  }
+  startStep(next, sw.stepEnd);
+  render('sweep');
+}
+/** Has the current step a successor (so its boundary click can be scheduled early)? */
+function sweepHasNext() {
+  const sw = app.sweep, s = app.state;
+  return sw.status === 'counting' || s.sweepLoop || sw.step + 1 < sweepSeq(s.sweepDir).length;
+}
+/** Drop queued beats and silence clicks scheduled for the future. */
+function clearBeats() {
+  const sw = app.sweep;
+  sw.beats = [];
+  sw.pre = -1;
+  const now = sw.ctx ? sw.ctx.currentTime : 0;
+  sw.voices.forEach(v => { if (v.t > now) { try { v.osc.stop(); } catch (e) { /* already stopped */ } } });
+  sw.voices = [];
+}
+function clearSweepTimers() {
+  const sw = app.sweep;
+  clearTimeout(sw.timer); sw.timer = 0;
+  clearBeats();
+  syncClickTick();
+}
+
+function sweepPlay() {
+  const sw = app.sweep, s = app.state;
+  if (sweepRunning()) return;
+  const now = performance.now();
+  const clickOn = s.sweepClick && audioAvailable();
+  if (clickOn) ensureAudio(); // created and resumed only inside a gesture (SPEC D55)
+  if (sw.status === 'paused') { sw.status = 'playing'; startStep(sw.step, now); } // fresh full step, no count-in
+  else if (clickOn && s.sweepCountIn) {
+    // A new or resumed iOS context keeps currentTime frozen until resume() settles: give it more lead.
+    const lead = app.sweep.ctx && app.sweep.ctx.state !== 'running' ? 350 : 100;
+    const beat = 60000 / s.sweepBpm, t0 = now + lead;
+    sw.status = 'counting';
+    sw.step = 0;
+    sw.beats = [0, 1, 2, 3].map(i => ({ t: t0 + i * beat, accent: i === 0 }));
+    sw.stepEnd = t0 + 4 * beat; // step 0's own timing starts after the count-in
+    armStepTimer();
+  } else { sw.status = 'playing'; startStep(0, now); }
+  announce('Fret sweep playing');
+  syncClickTick(); // before the render, so a click due now isn't late
+  render();
+}
+function sweepPause() {
+  if (!sweepRunning()) return;
+  app.sweep.status = 'paused';
+  clearSweepTimers();
+  announce(`Paused at fret ${sweepFret()}`);
+  render();
+}
+function sweepEnd(message) {
+  app.sweep.status = 'stopped';
+  app.sweep.step = 0;
+  clearSweepTimers();
+  announce(message);
+  render();
+}
+function sweepStop() { if (app.sweep.status !== 'stopped') sweepEnd('Fret sweep stopped, all notes shown'); }
+function sweepToggle() { if (sweepRunning()) sweepPause(); else sweepPlay(); }
+/** A direction change restarts at the new direction's first step (no count-in). */
+function sweepRestart() {
+  const sw = app.sweep;
+  if (sw.status === 'stopped' || sw.status === 'counting') return; // counting already sits on step 0
+  sw.step = 0;
+  if (sw.status === 'playing') { clearBeats(); startStep(0, performance.now()); syncClickTick(); }
+}
+function setBpm(v) {
+  app.state.sweepBpm = Math.min(BPM_MAX, Math.max(BPM_MIN, Math.round(v))); // applies from the next step
+  render();
+}
+
+/* Metronome click (WebAudio), scheduled on the AudioContext clock. */
+function ensureAudio() {
+  const sw = app.sweep;
+  if (!audioAvailable()) return;
+  if (!sw.ctx) sw.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  // iOS uses 'interrupted' after a lock, call or app switch, not only 'suspended'.
+  if (sw.ctx.state !== 'running' && sw.ctx.resume) sw.ctx.resume().catch(() => {});
+}
+function syncClickTick() {
+  const sw = app.sweep;
+  const want = app.state.sweepClick && !!sw.ctx && sweepRunning();
+  if (want && !sw.tick) clickTick();
+  else if (!want && sw.tick) { clearTimeout(sw.tick); sw.tick = 0; }
+}
+function clickTick() {
+  const sw = app.sweep, ctx = sw.ctx;
+  if (!(app.state.sweepClick && ctx && sweepRunning())) { sw.tick = 0; return; }
+  const now = performance.now();
+  if (ctx.state !== 'running') { sw.tick = setTimeout(clickTick, SWEEP_TICK_MS); return; } // clock frozen until resume settles
+  const offset = ctx.currentTime - now / 1000; // re-measured every tick
+  const horizon = now + SWEEP_LOOKAHEAD_MS;
+  const play = b => { const t = Math.max(ctx.currentTime, b.t / 1000 + offset); sw.voices.push({ osc: playClick(ctx, t, b.accent), t }); };
+  while (sw.beats.length && sw.beats[0].t < horizon) {
+    const b = sw.beats.shift();
+    if (b.t < now - 20) continue; // missed while the click was off
+    play(b);
+  }
+  // The next step's first beat lies on the current boundary, which is already fixed:
+  // schedule it ahead like any other beat, so it isn't late by a timer tick.
+  if (!sw.beats.length && sw.pre !== sw.stepEnd && sw.stepEnd < horizon && sw.stepEnd >= now - 20 && sweepHasNext()) {
+    sw.pre = sw.stepEnd;
+    play({ t: sw.stepEnd, accent: true });
+  }
+  sw.voices = sw.voices.filter(v => v.t > ctx.currentTime - 1);
+  sw.tick = setTimeout(clickTick, SWEEP_TICK_MS);
+}
+function playClick(ctx, t, accent) {
+  const osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.frequency.value = accent ? 1600 : 1000;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.linearRampToValueAtTime(0.4, t + 0.002);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.05);
+  return osc;
 }
 
 /* =====================================================================
@@ -1213,7 +1695,9 @@ function boardSvg(g) {
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${g.width}" height="${g.height}" viewBox="0 0 ${g.width} ${g.height}" role="img" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">` +
-    `${defs}<g id="layer-board">${parts.join('')}</g><g id="layer-markers">${slots.join('')}</g></svg>`;
+    `${defs}<g id="layer-board">${parts.join('')}</g>` +
+    `<g id="layer-sweep"><rect id="sweep-band" rx="3" style="display:none"/></g>` +
+    `<g id="layer-markers">${slots.join('')}</g></svg>`;
 }
 
 /** Rebuild the SVG only when the geometry changes; clears the slot cache (SPEC D24). */
@@ -1230,24 +1714,29 @@ function ensureBoard(g, layout) {
   return true;
 }
 
-/** Update the 96 marker slots in place, touching only slots whose values changed. */
-function updateMarkers(g, notes, labelMode) {
-  const byPc = new Map(notes.map(n => [n.pc, n]));
+/**
+ * Update the 96 marker slots in place, touching only slots whose values changed.
+ * `reveal(f)` is the fret sweep's reveal test (SPEC D52); null means every fret shows.
+ * A hidden-by-sweep marker keeps .on and gets .veiled.
+ */
+function updateMarkers(g, notes, labelMode, reveal) {
+  const byPc = notesByPc(notes);
   app.slots.forEach((slot, idx) => {
     const i = Math.floor(idx / (FRETS + 1)), f = idx % (FRETS + 1);
-    const note = byPc.get(mod12(app.state.strings[i] + f));
+    const note = fretNote(byPc, app.state.strings, i, f);
     let want = 'off';
     let label = '', fs = g.font;
+    const veiled = !!(note && reveal && !reveal(f));
     if (note) {
-      label = labelMode === 'intervals' ? prettyToken(note.token)
-        : labelMode === 'degrees' ? String(note.degree) : note.name;
+      label = markerLabel(note, labelMode);
       fs = label.length > 2 ? g.fontSmall : g.font;
-      want = `${note.isRoot ? 'root' : 'note'}|${label}|${fs}`;
+      want = `${note.isRoot ? 'root' : 'note'}|${label}|${fs}|${veiled ? 'v' : ''}`;
     }
     if (want === slot.last) return;
     slot.last = want;
     slot.node.classList.toggle('on', !!note);
     slot.node.classList.toggle('root', !!(note && note.isRoot));
+    slot.node.classList.toggle('veiled', veiled);
     if (note) {
       slot.text.textContent = label;
       slot.text.setAttribute('font-size', fs);
@@ -1263,22 +1752,45 @@ function resolvedTheme() {
   return t === 'system' ? (app.darkQuery.matches ? 'dark' : 'light') : t;
 }
 
+/** Write state into the controls. Never writes the focused element (a field being typed in, an open picker). */
 function syncControls(preset) {
   const s = app.state, E = app.els;
+  const active = document.activeElement;
+  const setVal = (node, v) => { if (node !== active && node.value !== v) node.value = v; };
+  const setChk = (node, v) => { if (node !== active) node.checked = v; };
   // Preset select: show "Custom" only while no preset matches
   if (preset) {
     if (E.customOption.parentNode) E.customOption.remove();
-    E.presetSelect.value = preset.id;
+    setVal(E.presetSelect, preset.id);
   } else {
     if (!E.customOption.parentNode) E.presetSelect.insertBefore(E.customOption, E.presetSelect.firstChild);
-    E.customOption.selected = true;
+    if (E.presetSelect !== active) E.customOption.selected = true;
   }
-  E.keySelect.value = s.key;
-  E.scaleSelect.value = s.scale;
+  setVal(E.keySelect, s.key);
+  setVal(E.scaleSelect, s.scale);
   ['labels', 'spelling', 'theme'].forEach(name => {
-    document.querySelectorAll(`input[name="${name}"]`).forEach(r => { r.checked = r.value === s[name]; });
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r => setChk(r, r.value === s[name]));
   });
   E.summaryBtn.setAttribute('aria-expanded', String(app.panelOpen));
+
+  // Fret sweep settings and transport (SPEC §7b)
+  setVal(E.sweepBpm, String(s.sweepBpm));
+  setVal(E.sweepBeats, String(s.sweepBeats));
+  setVal(E.sweepDir, s.sweepDir);
+  setChk(E.sweepLoop, s.sweepLoop);
+  setChk(E.sweepClick, s.sweepClick && audioAvailable());
+  setChk(E.sweepCountIn, s.sweepCountIn);
+  const clickOn = s.sweepClick && audioAvailable();
+  E.sweepCountIn.disabled = !clickOn;
+  E.sweepCountInText.textContent = clickOn ? 'Count-in' : 'Count-in (needs Click)';
+  const st = app.sweep.status, running = st === 'playing' || st === 'counting';
+  const name = running ? 'Pause fret sweep' : 'Play fret sweep';
+  E.sweepPlay.setAttribute('aria-label', name);
+  E.sweepPlay.title = name;
+  E.sweepPlay.classList.toggle('active', st !== 'stopped');
+  E.sweepPlay.classList.toggle('running', running);
+  E.sweepStop.disabled = st === 'stopped';
+  E.sweepStopHdr.hidden = st === 'stopped';
 }
 
 function renderStrip(notes) {
@@ -1293,65 +1805,92 @@ function renderStrip(notes) {
   });
 }
 
-function render() {
+/** The fret sweep's band over the current fret's space (SPEC §7b); hidden while Stopped. */
+function drawBand(g, M) {
+  const band = app.els.svg.querySelector('#sweep-band');
+  if (app.sweep.status === 'stopped') { band.style.display = 'none'; return; }
+  const c = sweepFret();
+  const a0 = c === 0 ? 0 : M.wire(c - 1), a1 = c === 0 ? g.O : M.wire(c);
+  const r = M.rect(a0, a1, 0, 6 * g.S);
+  band.setAttribute('x', r1(r.x + 1)); band.setAttribute('y', r1(r.y + 1));
+  band.setAttribute('width', r1(Math.max(0, r.w - 2))); band.setAttribute('height', r1(Math.max(0, r.h - 2)));
+  band.style.display = '';
+}
+
+/**
+ * The one render path. `render()` redraws everything from state; `render('sweep')` is a
+ * fret-sweep step: it only redraws the veil and the band, and skips the strip, the
+ * controls and the summary texts (SPEC D52).
+ */
+function render(changed) {
   const s = app.state, E = app.els;
   const layout = computeLayout();
-  if (layout !== 'short') app.panelOpen = false;
-  // Pegs follow visual order for keyboard users: string 6 -> 1 in portrait, string 1 -> 6 in landscape.
-  if (layout !== app.layout) {
-    const order = layout === 'portrait' ? app.pegs : app.pegs.slice().reverse();
-    order.forEach(peg => E.boardInner.appendChild(peg));
-    // Portrait: the theme toggle moves into the settings card to free the header (SPEC D32).
-    const inCard = layout === 'portrait';
-    (inCard ? E.controls : E.themeHome).appendChild(E.themeField);
-    E.themeField.classList.toggle('field', inCard);
-    E.themeLegend.classList.toggle('vh', !inCard);
-  }
-  app.layout = layout;
+  const sweepOnly = changed === 'sweep' && layout === app.layout && !!app.geo;
+  if (!sweepOnly) {
+    if (layout !== 'short') app.panelOpen = false;
+    // Pegs follow visual order for keyboard users: string 6 -> 1 in portrait, string 1 -> 6 in landscape.
+    if (layout !== app.layout) {
+      const order = layout === 'portrait' ? app.pegs : app.pegs.slice().reverse();
+      order.forEach(peg => E.boardInner.appendChild(peg));
+      // Portrait: the theme toggle moves into the settings card to free the header (SPEC D32),
+      // before the fret sweep so Export PDF stays last (D48).
+      const inCard = layout === 'portrait';
+      if (inCard) E.controls.insertBefore(E.themeField, E.sweepField); else E.themeHome.appendChild(E.themeField);
+      E.themeField.classList.toggle('field', inCard);
+      E.themeLegend.classList.toggle('vh', !inCard);
+    }
+    app.layout = layout;
 
-  document.documentElement.dataset.theme = resolvedTheme();
-  // Short landscape never scrolls vertically, so it needs no reserved scrollbar gutter (D-B3 width budget).
-  document.documentElement.style.scrollbarGutter = layout === 'short' ? 'auto' : '';
-  document.body.className = `layout-${layout}${app.panelOpen ? ' panel-open' : ''}`;
-  // Short-landscape settings panel behaves as a modal dialog.
-  if (app.panelOpen) { E.controls.setAttribute('role', 'dialog'); E.controls.setAttribute('aria-modal', 'true'); }
-  else { E.controls.removeAttribute('role'); E.controls.removeAttribute('aria-modal'); }
-  document.querySelectorAll('.header, .board-card, .footer').forEach(n => { n.inert = app.panelOpen; });
-  // Portrait fold: collapsed card is inert and hidden from assistive tech (SPEC D31).
-  const folded = layout === 'portrait' && !s.controlsOpen;
-  E.controlsFold.classList.toggle('open', layout === 'portrait' && s.controlsOpen);
-  E.settingsToggle.setAttribute('aria-expanded', String(layout === 'portrait' && s.controlsOpen));
-  E.controls.inert = folded;
+    document.documentElement.dataset.theme = resolvedTheme();
+    // Short landscape never scrolls vertically, so it needs no reserved scrollbar gutter (D-B3 width budget).
+    document.documentElement.style.scrollbarGutter = layout === 'short' ? 'auto' : '';
+    document.body.className = `layout-${layout}${app.panelOpen ? ' panel-open' : ''}`;
+    // Short-landscape settings panel behaves as a modal dialog.
+    if (app.panelOpen) { E.controls.setAttribute('role', 'dialog'); E.controls.setAttribute('aria-modal', 'true'); }
+    else { E.controls.removeAttribute('role'); E.controls.removeAttribute('aria-modal'); }
+    document.querySelectorAll('.header, .board-card, .footer').forEach(n => { n.inert = app.panelOpen; });
+    // Portrait fold: collapsed card is inert and hidden from assistive tech (SPEC D31).
+    const folded = layout === 'portrait' && !s.controlsOpen;
+    E.controlsFold.classList.toggle('open', layout === 'portrait' && s.controlsOpen);
+    E.settingsToggle.setAttribute('aria-expanded', String(layout === 'portrait' && s.controlsOpen));
+    E.controls.inert = folded;
+  }
 
   const scale = SCALES.find(x => x.id === s.scale);
-  const preset = matchPreset(s.strings);
-  const tuningName = preset ? preset.name : 'Custom';
+  const tuning = tuningInfo(s.strings);
   const notes = spellScale(s.key, scale, s.spelling);
 
-  syncControls(preset);
-  E.summaryText.textContent = `${s.key} · ${scale.name} · ${tuningName}`;
-  E.stLine1.textContent = `${s.key} · ${scale.name}`;
-  E.stLine2.textContent = tuningName;
-  const toggleName = `Settings: ${s.key}, ${scale.name}, ${tuningName} tuning`;
-  E.settingsToggle.setAttribute('aria-label', toggleName);
-  E.settingsToggle.title = toggleName;
-  renderStrip(notes);
+  if (!sweepOnly) {
+    syncControls(tuning.preset);
+    E.summaryText.textContent = `${s.key} · ${scale.name} · ${tuning.name}`;
+    E.stLine1.textContent = `${s.key} · ${scale.name}`;
+    E.stLine2.textContent = tuning.name;
+    const toggleName = `Settings: ${s.key}, ${scale.name}, ${tuning.name} tuning`;
+    E.settingsToggle.setAttribute('aria-label', toggleName);
+    E.settingsToggle.title = toggleName;
+    renderStrip(notes);
+  }
 
-  // Board
-  const g = geometry(layout);
+  // Board (a sweep step reuses the last geometry, so it never rebuilds)
+  const g = sweepOnly ? app.geo : geometry(layout);
+  app.geo = g;
   const M = mapper(g);
-  const aria = `${s.key} ${scale.name} in ${tuningName} tuning (${s.strings.map(pc => PC_PEG[pc]).join(' ')}). ` +
-    `Notes: ${notes.map(n => n.name).join(' ')}.`;
-  const rebuilt = ensureBoard(g, layout);
-  E.svg.setAttribute('aria-label', aria);
+  ensureBoard(g, layout);
+  if (!sweepOnly) {
+    E.svg.setAttribute('aria-label', `${s.key} ${scale.name} in ${tuning.name} tuning (${tuning.pegs}). ` +
+      `Notes: ${notes.map(n => n.name).join(' ')}.`);
+  }
   // Freshly inserted slots get their final state before first style resolution,
   // so a rebuild never animates (SPEC D24).
-  updateMarkers(g, notes, s.labels);
+  updateMarkers(g, notes, s.labels, sweepReveal());
+  drawBand(g, M);
+  if (sweepOnly) return;
+
   // The short-landscape bar is not sticky, so it reserves no scroll padding (SPEC D28).
   document.documentElement.style.setProperty('--header-h', layout === 'short' ? '0px' : E.header.offsetHeight + 'px');
 
   app.pegs.forEach((peg, i) => {
-    peg.value = String(s.strings[i]);
+    if (peg !== document.activeElement) peg.value = String(s.strings[i]);
     const ac = M.across(i);
     if (g.portrait) {
       const w = Math.max(44, g.S - 4);
@@ -1365,14 +1904,457 @@ function render() {
 }
 
 /* =====================================================================
+   PDF EXPORT (SPEC §7a, D41-D48)
+   A small hand-written PDF 1.4 writer: two landscape pages, vector only,
+   base-14 Helvetica, uncompressed. buildPdf() is pure: same input, same bytes.
+   ===================================================================== */
+/** A number with at most 2 decimals, no trailing zeros, never "-0". */
+function pdfNum(n) {
+  const t = (Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, '');
+  return t === '-0' ? '0' : t;
+}
+const pdfRgb = hex => [1, 3, 5].map(i => pdfNum(parseInt(hex.slice(i, i + 2), 16) / 255)).join(' ');
+/** Encode text as WinAnsi byte-characters; anything outside it becomes "?" (SPEC D47). */
+function winAnsi(str) {
+  let out = '';
+  for (const ch of str) {
+    const c = ch.charCodeAt(0);
+    if (ch.length === 1 && c >= 32 && c <= 126) out += ch;
+    else if (WINANSI_EXTRA[ch]) out += String.fromCharCode(WINANSI_EXTRA[ch]);
+    else out += '?';
+  }
+  return out;
+}
+/** A PDF literal string: \ ( ) escaped and bytes >= 0x80 as octal, so the file stays 7-bit. */
+function pdfString(bytes) {
+  let out = '(';
+  for (const ch of bytes) {
+    const c = ch.charCodeAt(0);
+    if (ch === '\\' || ch === '(' || ch === ')') out += '\\' + ch;
+    else if (c >= 0x80) out += '\\' + c.toString(8).padStart(3, '0');
+    else out += ch;
+  }
+  return out + ')';
+}
+/** Width in pt of a string in Helvetica (bold or not); ♭ and ♯ use the vector glyphs' advances. */
+function textWidth(str, bold, size) {
+  const table = bold ? HELVETICA_BOLD_WIDTHS : HELVETICA_WIDTHS;
+  let w = 0;
+  for (const ch of str) {
+    if (PDF_GLYPHS[ch]) { w += PDF_GLYPHS[ch].adv * 1000; continue; }
+    const c = winAnsi(ch).charCodeAt(0);
+    w += table[c <= 126 ? c - 32 : c === 0x96 ? 95 : c === 0x97 ? 96 : 97];
+  }
+  return w * size / 1000;
+}
+/** UTF-16BE hex string with a byte-order mark, for the Info dictionary. */
+const pdfHexText = str => '<FEFF' + [...str].map(ch => ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')).join('') + '>';
+const two = n => String(n).padStart(2, '0');
+
+/**
+ * A page's content stream with drawing helpers. Positions are pt, top-down from the
+ * content box's top-left (SPEC §7a): x_pdf = 36 + x, y_pdf = pageH - 36 - y.
+ */
+function pdfCanvas(pageH) {
+  const ops = [];
+  const X = x => pdfNum(PDF_MARGIN + x), Y = y => pdfNum(pageH - PDF_MARGIN - y);
+  const K = 0.5523;
+  const c = {
+    ops,
+    raw: s => ops.push(s),
+    fill: hex => ops.push(pdfRgb(hex) + ' rg'),
+    stroke: hex => ops.push(pdfRgb(hex) + ' RG'),
+    rect(x, y, w, h, hex) { c.fill(hex); ops.push(`${X(x)} ${Y(y + h)} ${pdfNum(w)} ${pdfNum(h)} re f`); },
+    strokeRect(x, y, w, h, hex, lw) { c.stroke(hex); ops.push(`${pdfNum(lw)} w ${X(x)} ${Y(y + h)} ${pdfNum(w)} ${pdfNum(h)} re S`); },
+    roundPath(x, y, w, h, r) {
+      const k = r * K;
+      ops.push(`${X(x + r)} ${Y(y)} m ${X(x + w - r)} ${Y(y)} l`,
+        `${X(x + w - r + k)} ${Y(y)} ${X(x + w)} ${Y(y + r - k)} ${X(x + w)} ${Y(y + r)} c`,
+        `${X(x + w)} ${Y(y + h - r)} l ${X(x + w)} ${Y(y + h - r + k)} ${X(x + w - r + k)} ${Y(y + h)} ${X(x + w - r)} ${Y(y + h)} c`,
+        `${X(x + r)} ${Y(y + h)} l ${X(x + r - k)} ${Y(y + h)} ${X(x)} ${Y(y + h - r + k)} ${X(x)} ${Y(y + h - r)} c`,
+        `${X(x)} ${Y(y + r)} l ${X(x)} ${Y(y + r - k)} ${X(x + r - k)} ${Y(y)} ${X(x + r)} ${Y(y)} c h`);
+    },
+    roundRect(x, y, w, h, r, hex) { c.fill(hex); c.roundPath(x, y, w, h, r); ops.push('f'); },
+    circlePath(cx, cy, r) {
+      const k = r * K;
+      ops.push(`${X(cx + r)} ${Y(cy)} m`,
+        `${X(cx + r)} ${Y(cy - k)} ${X(cx + k)} ${Y(cy - r)} ${X(cx)} ${Y(cy - r)} c`,
+        `${X(cx - k)} ${Y(cy - r)} ${X(cx - r)} ${Y(cy - k)} ${X(cx - r)} ${Y(cy)} c`,
+        `${X(cx - r)} ${Y(cy + k)} ${X(cx - k)} ${Y(cy + r)} ${X(cx)} ${Y(cy + r)} c`,
+        `${X(cx + k)} ${Y(cy + r)} ${X(cx + r)} ${Y(cy + k)} ${X(cx + r)} ${Y(cy)} c h`);
+    },
+    circle(cx, cy, r, hex) { c.fill(hex); c.circlePath(cx, cy, r); ops.push('f'); },
+    line(x0, y0, x1, y1, hex, w) {
+      c.stroke(hex);
+      ops.push(`${pdfNum(w)} w ${X(x0)} ${Y(y0)} m ${X(x1)} ${Y(y1)} l S`);
+    },
+    /** ♭ / ♯ as filled vector glyphs on the baseline, tagged for extraction (SPEC D47). */
+    glyph(ch, x, y, size) {
+      const G = PDF_GLYPHS[ch];
+      const P = (u, v) => `${X(x + u * size)} ${pdfNum(pageH - PDF_MARGIN - y + v * size)}`;
+      ops.push(`/Span << /ActualText <${G.hex}> >> BDC /${G.tag} BMC`);
+      if (ch === '♭') {
+        ops.push(`${P(0.06, -0.02)} m ${P(0.13, -0.02)} l ${P(0.13, 0.74)} l ${P(0.06, 0.74)} l h f`);
+        ops.push(`${P(0.13, 0.33)} m ${P(0.21, 0.42)} ${P(0.38, 0.41)} ${P(0.37, 0.27)} c ` +
+          `${P(0.36, 0.15)} ${P(0.22, 0.06)} ${P(0.13, -0.02)} c h ` +
+          `${P(0.13, 0.08)} m ${P(0.19, 0.12)} ${P(0.27, 0.19)} ${P(0.27, 0.26)} c ` +
+          `${P(0.27, 0.33)} ${P(0.19, 0.33)} ${P(0.13, 0.25)} c h f*`);
+      } else {
+        [0.15, 0.31].forEach(u => ops.push(`${P(u, -0.10)} m ${P(u + 0.05, -0.10)} l ${P(u + 0.05, 0.78)} l ${P(u, 0.78)} l h f`));
+        [0.25, 0.50].forEach(v => ops.push(`${P(0.04, v - 0.04 - 0.055)} m ${P(0.44, v + 0.04 - 0.055)} l ` +
+          `${P(0.44, v + 0.04 + 0.055)} l ${P(0.04, v - 0.04 + 0.055)} l h f`));
+      }
+      // Invisible stand-in text (render mode 3) so text extraction picks up the ActualText.
+      const stand = ch === '♭' ? 'b' : '#';
+      const tz = G.adv * 1000 / HELVETICA_WIDTHS[stand.charCodeAt(0) - 32] * 100;
+      ops.push(`BT /F1 ${pdfNum(size)} Tf 3 Tr ${pdfNum(tz)} Tz 0 Tc 0 Tw 1 0 0 1 ${X(x)} ${Y(y)} Tm (${stand}) Tj 0 Tr 100 Tz ET`);
+      ops.push('EMC EMC');
+    },
+    /** Text with ♭/♯ drawn as glyphs. align: left | center | right; cs = character spacing, ws = word spacing. */
+    text(str, x, y, { bold = false, size, color, align = 'left', cs = 0, ws = 0 }) {
+      const n = [...str].length;
+      const w = textWidth(str, bold, size) + cs * Math.max(0, n - 1) + ws * (str.split(' ').length - 1);
+      let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+      c.fill(color);
+      let run = '';
+      const flush = () => {
+        if (!run) return;
+        ops.push(`BT /${bold ? 'F2' : 'F1'} ${pdfNum(size)} Tf ${pdfNum(cs)} Tc ${pdfNum(ws)} Tw 1 0 0 1 ${X(cx)} ${Y(y)} Tm ${pdfString(winAnsi(run))} Tj ET`);
+        cx += textWidth(run, bold, size) + cs * [...run].length + ws * (run.split(' ').length - 1);
+        run = '';
+      };
+      for (const ch of str) {
+        if (PDF_GLYPHS[ch]) { flush(); c.glyph(ch, cx, y, size); cx += PDF_GLYPHS[ch].adv * size + cs; }
+        else run += ch;
+      }
+      flush();
+    },
+    /** A note marker: violet rounded square for the root, mint circle otherwise (SPEC D19, D43). */
+    marker(cx, cy, size, isRoot, label, fontSize) {
+      ops.push(isRoot ? '/NmRoot BMC' : '/NmNote BMC');
+      const h = size / 2;
+      if (isRoot) c.roundRect(cx - h, cy - h, size, size, size * 0.22, INK.root);
+      else {
+        c.fill(INK.note); c.stroke(INK.noteEdge); ops.push('0.75 w');
+        c.circlePath(cx, cy, h - 0.375); ops.push('B');
+      }
+      if (label) c.text(label, cx, cy + 0.35 * fontSize, { bold: true, size: fontSize, color: isRoot ? INK.rootText : INK.noteText, align: 'center' });
+      ops.push('EMC');
+    },
+  };
+  return c;
+}
+
+/** The header logo (wood tile, nut, wires, strings, mint dot, violet square) at size s. */
+function pdfLogo(c, x, y, s) {
+  const k = s / 30;
+  c.roundRect(x + 1 * k, y + 5 * k, 28 * k, 20 * k, 4 * k, INK.wood);
+  c.rect(x + 7 * k, y + 5 * k, 2.5 * k, 20 * k, INK.face);
+  [16, 23].forEach(wx => c.line(x + wx * k, y + 5 * k, x + wx * k, y + 25 * k, INK.wire, 1.2 * k));
+  [10, 15, 20].forEach(sy => c.line(x + 1 * k, y + sy * k, x + 29 * k, y + sy * k, INK.hairline, 1 * k));
+  c.circle(x + 19.5 * k, y + 15 * k, 3.2 * k, INK.note);
+  c.roundRect(x + 9.4 * k, y + 6.9 * k, 5.8 * k, 5.8 * k, 1.5 * k, INK.open);
+  c.roundRect(x + 9.8 * k, y + 7.3 * k, 5 * k, 5 * k, 1.2 * k, INK.root);
+}
+
+/** Small caps caption in the accent colour. */
+// Character spacing 0.6 (SPEC said 0.8): at 0.8 pdftotext splits the words ("S CA L E"), D-B27.
+const pdfCaption = (c, str, x, y) => c.text(str, x, y, { bold: true, size: 8, color: INK.accent, cs: 0.6 });
+
+/** Board block (SPEC §7a): horizontal, nut left, string 1 on top, 212pt tall. */
+function pdfBoard(c, x0, y0, W, state, notes, mode) {
+  const S = 32, B = 6 * S, O = 32, F = W - 69, m = 22;
+  const pos = fretPositions('blend');
+  const wire = n => x0 + 65 + pos[n] * F;
+  const center = f => f === 0 ? x0 + 44 : (wire(f - 1) + wire(f)) / 2;
+  const sy = i => y0 + (5 - i + 0.5) * S; // i: 0 = string 6 (bottom), 5 = string 1 (top)
+  c.raw('/NmBoard BMC');
+  // String-name pills (peg spelling, D10)
+  for (let i = 0; i < 6; i++) {
+    c.roundRect(x0, sy(i) - 9, 24, 18, 4, INK.pill);
+    c.text(PC_PEG[state.strings[i]], x0 + 12, sy(i) + 0.35 * 9, { bold: true, size: 9, color: INK.text, align: 'center' });
+  }
+  c.rect(x0 + 28, y0, W - 28, B, INK.face);
+  c.rect(x0 + 28, y0, O, B, INK.open);
+  // Inlays, centred in their fret space
+  SINGLE_INLAYS.forEach(f => c.circle(center(f), y0 + 3 * S, 3.5, INK.hairline));
+  c.circle(center(DOUBLE_INLAY), y0 + 2 * S, 3.5, INK.hairline);
+  c.circle(center(DOUBLE_INLAY), y0 + 4 * S, 3.5, INK.hairline);
+  for (let n = 1; n <= FRETS; n++) c.line(wire(n), y0, wire(n), y0 + B, INK.wire, 1.2);
+  c.rect(x0 + 60, y0, 5, B, INK.nut);
+  for (let i = 0; i < 6; i++) c.line(x0 + 28, sy(i), x0 + W, sy(i), INK.string, PDF_STRING_WIDTH[i]);
+  c.strokeRect(x0 + 28, y0, W - 28, B, INK.wire, 0.75);
+  // Markers in slot order (string 6 -> 1, fret 0 -> 15), the same note math as updateMarkers
+  const byPc = notesByPc(notes);
+  for (let i = 0; i < 6; i++) {
+    for (let f = 0; f <= FRETS; f++) {
+      const note = fretNote(byPc, state.strings, i, f);
+      if (!note) continue;
+      const label = markerLabel(note, mode);
+      c.marker(center(f), sy(i), m, note.isRoot, label, [...label].length > 2 ? 9.5 : 11);
+    }
+  }
+  for (let f = 0; f <= FRETS; f++) {
+    const strong = STRONG_FRETS.includes(f);
+    c.text(String(f), center(f), y0 + B + 14, { bold: strong, size: 8.5, color: strong ? INK.text : INK.secondary, align: 'center' });
+  }
+  c.raw('EMC');
+}
+
+/**
+ * Five fret windows anchored on string 6 (SPEC D46). Pure.
+ * Returns [{ n, anchorToken, lo, hi }].
+ */
+function positionWindows(state) {
+  const scale = SCALES.find(x => x.id === state.scale);
+  const tones = spellScale(state.key, scale, state.spelling);
+  const semis = t => mod12(t.pc - tones[0].pc);
+  const P = Math.min(5, tones.length);
+  const r = mod12(tones[0].pc - state.strings[0]); // root's lowest fret (0-11) on string 6
+  const used = new Set(), out = [];
+  for (let k = 0; k < P; k++) {
+    const target = 12 * k / P;
+    const ranked = tones.filter(t => !used.has(t))
+      .sort((a, b) => (Math.abs(semis(a) - target) - Math.abs(semis(b) - target)) || (semis(a) - semis(b)));
+    let pick = null;
+    for (const t of ranked) {
+      let a = r + semis(t);
+      if (a + 3 > FRETS) a -= 12;
+      const lo = Math.max(0, a - 1), hi = a + 3;
+      if (out.every(w => w.lo !== lo)) { pick = { n: k + 1, anchorToken: t.token, lo, hi, tone: t }; break; }
+    }
+    if (!pick) break;
+    used.add(pick.tone);
+    delete pick.tone;
+    out.push(pick);
+  }
+  return out;
+}
+
+/** One position box (SPEC §7a "Position box drawing"), 148pt tall. */
+function pdfBox(c, x0, y0, bw, win, state, notes) {
+  const S = 19, top = y0 + 18, B = 6 * S;
+  const open = win.lo === 0;
+  const first = open ? 1 : win.lo;
+  const cells = win.hi - first + 1;
+  const cellsX = open ? 23 : 0;
+  const cw = (bw - cellsX) / cells;
+  const cellCenter = f => f === 0 ? x0 + 10 : x0 + cellsX + (f - first + 0.5) * cw;
+  const sy = i => top + (5 - i + 0.5) * S;
+  c.raw('/NmBox BMC');
+  c.text(`Position ${win.n}`, x0, y0 + 10, { bold: true, size: 10, color: INK.text });
+  c.text(`frets ${win.lo}–${win.hi}`, x0 + bw, y0 + 10, { size: 8.5, color: INK.secondary, align: 'right' });
+  c.rect(x0, top, bw, B, INK.face);
+  if (open) { c.rect(x0, top, 20, B, INK.open); }
+  for (let f = first; f <= win.hi; f++) {
+    if (SINGLE_INLAYS.includes(f)) c.circle(cellCenter(f), top + 3 * S, 3, INK.hairline);
+    if (f === DOUBLE_INLAY) { c.circle(cellCenter(f), top + 2 * S, 3, INK.hairline); c.circle(cellCenter(f), top + 4 * S, 3, INK.hairline); }
+  }
+  for (let k = open ? 1 : 0; k <= cells; k++) {
+    const x = x0 + cellsX + k * cw;
+    c.line(x, top, x, top + B, INK.wire, 0.9);
+  }
+  if (open) c.rect(x0 + 20, top, 3, B, INK.nut);
+  for (let i = 0; i < 6; i++) c.line(x0, sy(i), x0 + bw, sy(i), INK.string, PDF_STRING_WIDTH[i] * 0.8);
+  c.strokeRect(x0, top, bw, B, INK.wire, 0.75);
+  const byPc = notesByPc(notes);
+  for (let i = 0; i < 6; i++) {
+    for (let f = win.lo; f <= win.hi; f++) {
+      const note = fretNote(byPc, state.strings, i, f);
+      if (!note) continue;
+      const label = markerLabel(note, state.labels);
+      const size = 17;
+      if (note.isRoot) {
+        c.raw('/NmRoot BMC');
+        c.roundRect(cellCenter(f) - size / 2, sy(i) - size / 2, size, size, 3.7, INK.root);
+        const fs = [...label].length > 2 ? 8 : 9;
+        c.text(label, cellCenter(f), sy(i) + 0.35 * fs, { bold: true, size: fs, color: INK.rootText, align: 'center' });
+        c.raw('EMC');
+      } else c.marker(cellCenter(f), sy(i), size, false, label, [...label].length > 2 ? 8 : 9);
+    }
+  }
+  for (let f = open ? 0 : first; f <= win.hi; f++) {
+    const strong = STRONG_FRETS.includes(f);
+    c.text(String(f), cellCenter(f), y0 + 143, { bold: strong, size: 8, color: strong ? INK.text : INK.secondary, align: 'center' });
+  }
+  c.raw('EMC');
+}
+
+/** Paper size from the locale (SPEC D44): Letter for US, CA, MX, PH and a bare "en"; A4 otherwise. */
+function paperFor(lang) {
+  let parts = String(lang || '').split(/[-_]/);
+  const single = parts.findIndex((x, i) => i > 0 && x.length === 1); // stop at extensions (-u-, -x-)
+  if (single > 0) parts = parts.slice(0, single);
+  if (parts.length === 1 && parts[0].toLowerCase() === 'en') return 'letter';
+  const region = parts.slice(1).find(x => /^([A-Za-z]{2}|\d{3})$/.test(x));
+  return region && LETTER_REGIONS.includes(region.toUpperCase()) ? 'letter' : 'a4';
+}
+
+/** neckmap-<key>-<scale>-<tuning>.pdf (SPEC §7a "File name"). */
+const pdfSlug = str => str.replace(/#/g, '-sharp').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+function pdfFileName(state) {
+  const key = state.key.length === 2 && state.key[1] === 'b' ? `${state.key[0]}-flat` : state.key;
+  const scale = SCALES.find(x => x.id === state.scale);
+  const base = ['neckmap', pdfSlug(key), pdfSlug(scale.name), pdfSlug(tuningInfo(state.strings).name)].join('-');
+  return base.slice(0, 120).replace(/-+$/, '') + '.pdf';
+}
+
+/** Every text the sheet can show for a state, for the encoder self-test (AC97). */
+function pdfTuningLine(state) {
+  const t = tuningInfo(state.strings);
+  if (!t.preset) return `Tuning: Custom — ${t.pegs} (string 6 to 1)`;
+  const notes = tuningLabel(t.preset);
+  return t.name === notes ? `Tuning: ${notes} (string 6 to 1)` : `Tuning: ${t.name} — ${notes} (string 6 to 1)`;
+}
+
+/**
+ * Build the PDF (SPEC §7a). Pure: depends only on state, date and paper.
+ * Returns a Uint8Array.
+ */
+function buildPdf(state, { date, paper }) {
+  const [pageW, pageH] = PDF_PAPER[paper] || PDF_PAPER.a4;
+  const W = pageW - 2 * PDF_MARGIN, Hc = pageH - 2 * PDF_MARGIN;
+  const scale = SCALES.find(x => x.id === state.scale);
+  const tuning = tuningInfo(state.strings);
+  const notes = spellScale(state.key, scale, state.spelling);
+  const second = state.labels === 'intervals' ? 'notes' : 'intervals'; // D45
+  const dateText = `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  const footer = (c, n) => {
+    c.text(`Made with Neckmap · ${dateText}`, 0, Hc - 2, { size: 8, color: INK.footer });
+    c.text(`Page ${n} of 2`, W, Hc - 2, { size: 8, color: INK.footer, align: 'right' });
+  };
+  const canvas = () => pdfCanvas(pageH);
+
+  // Page 1: header, the board as shown, scale notes, summary, legend
+  const p1 = canvas();
+  pdfLogo(p1, 0, 0, 24);
+  p1.text('Neckmap', 32, 18, { bold: true, size: 18, color: INK.text });
+  p1.text(`${state.key} · ${scale.name}`, 0, 46, { bold: true, size: 15, color: INK.text });
+  p1.text(pdfTuningLine(state), 0, 63, { size: 10.5, color: INK.secondary });
+  p1.text(`Labels: ${LABEL_WORDS[state.labels]} · Spelling: ${SPELL_WORDS[state.spelling]}`, W, 63, { size: 9, color: INK.secondary, align: 'right' });
+  p1.line(0, 74, W, 74, INK.hairline, 0.75);
+  pdfCaption(p1, LABEL_WORDS[state.labels].toUpperCase(), 0, 94);
+  pdfBoard(p1, 0, 102, W, state, notes, state.labels);
+  pdfCaption(p1, 'SCALE NOTES', 0, 350);
+  notes.forEach((n, i) => {
+    const cx = 14 + 44 * i;
+    p1.marker(cx, 378, 28, n.isRoot, n.name, 12);
+    p1.text(prettyToken(n.token), cx, 408, { size: 10.5, color: INK.secondary, align: 'center' });
+  });
+  // Legend, right-aligned, centred on y 378
+  const lw1 = textWidth('Root', false, 10), lw2 = textWidth('Scale note', false, 10);
+  let lx = W - lw2;
+  p1.text('Scale note', lx, 378 + 3.5, { size: 10, color: INK.text });
+  lx -= 6 + 14;
+  p1.raw('/NmLegend BMC');
+  p1.fill(INK.note); p1.stroke(INK.noteEdge); p1.raw('0.75 w'); p1.circlePath(lx + 7, 378, 6.625); p1.raw('B');
+  lx -= 16 + lw1;
+  p1.text('Root', lx, 378 + 3.5, { size: 10, color: INK.text });
+  lx -= 6 + 14;
+  p1.roundRect(lx, 371, 14, 14, 14 * 0.22, INK.root);
+  p1.raw('EMC');
+  p1.text(`${notes.map(n => n.name).join(' ')} · ${notes.map(n => prettyToken(n.token)).join(' ')}`, 0, 446, { size: 12, color: INK.text, ws: 2 });
+  footer(p1, 1);
+
+  // Page 2: compact header, the second board, five position boxes
+  const p2 = canvas();
+  pdfLogo(p2, 0, 0, 16);
+  p2.text('Neckmap', 22, 12, { bold: true, size: 12, color: INK.text });
+  p2.text(`${state.key} · ${scale.name} · ${tuning.name}`, 22 + textWidth('Neckmap', true, 12) + 12, 12, { size: 10.5, color: INK.secondary });
+  p2.line(0, 24, W, 24, INK.hairline, 0.75);
+  pdfCaption(p2, LABEL_WORDS[second].toUpperCase(), 0, 44);
+  pdfBoard(p2, 0, 52, W, state, notes, second);
+  pdfCaption(p2, 'POSITIONS', 0, 292);
+  const bw = (W - 48) / 5;
+  positionWindows(state).forEach((w, k) => pdfBox(p2, k * (bw + 12), 302, bw, w, state, notes));
+  footer(p2, 2);
+
+  // Assemble the file: 9 objects, classic xref (SPEC §7a "File structure")
+  const media = `[0 0 ${pdfNum(pageW)} ${pdfNum(pageH)}]`;
+  const page = contents => `<< /Type /Page /Parent 2 0 R /MediaBox ${media} /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contents} 0 R >>`;
+  const stream = c => { const body = c.ops.join('\n'); return `<< /Length ${body.length} >>\nstream\n${body}\nendstream`; };
+  const font = name => `<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`;
+  const d = date;
+  const created = `D:${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
+  const objs = [null,
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>',
+    font('Helvetica'), font('Helvetica-Bold'),
+    page(6), stream(p1), page(8), stream(p2),
+    `<< /Title ${pdfHexText(`Neckmap · ${state.key} ${scale.name} · ${tuning.name}`)} /Creator (Neckmap) /Producer (Neckmap) /CreationDate (${created}) >>`,
+  ];
+  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+  const offsets = [];
+  for (let i = 1; i < objs.length; i++) { offsets[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
+  const xref = out.length;
+  out += `xref\n0 ${objs.length}\n0000000000 65535 f \n`;
+  for (let i = 1; i < objs.length; i++) out += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  out += `trailer\n<< /Size ${objs.length} /Root 1 0 R /Info 9 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  const bytes = new Uint8Array(out.length);
+  for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i);
+  return bytes;
+}
+
+/* Saving (SPEC D42): share sheet on iOS/iPadOS, a plain download everywhere else. */
+const isAppleMobile = () => /iP(hone|ad|od)/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = el('a', { href: url, download: name });
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000); // lets Safari start the download first
+}
+
+/** Last resort after a failed share: a real link the user can tap (the gesture is spent). */
+function showExportLink(blob, name) {
+  const E = app.els;
+  app.exportUrl = URL.createObjectURL(blob);
+  E.exportStatus.textContent = 'PDF ready: ';
+  E.exportStatus.appendChild(el('a', { href: app.exportUrl, download: name, textContent: 'Download PDF' }));
+}
+
+/** Build synchronously inside the click (keeps the user gesture), then save. Never changes app state. */
+function exportPdf() {
+  const E = app.els;
+  const bytes = buildPdf(app.state, { date: new Date(), paper: paperFor(navigator.language) });
+  const name = pdfFileName(app.state);
+  const blob = new Blob([bytes], { type: 'application/pdf' });
+  if (app.exportUrl) { URL.revokeObjectURL(app.exportUrl); app.exportUrl = null; }
+  if (E.exportStatus.firstChild) E.exportStatus.textContent = '';
+  if (isAppleMobile() && typeof File === 'function' && navigator.canShare && navigator.share) {
+    const file = new File([bytes], name, { type: 'application/pdf' });
+    let can = false;
+    try { can = navigator.canShare({ files: [file] }); } catch (e) { can = false; }
+    if (can) {
+      try {
+        navigator.share({ files: [file] }).catch(err => {
+          if (err && err.name === 'AbortError') return; // the user closed the sheet
+          showExportLink(blob, name);
+        });
+      } catch (e) { showExportLink(blob, name); }
+      return;
+    }
+  }
+  downloadBlob(blob, name);
+}
+
+/* =====================================================================
    START
    ===================================================================== */
-/** Console unit check for AC20 and AC28; logs only on failure. */
+/** Console unit check for AC20, AC28, AC80 and AC97; logs only on failure. */
 function selfTest() {
   const counts = {};
   TUNINGS.forEach(t => { counts[t.group] = (counts[t.group] || 0) + 1; });
-  console.assert(TUNINGS.length === 30 && Object.values(counts).join('/') === '6/6/7/4/4/3', 'Neckmap: tuning table counts');
-  console.assert(new Set(TUNINGS.map(t => tuningPcs(t).join())).size === 30, 'Neckmap: duplicate tuning presets');
+  console.assert(TUNINGS.length === 41 && Object.values(counts).join('/') === TUNING_GROUPS, 'Neckmap: tuning table counts');
+  console.assert(new Set(TUNINGS.map(t => tuningPcs(t).join())).size === 41, 'Neckmap: duplicate tuning presets');
+  // Every word the PDF can print is WinAnsi-safe (♭/♯ are drawn as vectors, SPEC D47).
+  const words = [...KEYS, ...SCALES.map(x => x.name), ...TUNINGS.map(t => pdfTuningLine({ strings: tuningPcs(t) })),
+    ...Object.values(LABEL_WORDS), ...Object.values(SPELL_WORDS), 'Made with Neckmap · 18 Dec 2026', 'Tuning: Custom — Eb Ab C# F#'];
+  console.assert(words.every(w => !winAnsi(w).includes('?')), 'Neckmap: PDF text outside WinAnsi');
   const semis = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 };
   SCALES.forEach(sc => {
     const expected = sc.formula.split(' ').map(t => mod12(semis[t.replace(/[#b]/g, '')] + (t.split('#').length - 1) - (t.split('b').length - 1)));
