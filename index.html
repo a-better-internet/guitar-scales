@@ -55,9 +55,6 @@
   --root-glow: #a78bfa;
   --marker-shadow: rgba(0, 0, 0, .35);
   --board-shadow: rgba(0, 0, 0, .18);
-  /* Fret-sweep band (SPEC §7b): same in both themes, because the board is rosewood in both. */
-  --sweep-band: rgba(196, 181, 253, .24);
-  --sweep-edge: rgba(237, 233, 254, .70);
 
   --header-h: 60px;
   color-scheme: light;
@@ -228,31 +225,6 @@ button, select, input { font: inherit; color: inherit; }
 
 .header .theme-seg { margin-left: auto; flex: none; }
 .header .brand { flex: none; }
-.layout-short .summary-btn { flex: 1 1 0; } /* only the summary gives way in the 44px bar */
-
-/* Fret-sweep transport in the header (SPEC D50): Play/Pause, plus Stop while not stopped. */
-.transport { display: flex; gap: 8px; flex: none; }
-.layout-wide .transport { margin-left: auto; }
-.layout-wide .header .theme-seg { margin-left: 0; }
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--control-border);
-  border-radius: 12px;
-  background: var(--surface-2);
-  color: var(--text);
-  cursor: pointer;
-}
-.icon-btn[hidden] { display: none; }
-.icon-btn svg { display: block; }
-.icon-btn.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-#sweepPlay .i-pause { display: none; }
-#sweepPlay.running .i-play { display: none; }
-#sweepPlay.running .i-pause { display: block; }
 
 /* =====================================================================
    SEGMENTED CONTROLS (radio groups)
@@ -343,31 +315,7 @@ select:hover { border-color: var(--accent); }
 
 .panel-head { display: none; }
 
-/* Fret sweep fieldset and Export PDF (SPEC §7a D48, §7b): full card width, last in the card. */
-.sweep-field {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px 16px;
-  margin: 0;
-  padding: 12px 0 0;
-  border: 0;
-  border-top: 1px solid var(--border);
-  min-width: 0;
-}
-.sweep-field > legend {
-  float: left;
-  width: 100%;
-  padding: 0;
-  margin-bottom: 2px;
-  font-size: .875rem;
-  font-weight: 700;
-  color: var(--muted);
-  letter-spacing: .02em;
-}
-.sweep-field .field { flex: 0 1 auto; }
-.sweep-field select { min-width: 120px; }
+/* Export PDF (SPEC §7a D48): full card width, last in the card. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -385,34 +333,6 @@ select:hover { border-color: var(--accent); }
 }
 .btn:disabled { cursor: default; opacity: .6; }
 .btn svg { flex: none; display: block; }
-.tempo { display: flex; align-items: center; gap: 6px; }
-.tempo .btn { padding: 0; width: 44px; font-size: 1.25rem; }
-#sweepBpm {
-  width: 68px;
-  min-height: 44px;
-  padding: 0 6px;
-  font-size: 16px;
-  font-weight: 600;
-  text-align: center;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--control-border);
-  border-radius: 12px;
-}
-.checks { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
-.check {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.check input:disabled, .check input:disabled + span { cursor: default; }
-.check input:disabled + span { color: var(--muted); }
-.check-click { display: flex; flex-direction: column; }
-.hint { font-size: 14px; color: var(--muted); line-height: 1.3; }
 .export-btn {
   grid-column: 1 / -1;
   width: 100%;
@@ -503,14 +423,6 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
 .slot.root .mk-r { opacity: 1; }
 .slot.root .mk-c { opacity: 0; }
 /* A geometry rebuild draws markers in their final state, without animation. */
-/* Fret sweep veil (SPEC D52): a veiled slot stays .on but takes the off state, same fade. */
-.slot.on.veiled .mk {
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(.6);
-  transition: opacity .18s ease-out, transform .18s ease-out, visibility 0s linear .18s;
-}
-#sweep-band { fill: var(--sweep-band); stroke: var(--sweep-edge); stroke-width: 1; transition: none; }
 
 /* =====================================================================
    SCALE STRIP (legend under the board)
@@ -563,13 +475,6 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
 .layout-portrait .header { margin-bottom: 6px; }
 .layout-portrait .header .brand { font-size: 1.125rem; gap: 8px; }
 .layout-portrait .header-inner { gap: 8px; }
-/* Narrow portrait: the word "Neckmap" is visually hidden (still the <h1> text) to keep the toggle wide (SPEC D50). */
-@media (max-width: 419.98px) {
-  .layout-portrait .brand-text {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-  }
-}
 
 .layout-portrait .settings-toggle {
   display: flex;
@@ -717,15 +622,6 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
     <button type="button" class="summary-btn" id="summaryBtn" aria-expanded="false" aria-controls="controls">
       <span id="summaryText"></span><span class="chev" aria-hidden="true">▾</span>
     </button>
-    <div class="transport">
-      <button type="button" class="icon-btn" id="sweepPlay" aria-label="Play fret sweep" title="Play fret sweep">
-        <svg class="i-play" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2A.8.8 0 0 0 6 3.8z" fill="currentColor"/></svg>
-        <svg class="i-pause" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="3.5" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="11.5" y="3.5" width="4" height="13" rx="1.2" fill="currentColor"/></svg>
-      </button>
-      <button type="button" class="icon-btn" id="sweepStopHdr" aria-label="Stop fret sweep" title="Stop fret sweep" hidden>
-        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="4.5" width="11" height="11" rx="2" fill="currentColor"/></svg>
-      </button>
-    </div>
     <button type="button" class="settings-toggle" id="settingsToggle" aria-expanded="false" aria-controls="controls">
       <span class="st-lines">
         <span class="st-line1" id="stLine1"></span>
@@ -782,36 +678,6 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
         <label><input type="radio" name="spelling" value="flat"><span><span class="glyph" aria-hidden="true">♭</span><span class="vh">Flats</span></span></label>
       </div>
     </fieldset>
-    <fieldset class="sweep-field" id="sweepField">
-      <legend>Fret sweep</legend>
-      <button type="button" class="btn" id="sweepStop" disabled>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.6" fill="currentColor"/></svg>Stop
-      </button>
-      <div class="field">
-        <label for="sweepBpm">Tempo (BPM)</label>
-        <div class="tempo">
-          <button type="button" class="btn" id="sweepSlower" aria-label="Slower">−</button>
-          <input type="number" id="sweepBpm" min="40" max="200" step="1" inputmode="numeric">
-          <button type="button" class="btn" id="sweepFaster" aria-label="Faster">+</button>
-        </div>
-      </div>
-      <div class="field">
-        <label for="sweepBeats">Beats per fret</label>
-        <select id="sweepBeats"><option value="1">1</option><option value="2">2</option><option value="4">4</option></select>
-      </div>
-      <div class="field">
-        <label for="sweepDir">Direction</label>
-        <select id="sweepDir"><option value="up">Up</option><option value="down">Down</option><option value="updown">Up &amp; down</option></select>
-      </div>
-      <div class="checks">
-        <label class="check"><input type="checkbox" id="sweepLoop"><span>Loop</span></label>
-        <label class="check"><input type="checkbox" id="sweepCountIn"><span id="sweepCountInText">Count-in</span></label>
-        <div class="check-click">
-          <label class="check"><input type="checkbox" id="sweepClick" aria-describedby="sweepClickHint"><span>Click</span></label>
-          <span class="hint" id="sweepClickHint">Silent mode on iPhone mutes the click.</span>
-        </div>
-      </div>
-    </fieldset>
     <button type="button" class="btn export-btn" id="exportPdf">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5v8.5M5.2 7.5L9 11.3l3.8-3.8M3 13.5v1.2c0 .5.4.8.8.8h10.4c.4 0 .8-.3.8-.8v-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Export PDF
     </button>
@@ -820,7 +686,6 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
   </div>
   </div>
   <div class="scrim" id="scrim"></div>
-  <div id="sweepLive" class="vh" aria-live="polite"></div>
 
   <!-- ============================ BOARD ============================= -->
   <main class="board-card">
@@ -931,13 +796,7 @@ const DEFAULTS = {
   key: 'A', scale: 'minor-pent', strings: [4, 9, 2, 7, 11, 4], // Standard tuning pitch classes
   labels: 'notes', spelling: 'auto', theme: 'system',
   controlsOpen: false, // portrait settings fold (SPEC D33)
-  // Fret sweep settings (SPEC D53)
-  sweepBpm: 60, sweepBeats: 2, sweepDir: 'up', sweepLoop: true, sweepClick: false, sweepCountIn: true,
 };
-const SWEEP_BEATS = [1, 2, 4];
-const SWEEP_DIRS = ['up', 'down', 'updown'];
-const BPM_MIN = 40, BPM_MAX = 200, BPM_STEP = 5;
-const SWEEP_TICK_MS = 25, SWEEP_LOOKAHEAD_MS = 100;
 
 /* PDF export data (SPEC §7a). Sizes in pt, colours from the paper palette (D43). */
 const PDF_PAPER = { letter: [792, 612], a4: [841.89, 595.28] };
@@ -1064,11 +923,8 @@ const app = {
   slots: [],
   blendPos: null,
   equalPos: null,
-  geo: null,            // last board geometry (a sweep step reuses it)
-  lastSaved: null,      // last JSON written to storage (steps never rewrite it)
+  lastSaved: null,      // last JSON written to storage
   exportUrl: null,      // object URL behind the fallback "Download PDF" link (SPEC D42)
-  // Fret sweep runtime, not persisted (SPEC §7b, D53)
-  sweep: { status: 'stopped', step: 0, stepEnd: 0, beats: [], timer: 0, tick: 0, ctx: null, pre: -1, voices: [] },
   darkQuery: window.matchMedia('(prefers-color-scheme: dark)'),
   portraitQuery: window.matchMedia('(orientation: portrait)'),
 };
@@ -1084,11 +940,6 @@ function sanitize(saved) {
   if (['auto', 'sharp', 'flat'].includes(saved.spelling)) s.spelling = saved.spelling;
   if (['system', 'light', 'dark'].includes(saved.theme)) s.theme = saved.theme;
   s.controlsOpen = saved.controlsOpen === true;
-  // Fret sweep settings (SPEC D53): anything unexpected falls back to the default.
-  if (Number.isInteger(saved.sweepBpm) && saved.sweepBpm >= BPM_MIN && saved.sweepBpm <= BPM_MAX) s.sweepBpm = saved.sweepBpm;
-  if (SWEEP_BEATS.includes(saved.sweepBeats)) s.sweepBeats = saved.sweepBeats;
-  if (SWEEP_DIRS.includes(saved.sweepDir)) s.sweepDir = saved.sweepDir;
-  ['sweepLoop', 'sweepClick', 'sweepCountIn'].forEach(k => { if (typeof saved[k] === 'boolean') s[k] = saved[k]; });
   return s;
 }
 
@@ -1098,7 +949,7 @@ function loadState() {
   return sanitize(saved);
 }
 
-/** Persist state; skips the write when nothing changed since the last one (SPEC §7b). */
+/** Persist state; skips the write when nothing changed since the last one. */
 function saveState() {
   const json = JSON.stringify(app.state);
   if (json === app.lastSaved) return;
@@ -1121,8 +972,6 @@ function setup() {
   ['header', 'controls', 'presetSelect', 'keySelect', 'scaleSelect', 'summaryBtn', 'summaryText',
    'panelClose', 'scrim', 'boardWrap', 'boardInner', 'boardSvg', 'strip',
    'settingsToggle', 'controlsFold', 'stLine1', 'stLine2', 'themeField', 'themeLegend',
-   'sweepPlay', 'sweepStopHdr', 'sweepField', 'sweepStop', 'sweepSlower', 'sweepFaster', 'sweepBpm', 'sweepBeats',
-   'sweepDir', 'sweepLoop', 'sweepCountIn', 'sweepCountInText', 'sweepClick', 'sweepClickHint', 'sweepLive',
    'exportPdf', 'exportStatus'].forEach(id => { E[id] = $(id); });
   E.themeHome = E.themeField.parentNode; // header slot used outside portrait
 
@@ -1171,45 +1020,6 @@ function setup() {
   E.panelClose.addEventListener('click', () => setPanel(false));
   E.scrim.addEventListener('click', () => setPanel(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.panelOpen) setPanel(false); });
-
-  // Fret sweep (SPEC §7b)
-  E.sweepPlay.addEventListener('click', sweepToggle);
-  E.sweepStopHdr.addEventListener('click', () => { sweepStop(); E.sweepPlay.focus(); });
-  E.sweepStop.addEventListener('click', () => { sweepStop(); E.sweepSlower.focus(); });
-  E.sweepSlower.addEventListener('click', () => setBpm(app.state.sweepBpm - BPM_STEP));
-  E.sweepFaster.addEventListener('click', () => setBpm(app.state.sweepBpm + BPM_STEP));
-  E.sweepBpm.addEventListener('change', () => {
-    const v = Number(E.sweepBpm.value);
-    if (E.sweepBpm.value.trim() === '' || !Number.isFinite(v)) { E.sweepBpm.value = String(app.state.sweepBpm); return; }
-    setBpm(v);
-    E.sweepBpm.value = String(app.state.sweepBpm); // the field has focus, so syncControls leaves it alone
-  });
-  E.sweepBeats.addEventListener('change', () => { app.state.sweepBeats = Number(E.sweepBeats.value); render(); });
-  E.sweepDir.addEventListener('change', () => { app.state.sweepDir = E.sweepDir.value; sweepRestart(); render(); });
-  E.sweepLoop.addEventListener('change', () => { app.state.sweepLoop = E.sweepLoop.checked; render(); });
-  E.sweepCountIn.addEventListener('change', () => { app.state.sweepCountIn = E.sweepCountIn.checked; render(); });
-  E.sweepClick.addEventListener('change', () => {
-    app.state.sweepClick = E.sweepClick.checked;
-    if (app.state.sweepClick && app.sweep.status !== 'stopped') ensureAudio(); // inside the gesture (SPEC D55)
-    syncClickTick();
-    render();
-  });
-  if (!audioAvailable()) {
-    E.sweepClick.disabled = true;
-    E.sweepClickHint.textContent = "Click sound isn't available in this browser.";
-  }
-  // Space toggles Play/Pause unless a control has focus or the short-landscape panel is open (SPEC D54).
-  document.addEventListener('keydown', e => {
-    if (e.key !== ' ' || e.altKey || e.ctrlKey || e.metaKey || app.panelOpen) return;
-    const a = document.activeElement;
-    if (a && a !== document.body && a.closest('input, select, textarea, button, a[href], [contenteditable]')) return;
-    e.preventDefault();
-    if (!e.repeat) sweepToggle();
-  });
-  // Background timers are throttled: pause instead of drifting (SPEC D55).
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && sweepRunning()) sweepPause();
-  });
 
   // PDF export (SPEC §7a)
   E.exportPdf.addEventListener('click', exportPdf);
@@ -1294,183 +1104,6 @@ function setPanel(open) {
   render();
   if (open) app.els.presetSelect.focus();
   else app.els.summaryBtn.focus();
-}
-
-/* =====================================================================
-   FRET SWEEP (SPEC §7b, D49-D57)
-   One performance.now() time base. Visual steps: a setTimeout aimed at each
-   step's due time. Clicks: a 25ms lookahead tick, only while the click is on.
-   ===================================================================== */
-/** Frets of each step for a direction. */
-function sweepSeq(dir) {
-  const up = Array.from({ length: FRETS + 1 }, (_, f) => f);
-  if (dir === 'down') return up.slice().reverse();
-  if (dir === 'updown') return up.concat(up.slice(0, -1).reverse()); // 0..15..0, 31 steps
-  return up;
-}
-const sweepFret = () => { const seq = sweepSeq(app.state.sweepDir); return seq[Math.min(app.sweep.step, seq.length - 1)]; };
-const sweepRunning = () => app.sweep.status === 'playing' || app.sweep.status === 'counting';
-/** The reveal test for updateMarkers: null while Stopped (every fret shows). */
-function sweepReveal() {
-  if (app.sweep.status === 'stopped') return null;
-  const c = sweepFret();
-  return app.state.sweepDir === 'down' ? f => f >= c : f => f <= c;
-}
-const announce = text => { // a repeated message gets a trailing no-break space so it is read again
-  const live = app.els.sweepLive;
-  live.textContent = live.textContent === text ? text + '\u00a0' : text;
-};
-const audioAvailable = () => !!(window.AudioContext || window.webkitAudioContext);
-
-/** Fix a step's boundary and beat times, then aim the timer at its end (no render). */
-function startStep(idx, t) {
-  const sw = app.sweep, s = app.state;
-  const beat = 60000 / s.sweepBpm;
-  sw.step = idx;
-  sw.beats = sw.beats.filter(b => b.t >= performance.now() - 50);
-  // Beat 0 sits on the boundary; the click tick may already have scheduled it ahead of time.
-  for (let i = sw.pre === t ? 1 : 0; i < s.sweepBeats; i++) sw.beats.push({ t: t + i * beat, accent: i === 0 });
-  sw.pre = -1;
-  sw.stepEnd = t + s.sweepBeats * beat;
-  armStepTimer();
-}
-function armStepTimer() {
-  const sw = app.sweep;
-  clearTimeout(sw.timer);
-  sw.timer = setTimeout(onStepDue, Math.max(0, sw.stepEnd - performance.now()));
-}
-/** A step is due. A late timer never skips a step: the next one keeps its planned time. */
-function onStepDue() {
-  const sw = app.sweep, s = app.state;
-  sw.timer = 0;
-  if (sw.status === 'counting') { sw.status = 'playing'; startStep(0, sw.stepEnd); render('sweep'); return; }
-  if (sw.status !== 'playing') return;
-  const seq = sweepSeq(s.sweepDir);
-  let next = sw.step + 1;
-  if (next >= seq.length) {
-    if (!s.sweepLoop) { sweepEnd('Fret sweep finished'); return; }
-    next = s.sweepDir === 'updown' ? 1 : 0; // the seam's repeated 0 is skipped
-  }
-  startStep(next, sw.stepEnd);
-  render('sweep');
-}
-/** Has the current step a successor (so its boundary click can be scheduled early)? */
-function sweepHasNext() {
-  const sw = app.sweep, s = app.state;
-  return sw.status === 'counting' || s.sweepLoop || sw.step + 1 < sweepSeq(s.sweepDir).length;
-}
-/** Drop queued beats and silence clicks scheduled for the future. */
-function clearBeats() {
-  const sw = app.sweep;
-  sw.beats = [];
-  sw.pre = -1;
-  const now = sw.ctx ? sw.ctx.currentTime : 0;
-  sw.voices.forEach(v => { if (v.t > now) { try { v.osc.stop(); } catch (e) { /* already stopped */ } } });
-  sw.voices = [];
-}
-function clearSweepTimers() {
-  const sw = app.sweep;
-  clearTimeout(sw.timer); sw.timer = 0;
-  clearBeats();
-  syncClickTick();
-}
-
-function sweepPlay() {
-  const sw = app.sweep, s = app.state;
-  if (sweepRunning()) return;
-  const now = performance.now();
-  const clickOn = s.sweepClick && audioAvailable();
-  if (clickOn) ensureAudio(); // created and resumed only inside a gesture (SPEC D55)
-  if (sw.status === 'paused') { sw.status = 'playing'; startStep(sw.step, now); } // fresh full step, no count-in
-  else if (clickOn && s.sweepCountIn) {
-    // A new or resumed iOS context keeps currentTime frozen until resume() settles: give it more lead.
-    const lead = app.sweep.ctx && app.sweep.ctx.state !== 'running' ? 350 : 100;
-    const beat = 60000 / s.sweepBpm, t0 = now + lead;
-    sw.status = 'counting';
-    sw.step = 0;
-    sw.beats = [0, 1, 2, 3].map(i => ({ t: t0 + i * beat, accent: i === 0 }));
-    sw.stepEnd = t0 + 4 * beat; // step 0's own timing starts after the count-in
-    armStepTimer();
-  } else { sw.status = 'playing'; startStep(0, now); }
-  announce('Fret sweep playing');
-  syncClickTick(); // before the render, so a click due now isn't late
-  render();
-}
-function sweepPause() {
-  if (!sweepRunning()) return;
-  app.sweep.status = 'paused';
-  clearSweepTimers();
-  announce(`Paused at fret ${sweepFret()}`);
-  render();
-}
-function sweepEnd(message) {
-  app.sweep.status = 'stopped';
-  app.sweep.step = 0;
-  clearSweepTimers();
-  announce(message);
-  render();
-}
-function sweepStop() { if (app.sweep.status !== 'stopped') sweepEnd('Fret sweep stopped, all notes shown'); }
-function sweepToggle() { if (sweepRunning()) sweepPause(); else sweepPlay(); }
-/** A direction change restarts at the new direction's first step (no count-in). */
-function sweepRestart() {
-  const sw = app.sweep;
-  if (sw.status === 'stopped' || sw.status === 'counting') return; // counting already sits on step 0
-  sw.step = 0;
-  if (sw.status === 'playing') { clearBeats(); startStep(0, performance.now()); syncClickTick(); }
-}
-function setBpm(v) {
-  app.state.sweepBpm = Math.min(BPM_MAX, Math.max(BPM_MIN, Math.round(v))); // applies from the next step
-  render();
-}
-
-/* Metronome click (WebAudio), scheduled on the AudioContext clock. */
-function ensureAudio() {
-  const sw = app.sweep;
-  if (!audioAvailable()) return;
-  if (!sw.ctx) sw.ctx = new (window.AudioContext || window.webkitAudioContext)();
-  // iOS uses 'interrupted' after a lock, call or app switch, not only 'suspended'.
-  if (sw.ctx.state !== 'running' && sw.ctx.resume) sw.ctx.resume().catch(() => {});
-}
-function syncClickTick() {
-  const sw = app.sweep;
-  const want = app.state.sweepClick && !!sw.ctx && sweepRunning();
-  if (want && !sw.tick) clickTick();
-  else if (!want && sw.tick) { clearTimeout(sw.tick); sw.tick = 0; }
-}
-function clickTick() {
-  const sw = app.sweep, ctx = sw.ctx;
-  if (!(app.state.sweepClick && ctx && sweepRunning())) { sw.tick = 0; return; }
-  const now = performance.now();
-  if (ctx.state !== 'running') { sw.tick = setTimeout(clickTick, SWEEP_TICK_MS); return; } // clock frozen until resume settles
-  const offset = ctx.currentTime - now / 1000; // re-measured every tick
-  const horizon = now + SWEEP_LOOKAHEAD_MS;
-  const play = b => { const t = Math.max(ctx.currentTime, b.t / 1000 + offset); sw.voices.push({ osc: playClick(ctx, t, b.accent), t }); };
-  while (sw.beats.length && sw.beats[0].t < horizon) {
-    const b = sw.beats.shift();
-    if (b.t < now - 20) continue; // missed while the click was off
-    play(b);
-  }
-  // The next step's first beat lies on the current boundary, which is already fixed:
-  // schedule it ahead like any other beat, so it isn't late by a timer tick.
-  if (!sw.beats.length && sw.pre !== sw.stepEnd && sw.stepEnd < horizon && sw.stepEnd >= now - 20 && sweepHasNext()) {
-    sw.pre = sw.stepEnd;
-    play({ t: sw.stepEnd, accent: true });
-  }
-  sw.voices = sw.voices.filter(v => v.t > ctx.currentTime - 1);
-  sw.tick = setTimeout(clickTick, SWEEP_TICK_MS);
-}
-function playClick(ctx, t, accent) {
-  const osc = ctx.createOscillator(), gain = ctx.createGain();
-  osc.frequency.value = accent ? 1600 : 1000;
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.linearRampToValueAtTime(0.4, t + 0.002);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(t);
-  osc.stop(t + 0.05);
-  return osc;
 }
 
 /* =====================================================================
@@ -1696,7 +1329,6 @@ function boardSvg(g) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${g.width}" height="${g.height}" viewBox="0 0 ${g.width} ${g.height}" role="img" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">` +
     `${defs}<g id="layer-board">${parts.join('')}</g>` +
-    `<g id="layer-sweep"><rect id="sweep-band" rx="3" style="display:none"/></g>` +
     `<g id="layer-markers">${slots.join('')}</g></svg>`;
 }
 
@@ -1716,27 +1348,23 @@ function ensureBoard(g, layout) {
 
 /**
  * Update the 96 marker slots in place, touching only slots whose values changed.
- * `reveal(f)` is the fret sweep's reveal test (SPEC D52); null means every fret shows.
- * A hidden-by-sweep marker keeps .on and gets .veiled.
  */
-function updateMarkers(g, notes, labelMode, reveal) {
+function updateMarkers(g, notes, labelMode) {
   const byPc = notesByPc(notes);
   app.slots.forEach((slot, idx) => {
     const i = Math.floor(idx / (FRETS + 1)), f = idx % (FRETS + 1);
     const note = fretNote(byPc, app.state.strings, i, f);
     let want = 'off';
     let label = '', fs = g.font;
-    const veiled = !!(note && reveal && !reveal(f));
     if (note) {
       label = markerLabel(note, labelMode);
       fs = label.length > 2 ? g.fontSmall : g.font;
-      want = `${note.isRoot ? 'root' : 'note'}|${label}|${fs}|${veiled ? 'v' : ''}`;
+      want = `${note.isRoot ? 'root' : 'note'}|${label}|${fs}`;
     }
     if (want === slot.last) return;
     slot.last = want;
     slot.node.classList.toggle('on', !!note);
     slot.node.classList.toggle('root', !!(note && note.isRoot));
-    slot.node.classList.toggle('veiled', veiled);
     if (note) {
       slot.text.textContent = label;
       slot.text.setAttribute('font-size', fs);
@@ -1772,25 +1400,6 @@ function syncControls(preset) {
     document.querySelectorAll(`input[name="${name}"]`).forEach(r => setChk(r, r.value === s[name]));
   });
   E.summaryBtn.setAttribute('aria-expanded', String(app.panelOpen));
-
-  // Fret sweep settings and transport (SPEC §7b)
-  setVal(E.sweepBpm, String(s.sweepBpm));
-  setVal(E.sweepBeats, String(s.sweepBeats));
-  setVal(E.sweepDir, s.sweepDir);
-  setChk(E.sweepLoop, s.sweepLoop);
-  setChk(E.sweepClick, s.sweepClick && audioAvailable());
-  setChk(E.sweepCountIn, s.sweepCountIn);
-  const clickOn = s.sweepClick && audioAvailable();
-  E.sweepCountIn.disabled = !clickOn;
-  E.sweepCountInText.textContent = clickOn ? 'Count-in' : 'Count-in (needs Click)';
-  const st = app.sweep.status, running = st === 'playing' || st === 'counting';
-  const name = running ? 'Pause fret sweep' : 'Play fret sweep';
-  E.sweepPlay.setAttribute('aria-label', name);
-  E.sweepPlay.title = name;
-  E.sweepPlay.classList.toggle('active', st !== 'stopped');
-  E.sweepPlay.classList.toggle('running', running);
-  E.sweepStop.disabled = st === 'stopped';
-  E.sweepStopHdr.hidden = st === 'stopped';
 }
 
 function renderStrip(notes) {
@@ -1805,86 +1414,60 @@ function renderStrip(notes) {
   });
 }
 
-/** The fret sweep's band over the current fret's space (SPEC §7b); hidden while Stopped. */
-function drawBand(g, M) {
-  const band = app.els.svg.querySelector('#sweep-band');
-  if (app.sweep.status === 'stopped') { band.style.display = 'none'; return; }
-  const c = sweepFret();
-  const a0 = c === 0 ? 0 : M.wire(c - 1), a1 = c === 0 ? g.O : M.wire(c);
-  const r = M.rect(a0, a1, 0, 6 * g.S);
-  band.setAttribute('x', r1(r.x + 1)); band.setAttribute('y', r1(r.y + 1));
-  band.setAttribute('width', r1(Math.max(0, r.w - 2))); band.setAttribute('height', r1(Math.max(0, r.h - 2)));
-  band.style.display = '';
-}
-
-/**
- * The one render path. `render()` redraws everything from state; `render('sweep')` is a
- * fret-sweep step: it only redraws the veil and the band, and skips the strip, the
- * controls and the summary texts (SPEC D52).
- */
-function render(changed) {
+/** The one render path: redraws everything from state. */
+function render() {
   const s = app.state, E = app.els;
   const layout = computeLayout();
-  const sweepOnly = changed === 'sweep' && layout === app.layout && !!app.geo;
-  if (!sweepOnly) {
-    if (layout !== 'short') app.panelOpen = false;
-    // Pegs follow visual order for keyboard users: string 6 -> 1 in portrait, string 1 -> 6 in landscape.
-    if (layout !== app.layout) {
-      const order = layout === 'portrait' ? app.pegs : app.pegs.slice().reverse();
-      order.forEach(peg => E.boardInner.appendChild(peg));
-      // Portrait: the theme toggle moves into the settings card to free the header (SPEC D32),
-      // before the fret sweep so Export PDF stays last (D48).
-      const inCard = layout === 'portrait';
-      if (inCard) E.controls.insertBefore(E.themeField, E.sweepField); else E.themeHome.appendChild(E.themeField);
-      E.themeField.classList.toggle('field', inCard);
-      E.themeLegend.classList.toggle('vh', !inCard);
-    }
-    app.layout = layout;
-
-    document.documentElement.dataset.theme = resolvedTheme();
-    // Short landscape never scrolls vertically, so it needs no reserved scrollbar gutter (D-B3 width budget).
-    document.documentElement.style.scrollbarGutter = layout === 'short' ? 'auto' : '';
-    document.body.className = `layout-${layout}${app.panelOpen ? ' panel-open' : ''}`;
-    // Short-landscape settings panel behaves as a modal dialog.
-    if (app.panelOpen) { E.controls.setAttribute('role', 'dialog'); E.controls.setAttribute('aria-modal', 'true'); }
-    else { E.controls.removeAttribute('role'); E.controls.removeAttribute('aria-modal'); }
-    document.querySelectorAll('.header, .board-card, .footer').forEach(n => { n.inert = app.panelOpen; });
-    // Portrait fold: collapsed card is inert and hidden from assistive tech (SPEC D31).
-    const folded = layout === 'portrait' && !s.controlsOpen;
-    E.controlsFold.classList.toggle('open', layout === 'portrait' && s.controlsOpen);
-    E.settingsToggle.setAttribute('aria-expanded', String(layout === 'portrait' && s.controlsOpen));
-    E.controls.inert = folded;
+  if (layout !== 'short') app.panelOpen = false;
+  // Pegs follow visual order for keyboard users: string 6 -> 1 in portrait, string 1 -> 6 in landscape.
+  if (layout !== app.layout) {
+    const order = layout === 'portrait' ? app.pegs : app.pegs.slice().reverse();
+    order.forEach(peg => E.boardInner.appendChild(peg));
+    // Portrait: the theme toggle moves into the settings card to free the header (SPEC D32),
+    // before Export PDF so that stays last (D48).
+    const inCard = layout === 'portrait';
+    if (inCard) E.controls.insertBefore(E.themeField, E.exportPdf); else E.themeHome.appendChild(E.themeField);
+    E.themeField.classList.toggle('field', inCard);
+    E.themeLegend.classList.toggle('vh', !inCard);
   }
+  app.layout = layout;
+
+  document.documentElement.dataset.theme = resolvedTheme();
+  // Short landscape never scrolls vertically, so it needs no reserved scrollbar gutter (D-B3 width budget).
+  document.documentElement.style.scrollbarGutter = layout === 'short' ? 'auto' : '';
+  document.body.className = `layout-${layout}${app.panelOpen ? ' panel-open' : ''}`;
+  // Short-landscape settings panel behaves as a modal dialog.
+  if (app.panelOpen) { E.controls.setAttribute('role', 'dialog'); E.controls.setAttribute('aria-modal', 'true'); }
+  else { E.controls.removeAttribute('role'); E.controls.removeAttribute('aria-modal'); }
+  document.querySelectorAll('.header, .board-card, .footer').forEach(n => { n.inert = app.panelOpen; });
+  // Portrait fold: collapsed card is inert and hidden from assistive tech (SPEC D31).
+  const folded = layout === 'portrait' && !s.controlsOpen;
+  E.controlsFold.classList.toggle('open', layout === 'portrait' && s.controlsOpen);
+  E.settingsToggle.setAttribute('aria-expanded', String(layout === 'portrait' && s.controlsOpen));
+  E.controls.inert = folded;
 
   const scale = SCALES.find(x => x.id === s.scale);
   const tuning = tuningInfo(s.strings);
   const notes = spellScale(s.key, scale, s.spelling);
 
-  if (!sweepOnly) {
-    syncControls(tuning.preset);
-    E.summaryText.textContent = `${s.key} · ${scale.name} · ${tuning.name}`;
-    E.stLine1.textContent = `${s.key} · ${scale.name}`;
-    E.stLine2.textContent = tuning.name;
-    const toggleName = `Settings: ${s.key}, ${scale.name}, ${tuning.name} tuning`;
-    E.settingsToggle.setAttribute('aria-label', toggleName);
-    E.settingsToggle.title = toggleName;
-    renderStrip(notes);
-  }
+  syncControls(tuning.preset);
+  E.summaryText.textContent = `${s.key} · ${scale.name} · ${tuning.name}`;
+  E.stLine1.textContent = `${s.key} · ${scale.name}`;
+  E.stLine2.textContent = tuning.name;
+  const toggleName = `Settings: ${s.key}, ${scale.name}, ${tuning.name} tuning`;
+  E.settingsToggle.setAttribute('aria-label', toggleName);
+  E.settingsToggle.title = toggleName;
+  renderStrip(notes);
 
-  // Board (a sweep step reuses the last geometry, so it never rebuilds)
-  const g = sweepOnly ? app.geo : geometry(layout);
-  app.geo = g;
+  // Board
+  const g = geometry(layout);
   const M = mapper(g);
   ensureBoard(g, layout);
-  if (!sweepOnly) {
-    E.svg.setAttribute('aria-label', `${s.key} ${scale.name} in ${tuning.name} tuning (${tuning.pegs}). ` +
-      `Notes: ${notes.map(n => n.name).join(' ')}.`);
-  }
+  E.svg.setAttribute('aria-label', `${s.key} ${scale.name} in ${tuning.name} tuning (${tuning.pegs}). ` +
+    `Notes: ${notes.map(n => n.name).join(' ')}.`);
   // Freshly inserted slots get their final state before first style resolution,
   // so a rebuild never animates (SPEC D24).
-  updateMarkers(g, notes, s.labels, sweepReveal());
-  drawBand(g, M);
-  if (sweepOnly) return;
+  updateMarkers(g, notes, s.labels);
 
   // The short-landscape bar is not sticky, so it reserves no scroll padding (SPEC D28).
   document.documentElement.style.setProperty('--header-h', layout === 'short' ? '0px' : E.header.offsetHeight + 'px');
