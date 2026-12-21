@@ -1,6 +1,8 @@
-# SPEC: Neckmap (guitar scale visualizer, v6)
+# SPEC: Neckmap (guitar scale visualizer, v6.1)
 
-Status: **v6 approved by the user and built (reviewer pass pending); build notes in §16.** v6 is a visual redesign of everything around the neck, in the "Luthier" direction the user chose (D59–D68, §7c), with a quieter Export PDF button by the board (D67). The PDF follows the new look (D68): a warm off-white page, brown text, brass captions, a light warm board and Times headings, with the same two-page layout. The board, the markers, the layouts, the fold, the fit and the tunings are unchanged. Acceptance criteria AC112–AC128. Build notes go in §16.
+Status: **v6.1 drafted, awaiting critic review and user approval.** v6.1 adds soft depth to the markers and chrome (domed markers and chips, recessed fields, a brass key for the selected tab, raised plates, bevelled pegs; D69–D71), makes long text shrink and then wrap instead of ending in "…" (D72–D74), and shades the PDF markers to match (D75). Spec in §7d; acceptance criteria AC129–AC147; open questions in §11. Build notes will go in §17.
+
+v6 approved by the user and built; build notes in §16. v6 is a visual redesign of everything around the neck, in the "Luthier" direction the user chose (D59–D68, §7c), with a quieter Export PDF button by the board (D67). The PDF follows the new look (D68): a warm off-white page, brown text, brass captions, a light warm board and Times headings, with the same two-page layout. The board, the markers, the layouts, the fold, the fit and the tunings are unchanged. Acceptance criteria AC112–AC128. Build notes go in §16.
 
 v5.1 built: v5 minus the fret sweep, removed at the user's request (D58); build notes in §15. v5 adds 11 alternate tunings (D38–D40, §6), a PDF export (D41–D48, §7a) and a fret-sweep play-along mode (D49–D57, §7b). Acceptance criteria AC77–AC111. The critic's review is applied (marked "critic, v5"). Build notes go in §15. v4 was built and reviewed; build notes in §14. v4 adds a fold-in-place portrait settings card and a portrait board that fits the screen (D31–D37). v3 was approved and built (build notes in §12–13). v2 was approved and built before it. v3 adds the "Aurora" palette, a cool slate theme, marker animation, a sticky glass header, and glossy markers with a root glow (D21–D24, D28, D29). Dropdowns stay native everywhere (D11).
 Scope: the single file `index.html`, with no build step, no frameworks, and no network access at runtime (it must work from `file://`). See `CLAUDE.md`.
@@ -109,6 +111,13 @@ Scope: the single file `index.html`, with no build step, no frameworks, and no n
 | D66 | **Header: a thin double rule.** The sticky header (portrait and wide) gets `border-bottom: 3px double var(--border)` instead of the 1px hairline, and keeps its glass and fallback (D28). **Its height in portrait stays 63px** at 360 and 390 wide: the Settings toggle goes from 46 to exactly 44px tall, which pays for the 2 extra pixels of rule, so the portrait fit (D34) and AC70 are unchanged. In wide layouts the header grows from 61 to 63px (no fit there). The short-landscape bar keeps no rule and stays exactly 44px (AC50). | The double rule is the "printed page" motif; it is reused above the scale strip. Keeping the portrait header height fixed keeps the board geometry identical to v5.1. |
 | D67 | **Export PDF: a small quiet button by the board.** `button#exportPdf` shows a down-arrow icon and the text "PDF" (13px upper case, `--muted`, no border, no fill), has the accessible name "Export PDF", and keeps a ≥ 44×44 hit area. **Wide and portrait:** in a new `.strip-row` below the board, inside the board card: at the right end of the scale-strip row (wide), or on the strip's title line, top right (portrait); both are below `#boardWrap`, so the fit is untouched. **Short landscape:** the strip is hidden there and the board card has no padding, so `render()` moves the button (and `#exportStatus`) to the end of the settings panel, as it already moves the theme field (D32). The status line and its "Download PDF" link still appear under the button. The export handler and the file's layout are unchanged (§7a); its colours and heading fonts change (D68). **Portrait placement is the user's answer ("Below the board"):** the quiet PDF button stays at the right of the scale-notes row under the board. In portrait the board fills the screen, so the button is one scroll away; nothing is added to the header. | The user: Export PDF "shouldn't be as dominant a visual cue as it is now", and chose "small icon by board". Below the board it never costs portrait height. |
 | D68 | **The PDF matches the new look (user's answer: "Match the new look").** Same two pages and the same layout in pt (§7a); only colours and heading fonts change. The page is warm off-white `#fbf8f2` (the app's light `--surface`), drawn as one full-page fill; no dark fill and no grain. Text `#2a1d14`, muted text `#6b5848`, captions brass `#7a4e12`. The board face is `#f3ede3` (the app's light `--bg`) instead of light slate, with warm brown wires, strings, nut and inlays. Notes stay mint circles and roots violet squares, as on screen. Headings use base-14 Times, not embedded: **Times-Italic** for the "Neckmap" brand (both pages), **Times-Bold** for page 1's key · scale title. Every other label stays Helvetica or Helvetica-Bold. Exact palette, contrast and font objects in §7c ("PDF paper"). The bytes change, so AC121 no longer pins the v5.1 hashes. | In v5 the user asked that the PDF "match the feel of the interface"; with the parchment and brass look, they chose to keep that. The page stays light and ink-friendly: the off-white fill has every channel ≥ 242 and the board face ≥ 227, so a home printer lays down almost no ink for them. Times is the base-14 serif, the nearest built-in match for the app's serif headings without embedding a font (D41, D47). |
+| D69 | **v6.1: soft depth (user's answer: "Soft depth").** Markers become domes: a radial highlight and edge shade (`#dome-c`, `#dome-r`) replace the linear gloss, an `feDropShadow` replaces the `.mk-shadow` circle, and circles get a thin inner white rim. The chrome gets shallow relief: the Tuning, Key and Scale fields become recessed wells; each tab group becomes an inset tray whose selected tab is a raised brass key with `--on-accent` text; Export PDF, the Settings toggle and the short-landscape summary button become raised plates; pegs get a bevel; scale chips get the same dome as the markers. Cards, header, panel and the board itself stay flat. All values in §7d. **Supersedes** D29's gloss, D63's bare underline, D64's text tabs and transparent toggle/summary, D65's flat chips and D67's borderless, fill-less Export button (its size and place stay). | The user: "more shading and refinement to the UI's buttons and the circles … less flat"; chose "Soft depth" over "Rich / tactile" from the mockups. |
+| D70 | **The root's sheen is a small glint kept off the label.** The mockup's soft `dome-r` (white .32 at `cy .25`) puts about 26% white under a root label: white on that violet is 3.5:1. The highlight moves to the top-left corner and shrinks (§7d), so the white over any label is 0 and the label stays 5.70:1 or better. The edge shade (up to 25% black) only raises root contrast. | AA on markers (CLAUDE.md) outranks matching the mockup exactly. |
+| D71 | **The brass key's top is lightened 12%, not the mockup's 22% (light theme).** With 22% white the top of the key is 4.02:1 under `--on-accent`; with 12% it is 5.08:1. Dark keeps the mockup's values (5.44:1 at the darkest point). | AA at every point of a gradient that text sits on. |
+| D72 | **Long text: shrink, then wrap; never truncate (user's answer: "Shrink, then wrap").** Every text listed in §7d "Fit targets" first shrinks from its design size down to **13px** to fit on one line; if it still doesn't fit at 13px it wraps (normally to two lines) at 13px. No `text-overflow: ellipsis` remains anywhere, and no listed text is clipped. One shared, deterministic routine, `fitText()`, does it from `render()` (§7d). **Supersedes** D-B47's truncating summary and D-B48's 16px rule for line 1 below 375px. | The user: in the tuning area it "shouldn't trail off the extra text as '…'". |
+| D73 | **The three main selects show their value in an overlay label.** The real `<select>` keeps its 18px font (≥ 16px, so iOS doesn't zoom on focus), sits on top of the field with transparent text for hit-testing, focus and the native picker, and a `<span aria-hidden="true">` underneath shows the selected option's text and can shrink and wrap. | A native select can't wrap its value, and shrinking its own font below 16px would make iOS zoom on focus. |
+| D74 | **Fit and the board.** A target's width never depends on its own text, so the fit depends only on the text, its box width and the fonts, never on height; it runs in `render()` before the board geometry is measured. A wrapped Settings toggle makes the portrait header taller and the board is fitted to what's left, in the same render. D37's latch is unchanged: it latches the viewport height, not the header. | No measure → resize → re-fit loops; the board still fits the screen. |
+| D75 | **The PDF's markers are shaded too (user's answer: "Shade the PDF too").** Each mint circle and violet square is filled with an opaque radial shading (`/ShadingType 3`) that matches the screen dome, drawn through two shared Form XObjects. No transparency, no soft masks, no compression. `buildPdf` stays pure and deterministic. The size cap is v6's defaults + 25% (§7d). Roots stay darker than notes everywhere in greyscale. **Supersedes** §7a's "No gloss, glow or shadow" for markers (still no glow or drop shadow in the PDF). | The user's choice. Opaque shadings print predictably and are PDF 1.3+, so the file stays PDF 1.4 with no transparency groups. |
 
 ## 5. Requirement 1: orientation
 
@@ -278,7 +287,7 @@ The marker tokens are the same in both themes because the board is rosewood in b
 **Markers:**
 - Marker diameter is `clamp(28px, …, 36px)` (D-B2 applies). Labels are 13–16px bold. **Portrait fit mode (D34):** markers can go down to 24px, with labels at least 12px bold.
 - Non-root markers are mint circles with a 1px `rgba(5,46,31,.35)` edge. Roots are violet rounded squares (`rx` = 22% of the size) with a 2px `--root-ring` stroke.
-- **Gloss (D29):** gradients are defined once in the board layer's `<defs>` and shared by every marker.
+- **Gloss (D29):** gradients are defined once in the board layer's `<defs>` and shared by every marker. **v6.1:** replaced by the domes, drop shadow and rim of §7d (D69, D70); the numbers below are v3's.
   - Circles: a white highlight ellipse in the top 45% of the circle, at up to 40% opacity, plus a bottom shade of up to 12% black. Worst cases for the text are 11.43 and 7.46. A lighter mint only raises the contrast with dark text.
   - Roots: the highlight is confined to the top 30% of the square, at up to 25% white. **Over the text's bounding box the white overlay is at most 8%** (4.97:1, where 10% would give 4.77 and 15% would fail at 4.34). The bottom shade is up to 20% black (7.88).
 - **Root glow (D29):** one static SVG filter (`feGaussianBlur`, `stdDeviation` ≤ 2, of the shape's alpha, flooded `--root-glow` at 60%, merged under the graphic), applied only to root squares.
@@ -313,7 +322,7 @@ The marker tokens are the same in both themes because the board is rosewood in b
 - **Header row (portrait):** `[logo] Neckmap [Settings toggle →]`. The toggle is `<button type="button" id="settingsToggle" aria-expanded="false|true" aria-controls="controls">`, at least 44px tall, and fills the rest of the row (about 195px at 360 wide).
   - Its content is two lines plus a chevron. Line 1 is "Key · Scale" (16px, bold). Line 2 is the tuning name (14px). **v6:** line 1 is the serif at 17px, the toggle is exactly 44px tall and underlined, not boxed (D64, D66, §7c).
   - Both lines use `--text`, not `--muted`. Muted text over the dark glass drops to 3.52:1 when white content scrolls behind it.
-  - Each line truncates with an ellipsis. The full summary is in the accessible name ("Settings: A, Minor pentatonic, Standard tuning") and in `title`.
+  - Each line truncates with an ellipsis. **v6.1:** no ellipsis; each line shrinks, then wraps (§7d, D72). The full summary is in the accessible name ("Settings: A, Minor pentatonic, Standard tuning") and in `title`.
   - The chevron rotates 180° when the card is expanded (200ms, instant under reduced motion).
   - The toggle shows the summary whether the card is open or closed, so the row height never changes.
   - The toggle is `display: none` on the short and wide layouts.
@@ -383,7 +392,7 @@ The marker tokens are the same in both themes because the board is rosewood in b
 | Root marker / text | `#7c3aed` / `#ffffff` | text 5.70:1; shape 5.2:1 on the board face |
 | Logo wood | `#4e2a1b` | decorative |
 
-No gloss, glow or shadow: flat shapes print cleanly. Roots stay rounded squares (corner radius 22% of the size) and notes circles (D19). There is no root ring: on the light board the violet already stands out.
+No gloss, glow or shadow: flat shapes print cleanly. **v6.1:** markers get opaque radial shadings, still no glow or shadow (§7d, D75). Roots stay rounded squares (corner radius 22% of the size) and notes circles (D19). There is no root ring: on the light board the violet already stands out.
 
 **Fonts and text.** **v6 (D68):** four fonts: `/F1` Helvetica, `/F2` Helvetica-Bold, `/F3` Times-Italic, `/F4` Times-Bold, all as below; the width tables gain Times-Italic and Times-Bold (§7c, "PDF paper"). v5: `/F1` = Helvetica, `/F2` = Helvetica-Bold, both `/Type1` with `/Encoding /WinAnsiEncoding`, not embedded. Strings are WinAnsi-encoded, then written as PDF literal strings with `\`, `(` and `)` escaped and every byte ≥ 0x80 written as an octal escape (`·` → `\267`), so the file is 7-bit ASCII after its second line. Centring and right-alignment use two width tables (Helvetica and Helvetica-Bold; codes 32–126 plus 0x96 (–), 0x97 (—) and 0xB7 (·); units of 1/1000 em), as `const` arrays in the data tables. **The builder generates them with a script from `reportlab.pdfbase._fontdata`** (Adobe's Core14 AFM metrics, installed in the build environment), **not from memory**, and pastes the output. Minimum text size anywhere is 7pt.
 
@@ -564,7 +573,7 @@ The violet root chip on the dark card is 3.14:1 as a shape, and it keeps its 2px
 | Tuning, Key, Scale selects (selected value) | serif | 18px, 400 | `--text` |
 | Settings toggle line 1 | serif | 17px, 700, line-height 1.2 | `--text` |
 | Settings toggle line 2 | sans | 14px, 500, line-height 1.2 | `--text` (v4 reason: muted fails over the dark glass) |
-| Short-landscape summary | serif | 17px, 600, one line, ellipsis | `--text` |
+| Short-landscape summary | serif | 17px, 600, one line, ellipsis (**v6.1:** shrinks, then wraps, §7d) | `--text` |
 | Panel heading "Settings" | serif | 20px, 700 italic | `--text` |
 | Field labels and legends, strip title, Export button | sans | **13px**, 700, upper case, letter-spacing .16em | `--muted` |
 | Tab text (Labels, Spelling, Theme) | sans | 16px, 600 (selected and unselected alike, so widths don't jump) | unselected `--muted`, selected `--text` |
@@ -656,6 +665,197 @@ Every text/background pair is ≥ 4.5:1 (AA); the lowest is muted text on the pa
 **Motion.** No new animation. Tab underline and colour changes use the existing 150ms colour transition; all `0s` under `prefers-reduced-motion: reduce` (AC14).
 
 **Test sizes.** 360×640, 390×664, 390×750, 390×844 (portrait), 844×390, 640×360, 430×740, 768×1024 and 1440×900, light and dark.
+
+## 7d. v6.1: soft depth and text that fits (D69–D75)
+
+**Scope.** CSS, the marker markup inside the board SVG's `<defs>` and slots, a wrapper around the three main selects, one new JS routine (`fitText`), and the PDF's marker drawing. Not changed: the board's geometry and `#layer-board`, the marker and board colours (AC38), the layouts (D2), the fold (D31–D33), the fit formula (D34–D37), the tunings (§6), the PDF's layout, text and fonts (§7a, §7c). One `render()` path, as before. Values come from the "Soft depth" mockup (`depth.js`, `soft`), except where D70 and D71 change them for contrast.
+
+### Tokens (D69)
+
+All new colours are custom properties. Light in `:root`, dark in `[data-theme="dark"]`. The marker tokens are the same in both themes, because the board is rosewood in both (D13). Gradients and shadows are built from these tokens; no colour literal appears in a rule outside the token blocks (the SVG stops read them through `style="stop-color: var(--…)"`).
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--dome-hi` | `#ffffff` | same | highlight stops of `#dome-c` / `#dome-r` (alpha in `stop-opacity`) |
+| `--dome-lo` | `#000000` | same | shade stops of `#dome-c` / `#dome-r` |
+| `--marker-rim` | `rgba(255,255,255,.35)` | same | inner rim on circles |
+| `--marker-shadow` | `rgba(0,0,0,.40)` (was `.35`) | same | `feDropShadow` flood |
+| `--well-bg` | `rgba(243,237,227,.7)` | `rgba(37,28,21,.7)` | field wells (`--surface-2` at 70%) |
+| `--well-shadow` | `inset 0 1px 2px rgba(0,0,0,.08), inset 0 -1px 0 rgba(255,255,255,.12)` | `inset 0 1px 3px rgba(0,0,0,.4)` | field wells |
+| `--tray-bg` | `rgba(243,237,227,.6)` | `rgba(37,28,21,.6)` | tab trays (`--surface-2` at 60%) |
+| `--tray-shadow` | `inset 0 1px 2px rgba(0,0,0,.08)` | same | tab trays |
+| `--key-top` / `--key-bottom` | `#8a632e` / `#623e0e` | `#e1bb75` / `#ae863e` | selected tab: `--accent` + 12% white (light, D71) or + 22% white (dark) at the top; `--accent` at 55%; `--accent` + 20% black at the bottom |
+| `--key-shadow` | `0 1px 2px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.3)` | same | selected tab |
+| `--plate-top` / `--plate-bottom` | `#fbf9f3` / `#f3ede3` | `#2c2219` / `#1d1611` | raised plates (top: `--surface` + 10% white in light) |
+| `--plate-shadow` | `0 1px 2px rgba(0,0,0,.1), inset 0 1px 0 rgba(255,255,255,.5)` | `0 1px 2px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06)` | plates at rest |
+| `--plate-pressed` | `inset 0 1px 2px rgba(0,0,0,.12)` | `inset 0 1px 3px rgba(0,0,0,.5)` | plates while `:active` |
+| `--peg-sheen` | `linear-gradient(to bottom, rgba(255,255,255,.09), rgba(0,0,0,.14))` | same | peg bevel (over `--peg-bg`) |
+| `--peg-shadow` | `0 1px 2px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.1)` | same | peg bevel |
+| `--chip-hi` / `--chip-lo` | `rgba(255,255,255,.45)` / `rgba(0,0,0,.18)` | same | note chips |
+| `--chip-root-hi` / `--chip-root-lo` | `rgba(255,255,255,.3)` / `rgba(0,0,0,.22)` | same | root chips |
+| `--chip-shadow` | `0 1px 2px rgba(0,0,0,.25)` | same | all chips |
+
+### Markers (D69, D70)
+
+**Defs.** `#gloss-c` and `#gloss-r` go. In the board's `<defs>` (built once per geometry, as now):
+
+```
+<radialGradient id="dome-c" cx=".38" cy=".30" r=".75">
+  <stop offset="0"   style="stop-color: var(--dome-hi)" stop-opacity=".45"/>
+  <stop offset=".35" style="stop-color: var(--dome-hi)" stop-opacity=".08"/>
+  <stop offset=".75" style="stop-color: var(--dome-lo)" stop-opacity="0"/>
+  <stop offset="1"   style="stop-color: var(--dome-lo)" stop-opacity=".22"/>
+</radialGradient>
+<radialGradient id="dome-r" cx=".32" cy=".12" r=".85">          <!-- D70: mockup was cx .35 cy .25, white .32 → 0 at .4 -->
+  <stop offset="0"   style="stop-color: var(--dome-hi)" stop-opacity=".32"/>
+  <stop offset=".12" style="stop-color: var(--dome-hi)" stop-opacity="0"/>
+  <stop offset=".55" style="stop-color: var(--dome-lo)" stop-opacity="0"/>
+  <stop offset="1"   style="stop-color: var(--dome-lo)" stop-opacity=".25"/>
+</radialGradient>
+<filter id="drop" filterUnits="userSpaceOnUse" x="-half-3" y="-half-3" width="m+6" height="m+8">
+  <feDropShadow dx="0" dy="1.2" stdDeviation="1" style="flood-color: var(--marker-shadow)"/>
+</filter>
+```
+
+(`half`, `m` are the geometry's marker values, written as numbers.) Both gradients use the default `objectBoundingBox` units, so one definition serves every marker size. `#glow` is unchanged (AC41).
+
+**Slot contents.** Each slot's `<g class="mk">` holds:
+
+```
+<g class="mk-c">
+  <circle class="mk-shadow" cy="1.5" r="half"/>     (v6's static shadow, kept for the lite switch)
+  <circle class="mk-note" r="half"/>
+  <circle r="half" fill="url(#dome-c)"/>
+  <circle class="mk-rim" r="half − 1.2"/>
+</g>
+<g class="mk-r">
+  <rect class="mk-root" …/>                         (glow filter as now)
+  <rect … fill="url(#dome-r)"/>
+  <rect class="mk-ring" …/>
+</g>
+<text class="mk-text" …/>
+```
+
+- `.mk-rim { fill: none; stroke: var(--marker-rim); stroke-width: 1 }`. Circles only; roots keep their 2px `--root-ring`, painted last.
+- The drop shadow is applied in CSS, `.mk-c, .mk-r { filter: url(#drop) }`, on the shape groups, not on `.mk`, so labels cast no shadow. Its region reaches 3px beyond the shape at the sides and top and 5px below (dy 1.2 + 3σ). In tight fret spaces (gap ≥ 4px, D34) its faint tail may reach a neighbour, which paints over it.
+- **Lite switch (cost fallback).** One class on `<html>`, `marker-lite`, turns the filter off and brings back v6's static shadow: `.marker-lite .mk-c, .marker-lite .mk-r { filter: none }`; `.mk-shadow { display: none }`, `.marker-lite .mk-shadow { display: inline }` (fill `--marker-shadow`). The domes and rim stay. It is set from one constant, `MARKER_LITE` (default `false`), with the other constants at the top of the script, and never from user input. If the iPhone check (AC146) or the AC145 trace shows jank on marker changes, the builder sets `MARKER_LITE = true` and records why in the build notes. Label contrast is the same either way (the shadow circle sits under the shape).
+- Theme changes swap only variables; `<defs>` is never rebuilt for a theme change (AC43).
+
+**Contrast under labels.** Over a label's box, the mint circle gets at most 22% black (the `#dome-c` edge stop; mint + 22% black under `#052e1f` is **5.88:1**; white only raises it). The root gets **0% white** over any label: the nearest point of the text band (the middle 50% of the height, `y ≥ .25`) is ≥ .13 bbox units from the glint centre `(.32, .12)`, i.e. `t ≥ .13 / .85 = .153 > .12`; the edge shade reaches at most 25% black (**8.54:1**); the base is 5.70:1. The inner rim lies within 2px of the edge, outside every label box. This replaces §7's "Gloss (D29)" numbers.
+
+### Chrome (D69, D71)
+
+**Fields (Tuning, Key, Scale).** Each select is wrapped (D73):
+
+```
+<div class="sel">
+  <span class="sel-val" id="presetVal" aria-hidden="true"></span>   (keyVal, scaleVal)
+  <select id="presetSelect">…</select>
+</div>
+```
+
+- `.sel`: `position: relative; display: flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: 4px 28px 4px 10px; background: var(--chevron) no-repeat right 8px center, var(--well-bg); box-shadow: var(--well-shadow); border: 0; border-bottom: 1.5px solid var(--control-border); border-radius: 6px 6px 2px 2px`. Hover (hover devices only): the bottom rule turns `--text`.
+- `.sel-val`: `flex: 1 1 0; min-width: 0`; serif, 18px, 400, `line-height: 1.2`, `color: var(--text)`; a fit target.
+- The select: `position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0 28px 0 10px; font-size: 18px` (≥ 16px, iOS); `color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; background: transparent; border: 0; border-radius: 6px 6px 2px 2px` (the same as `.sel`, so the focus outline follows the field's shape)`; appearance: none`. It is the top element over the whole field, so taps, clicks and the native picker work as before. Its `<label for>`, accessible name and keyboard behaviour are unchanged. Focus: the global 3px `--focus` outline on the select, which covers the field. Options keep `--surface` / `--text` (D-B46).
+- `render()` sets each `.sel-val`'s text to the selected option's text (`select.selectedOptions[0].textContent`, which is "Custom" for a custom tuning) in `syncControls`, before `fitText`.
+- Text on the well: `--text` is **14.45 / 13.70** (well over the card); the bottom rule `--control-border` is **3.65 / 4.17** against the well (≥ 3:1). The inset shadow covers only the top 1–3px, above the text (4px padding).
+- **Forced colours:** `@media (forced-colors: active) { .sel-val { display: none } .sel > select { color: CanvasText; -webkit-text-fill-color: CanvasText } }`. The select then shows its own text in the system colours (a long value may be cut off natively there; shrink-and-wrap is not offered in that mode).
+- Pegs (`select.peg`) are not wrapped and keep their pill (below).
+
+**Tabs (Labels, Spelling, Theme).**
+- `.seg-opts`: `background: var(--tray-bg); border-radius: 8px; box-shadow: var(--tray-shadow); padding: 0; border: 0` (the v6 baseline goes). **No padding in any layout**: the tray is drawn by its fill and inset shadow only, the spans stay exactly 44px tall, and the header heights stay as v6 (63px portrait and wide, 44px in the short bar; AC147).
+- Each `label > span`: `border-radius: 6px`, no underline, at least 44×44 (unchanged).
+- Checked: `color: var(--on-accent); background: linear-gradient(to bottom, var(--key-top) 0%, var(--accent) 55%, var(--key-bottom) 100%); box-shadow: var(--key-shadow)`. Unchecked: `color: var(--muted)`, transparent; hover (hover devices) `--text`.
+- Contrast: `--on-accent` on the key at its lightest / mid / darkest point: light **5.08** / 6.80 / 8.96; dark 10.03 / 8.36 / **5.44**. `--muted` on the tray: over the card 6.01 / 6.96; over the header glass worst 5.45 / 6.59. The key against the tray (non-text, needs 3:1), over the card / over glass worst: light top 4.80 / 4.34, `--accent` 6.40 / 5.80, bottom 8.46 / 7.66; dark top 9.47 / 8.96, `--accent` 7.91 / 7.48, bottom 5.14 / 4.86. Lowest 4.34. The tray's edge is decorative: the tabs are identified by their text, the selection by the key.
+- Keyboard focus: the existing 3px `--focus` outline with 2px offset (≥ 5.80 against the tray, light; ≥ 7.48 dark).
+- Short bar: icon-only theme tabs as before, inside the 44px.
+
+**Raised plates (Export PDF, Settings toggle, summary button).** Shared rule: `border: 1px solid var(--border); background: linear-gradient(to bottom, var(--plate-top), var(--plate-bottom)); box-shadow: var(--plate-shadow); color: var(--text)`. `:active`: `box-shadow: var(--plate-pressed); transform: translateY(1px)`. Transition `box-shadow .12s, transform .12s`.
+- `#exportPdf`: `border-radius: 6px; padding: 0 12px`; text `--text` (was `--muted`); size, icon, label, accessible name and place as D67. About 80px wide (≤ 96, AC120).
+- `#settingsToggle`: `border-radius: 8px; padding: 2px 10px; min-height: 44px` (was a fixed 44px height); the bottom rule goes into the plate border.
+- `#summaryBtn` (short landscape): `border-radius: 8px; padding: 0 10px; min-height: 44px`, the same plate. (Not in the mockup; it is the Settings toggle's short-landscape twin, D64.)
+- Text on plates: light 15.52 (top) / 14.04 (bottom); dark 12.48 / 14.34. The pressed inset shadow covers the top 1–3px only.
+- The plate's `--border` edge (1.41 / 1.34) is decorative: a plate is identified by its text, as a text tab was. The 3:1 rule still applies to the field wells' bottom rule and to the focus ring.
+
+**Pegs.** `select.peg`: `background-image: var(--peg-sheen); box-shadow: var(--peg-shadow)`; the pill, colours, hover and transparent border as now. Peg text at the lightest point of the sheen: **10.76 / 9.33**; on hover 7.99 / 8.06.
+
+**Chips.** `.chip-dot`: `background: radial-gradient(circle at 38% 30%, var(--chip-hi), transparent 40%), radial-gradient(circle at 50% 50%, transparent 60%, var(--chip-lo)), var(--note-bg); box-shadow: var(--chip-shadow)`; the `--chip-edge` edge stays. `.chip.root .chip-dot`: `background: radial-gradient(circle 4px at 30% 12%, var(--chip-root-hi), transparent), radial-gradient(circle at 50% 50%, transparent 55%, var(--chip-root-lo)), var(--root-bg)` (D70: the glint has an explicit 4px radius. Without a size, a radial gradient is sized to the farthest corner, so the glint would reach far down and put 10–19% white under the label. In the 34px padding box its centre is at (10.2, 4.1)px, so it ends at y 8.1px, above the label band, which starts at y 8.5px (the middle 50%)); its 2px `--root-ring` border stays. Note-chip labels ≥ 6.49:1 (mint + 18% black); root-chip labels ≥ 5.70:1 (no white over the label).
+
+**Motion.** New transitions: plates (`box-shadow`, `transform`, 120ms) and the tab key (`color`, `box-shadow`, 150ms; the key's fill is a `background-image` gradient, which does not transition, so it swaps instantly). Under `prefers-reduced-motion: reduce` all compute `0s`, and `:active` uses the pressed shadow with `transform: none`. Marker motion is unchanged (D24).
+
+**Performance.** 96 slots carry the drop filter; hidden slots are `visibility: hidden` and not painted. The builder records a trace of a key change at 390×844 (paint time, v6 vs v6.1) in the build notes; not pass/fail.
+
+### Text that fits (D72–D74)
+
+**Fit targets.** No other text in the app may overflow its box; these are the ones that can.
+
+| Target | Design (max) size | Min | Was |
+|---|---|---|---|
+| `#presetVal`, `#keyVal`, `#scaleVal` (`.sel-val`) | 18px serif | 13px | the select's own text, ellipsis |
+| `#stLine1` | 17px serif bold | 13px | ellipsis; 16px below 375px (D-B48, retired) |
+| `#stLine2` | 14px sans | 13px | ellipsis |
+| `#summaryText` | 17px serif 600 | 13px | ellipsis (D-B47, retired) |
+| `.tagline` (wide header) | 16px serif italic | 13px | ellipsis |
+
+Every `text-overflow: ellipsis` goes: today on `.tagline`, `.summary-btn`, `#summaryText`, the global `select` rule and `.st-line1, .st-line2`. The tab spans, pegs, Export button, labels and chips are not fit targets; they must not overflow either (AC136). The max sizes live in one constant table at the top of the script, `FIT_TARGETS = [{ id: 'presetVal', max: 18 }, { id: 'keyVal', max: 18 }, { id: 'scaleVal', max: 18 }, { id: 'stLine1', max: 17 }, { id: 'stLine2', max: 14 }, { id: 'summaryText', max: 17 }, { sel: '.tagline', max: 16 }]`, not read back from computed style; the CSS uses the same values (D62). Targets have no horizontal padding or border, so their box width is their content width. `line-height: 1.2` on all targets. `FIT_MIN = 13` sits with the other constants at the top of the script.
+
+**Box rule (D74).** A target's width must not depend on its own text: `flex: 1 1 0; min-width: 0`, a grid track, or `width: 100%` of a box whose width is set by the layout. `.st-lines` and `#summaryText` change from `flex: 1 1 auto` to `flex: 1 1 0`. `.tagline` gets `flex: 1 1 0; min-width: 0` (its row: brand and theme tabs `flex: none`). `.summary-btn` keeps `flex: 1 1 auto; min-width: 0`: it is the only flexible item in the short bar, so it always takes exactly the space left whatever its text, and `#summaryText` inside it is `flex: 1 1 0`. The Settings toggle keeps its header width (AC117's ≥ 185px at 360×640). Containers use `min-height`, never a fixed height, so a wrapped line is never clipped.
+
+**`fitText()`.** Called once in `render()`, right after the texts are set (`syncControls`, `#summaryText`, `#stLine1/2`) and before `geometry()` measures the header. Batched across all targets, at most **five** layout reads per call:
+1. *Read (cache check, before any write):* each target's `getBoundingClientRect().width` (`avail`, fractional; targets have no padding or border, and by the box rule it does not depend on the font size) and text. Targets with `avail` 0 (not displayed) are skipped and keep no cached result. A target whose `text | avail | max` equals its cached key is skipped with no writes.
+2. *Write:* for each remaining target, set the inline `font-size` to `max` and the `fit-1` class (`white-space: nowrap`), removing `fit-wrap`.
+3. *Read:* `need` = the width of a `Range` over the target's text (`getBoundingClientRect().width`, fractional). It fits when `need ≤ avail + 0.01` (both fractional, from the same layout, so no whole-pixel rounding is involved).
+4. *Write:* fits → done at `max`. Otherwise `size = clamp(floor2(max × avail / need), FIT_MIN, max)`, where `floor2` rounds down to 0.5px.
+5. *Read, write (twice at most):* read 3 checks the estimate and read 4 the first step-down; after each, targets still overflowing above 13px step down 0.5px.
+6. *Read, write:* the last read (read 5) checks the second step-down. Any target that still overflows, whatever its size, goes **straight to 13px with `fit-wrap`** (`white-space: normal; overflow-wrap: anywhere`): it wraps between words, and inside a word only if one word alone is wider than the box. A target that overflows at 13px on its first estimate gets the same treatment at that point.
+- **No step-up.** Text width is close to linear in font size, so the estimate in step 4 lands at the largest fitting size or just below it. The routine does not try larger sizes; AC137 accepts a size within 1px of the largest that fits.
+- **Cache:** after a fit, each target stores `text | avail | max`. A second `render()` with nothing changed therefore does one read (step 1) and no writes.
+- **Deterministic:** the result depends only on the text, the box width and the fonts. Two runs give the same inline styles.
+- **When:** every `render()` (text, layout, panel and fold changes already call it), and on width changes: the existing `resize` path, plus one `ResizeObserver` over the targets' parent boxes. It keeps a `Map` from each observed element to its last rounded width, and calls `schedule()` only when some element's width differs from its own last value (as the board's observer does for one box). The fit changes only font size and wrapping, never a target's width, so it cannot re-trigger itself.
+- `app.fitStats = { reads, writes }` records the layout reads and the targets written in the last call (for AC139, AC140).
+
+**Effect on the layouts (D74).**
+- *Portrait:* if `#stLine1` or `#stLine2` wraps, the toggle grows (13px × 1.2 = 15.6px per extra line) and the header with it (63px → up to about 79px). `geometry()` reads `header.offsetHeight` after the fit in the same render, so the board is fitted to the space left (D34). The header's `ResizeObserver` then fires once, `render()` runs again, the fit cache and the geometry key both hit, and nothing changes. D37's latch is untouched: the board changes size only when the text or the width changes, never when Safari's bars move.
+- *Short landscape:* the summary at 13px on two lines is 31.2px, so the 44px bar (§5 budget) does not grow.
+- *Wide:* a wrapped tagline or field makes its row taller; the wide board is not height-fitted.
+
+### PDF markers (D75)
+
+**Colours** (join `INK`; opaque, from the screen dome composited over the base colours):
+
+| INK | Colour | Rel. lum. | Luma (0–255) | Label on it |
+|---|---|---|---|---|
+| `noteHi` (mint + 45% white) | `#aff2d7` | .775 | 219 | 11.64 |
+| `noteMid` (mint + 8% white) | `#7ae9bd` | .660 | 195 | 10.02 |
+| `note` (unchanged) | `#6ee7b7` | .639 | 189 | 9.72 |
+| `noteShade` (mint + 22% black) | `#56b48f` | .367 | 148 | **5.88** |
+| `rootSpot` (violet + 15% white) | `#9058f0` | .191 | 122 | 4.36: never under a label |
+| `root` (unchanged) | `#7c3aed` | .134 | 98 | 5.70 |
+| `rootShade` (violet + 25% black) | `#5d2cb2` | .073 | 74 | 8.54 |
+
+Greyscale: printers and `pdftoppm -gray` use luma, .299R + .587G + .114B. On that scale every root colour (lightest `rootSpot`, 122) is at least **26 levels** darker than every note colour (darkest `noteShade`, 148), and the same holds for relative luminance (.191 against .367), so roots still print darker (D43). The PDF glint is therefore weaker than the screen's (15% white, not 32%): with 32% white `rootSpot` would be `#a679f3`, luma 148, the same grey as `noteShade`. The note edge stroke stays `#047857` (4.71:1 on the face).
+
+**Objects.** Four new objects after Info (11), so 1–11 keep their numbers:
+- **12** note shading: `<< /ShadingType 3 /ColorSpace /DeviceRGB /Coords [-0.24 0.4 0 -0.24 0.4 1.5] /Extend [true true] /Function << /FunctionType 3 /Domain [0 1] /Bounds [0.35 0.75] /Encode [0 1 0 1 0 1] /Functions [F(noteHi→noteMid) F(noteMid→note) F(note→noteShade)] >> >>`.
+- **13** root shading: the same with `/Coords [-0.36 0.76 0 -0.36 0.76 1.7]`, `/Bounds [0.12 0.55]`, `/Functions [F(rootSpot→root) F(root→root) F(root→rootShade)]`.
+  - `F(a→b)` is `<< /FunctionType 2 /Domain [0 1] /C0 [a] /C1 [b] /N 1 >>`, components written with `pdfNum` from the hex (`pdfRgb` without the operator).
+  - The coordinates are the screen gradients in a unit shape centred on 0 with y up: `cx .38, cy .30, r .75` → centre `(-0.24, 0.4)`, radius 1.5; `cx .32, cy .12, r .85` → `(-0.36, 0.76)`, radius 1.7.
+- **14** `/MkN` Form XObject: `<< /Type /XObject /Subtype /Form /BBox [-1 -1 1 1] /Resources << /Shading << /Sh 12 0 R >> >> /Length n >>`; stream: the unit circle (four Béziers, k = 0.5523), `W n /Sh sh`.
+- **15** `/MkR` Form XObject: the same with a unit rounded square from −1 to 1, corner radius 0.44 (22% of the size), and `/Sh 13 0 R`.
+- Every page's `/Resources` gains `/XObject << /MkN 14 0 R /MkR 15 0 R >>`. The trailer becomes `/Size 16 /Root 1 0 R /Info 11 0 R`. Still no `/Filter`, no `/ExtGState`, no `/SMask`, no `/ca` or `/CA`.
+
+**Drawing.** `c.marker()`:
+- Note: `/NmNote BMC  q r 0 0 r X Y cm /MkN Do Q  <#047857> RG 0.75 w <circle path at r> S  <label>  EMC`, with `r = size/2 − 0.375` (so the edge stroke covers out to `size/2`, as in v6).
+- Root: `/NmRoot BMC  q h 0 0 h X Y cm /MkR Do Q  <label>  EMC`, `h = size/2`. No ring, as in v6.
+- The legend's circle and square use the same two forms (inside `/NmLegend`). The header logo stays flat.
+- Labels, positions and font sizes are unchanged, so `pdftotext -bbox` matches v6 word for word.
+- **Label clearance:** for every root label, every point of its box (centre ± width/2 by the width table; from the baseline up 0.72 × size and down 0.21 × size), in the marker's unit coordinates, is at least 0.12 × 1.7 = 0.204 from `(-0.36, 0.76)`, so no label sits on the spot. The builder records the smallest clearance found (board, chips, position boxes, legend) in the build notes.
+
+**Size.** The defaults (Standard, A, Minor pentatonic, Notes, Auto) must stay within v6 + 25%: **Letter ≤ 103,045 bytes, A4 ≤ 107,458 bytes**; every file ≤ 150 KB (AC85). A form call is about 45 bytes against the ~250 of a root's rounded-square path, so the files should stay close to v6's size.
+
+**Determinism.** `buildPdf` stays pure; the shading numbers are constants written with `pdfNum`. New reference sizes and SHA-256 hashes are recorded in the v6.1 build notes.
+
+**Test sizes.** As §7c, with CLAUDE.md's five as the required set: 360×640, 390×844, 844×390, 768×1024, 1440×900, Light and Dark.
 
 ## 8. Fret count: 15
 
@@ -982,7 +1182,70 @@ Unless a test says otherwise, v6 tests run in Chromium from the D15 defaults wit
 127. **Process.** Before (v5.1 build) and after Playwright screenshots at 360×640, 390×844 (card collapsed and expanded), 844×390 (panel open), 640×360, 768×1024 and 1440×900, Light and Dark, saved as `docs/screenshots/v6-compare-*.png`, plus a close crop of the strip row with the Export button at 1440×900 and 390×844, plus `pdftoppm -r 100` renders of both PDF pages, Letter and A4, before (v5.1) and after, saved as `docs/screenshots/v6-pdf-*.png`.
 128. **iPhone check (manual, user).** On a real iPhone in Safari: the brand and select values render in Iowan Old Style; the grain is visible but faint and scrolling stays smooth; the select pickers still open natively; the underlined fields and text tabs are easy to hit; "PDF" under the board (one scroll down in portrait) opens the share sheet, and "Save to Files" works as in AC110; the saved file shows the off-white page, brown text, brass captions and Times-Italic "Neckmap" in Files; in Dark the pegs are dark espresso with light letters and easy to read.
 
+**v6.1: soft depth and text that fits (D69–D75, §7d)**
+
+"The five sizes" below are CLAUDE.md's: 360×640, 390×844, 844×390, 768×1024 and 1440×900, each in Light and Dark. "Stress state": key C#, Melodic minor (ascending), preset Open G sus4 (DGDGCD) (option text "Open G sus4 (DGDGCD) — D G D G C D"; summary "C# · Melodic minor (ascending) · Open G sus4 (DGDGCD)"). "Defaults": Standard, A, Minor pentatonic.
+
+129. **Tokens.** The computed values of every §7d token equal the table in Light and Dark; the marker tokens (`--dome-hi`, `--dome-lo`, `--marker-rim`, `--marker-shadow`) are equal in both. A static check finds no hex or `rgb(a)` literal in the stylesheet outside the token declarations, and none in the marker `<defs>` or slots (their colours come through `var()`).
+130. **Marker markup.**
+     - `<defs>` holds `radialGradient#dome-c` and `#dome-r` with exactly the §7d attributes and stops (offset, opacity, `stop-color` computing to the token), and `filter#drop` with one `feDropShadow` (`dx 0`, `dy 1.2`, `stdDeviation 1`, `userSpaceOnUse`, region ≤ 3px beyond the marker at the sides and top and ≤ 5px below). No `#gloss-c` or `#gloss-r` exists.
+     - Each of the 96 slots: `.mk-c` (computed `filter` `url("#drop")`) holds `.mk-shadow` (computed `display: none`), `.mk-note`, a circle filled `url(#dome-c)` and `.mk-rim` with `r` = half − 1.2; `.mk-r` (the same filter) holds `.mk-root`, a rect filled `url(#dome-r)` and `.mk-ring`, in that order; `.mk-text` is outside both groups.
+     - With `marker-lite` added to `<html>`, `.mk-c` and `.mk-r` compute `filter: none` and every visible `.mk-shadow` is displayed; nothing in the SVG is rebuilt (AC43's observer records nothing); AC131 passes unchanged. The shipped build has `MARKER_LITE` as recorded in the build notes.
+     - AC38, AC41, AC42 and AC43 (a theme change mutates nothing in the SVG) pass.
+131. **Marker label contrast (replaces AC40's method).** For every visible marker at the defaults and the stress state, in every label mode, at 390×844 and 1440×900: take the label's `getBBox()`, sample a 21×11 grid over it, evaluate the marker's dome gradient at each point (objectBoundingBox, linear interpolation between stops, padded beyond the last stop), composite the stop colour at that alpha over the base fill, add the rim where the point is within 0.5px of its radius, and compute contrast with the label colour. Minimum ≥ 4.5 for mint and violet; the root's white alpha over any label is 0; the mint's black alpha ≤ .22. **Chips too:** for every `.chip-dot`, the same sampling over the label's `Range` box, evaluating the two CSS radial gradients (centre, explicit or farthest-corner size, stops) over the padding box; ≥ 4.5 for note and root chips, and the root chip's white alpha over its label is 0.
+132. **Chrome, computed.** In both themes:
+     - Each `.sel`: background colour `--well-bg`, the chevron image, `box-shadow` `--well-shadow`, radius `6px 6px 2px 2px`, bottom border 1.5px (or 1px) `--control-border`, no other border, height ≥ 44px.
+     - Each `.seg-opts`: background `--tray-bg`, radius 8px, `box-shadow` `--tray-shadow`, padding 2px. The checked span: colour `--on-accent`, `background-image` the three-stop gradient (`--key-top` 0%, `--accent` 55%, `--key-bottom` 100%), `box-shadow` `--key-shadow`, radius 6px. Unchecked spans: transparent, `--muted`, no box-shadow.
+     - `#exportPdf`, `#settingsToggle` (portrait), `#summaryBtn` (short): 1px `--border` border, the `--plate-top` → `--plate-bottom` gradient, `box-shadow` `--plate-shadow`, colour `--text`, radius 6 / 8 / 8px. While pressed (Playwright `mouse.down`), `box-shadow` is `--plate-pressed`.
+     - `select.peg`: `background-image` `--peg-sheen`, `box-shadow` `--peg-shadow`, radius 10px, `--peg-bg`.
+     - `.chip-dot`: two radial gradients over the base colour as §7d and `box-shadow` `--chip-shadow`; root chips keep the 2px `--root-ring` border and radius ≤ 25%.
+     - `.controls` and `.board-card` still have `box-shadow: none` (cards stay flat).
+133. **Chrome contrast at the worst point.** For text on a gradient (tab key, plates, pegs, wells, chips as AC131), a script takes the text's line box, evaluates the background (gradient stops from the tokens, plus any inset shadow modelled as its colour at full alpha over its offset + blur band) at the top and bottom rows of the line box and at the gradient's extremes that the line box covers, and finds ≥ 4.5:1 for each. Expected minima: key 5.08 (light) / 5.44 (dark); plates 14.04 / 12.48; pegs 10.76 / 9.33 (hover 7.99 / 8.06); wells 14.45 / 13.70; tray `--muted` 6.01 / 6.96 on the card, 5.45 / 6.59 over glass worst. The well rule ≥ 3:1 against the well; the key at each of its three stops ≥ 3:1 against the tray over the card and over glass worst (lowest expected 4.34); the focus ring ≥ 3:1 against the tray. AC123's walk and axe pass.
+134. **Motion.** Under `prefers-reduced-motion: reduce`, plates, tab spans, pegs and `.sel` compute `transition-duration: 0s`, and a pressed plate computes `transform: none`. Without it, a pressed plate computes `translateY(1px)`. AC14 passes.
+135. **No ellipsis.** At the five sizes (portrait also with the card expanded; short with the panel open), no element in the document computes `text-overflow: ellipsis`, and the string `ellipsis` does not appear in `index.html`.
+136. **Nothing overflows.** At the five sizes, both themes, for the defaults and the stress state (also with ♭ spelling and a custom tuning showing "Custom"): every fit target, every tab span, `#exportPdf`, every peg and every `.field > label` has `scrollWidth ≤ clientWidth` and `scrollHeight ≤ clientHeight + 1`, and its text is not clipped by any ancestor (its `Range.getBoundingClientRect()` lies inside each `overflow: hidden` ancestor's box).
+137. **Shrink, then wrap.** For each displayed fit target, at the five sizes, defaults and stress state:
+     - computed `font-size` is between 13px and its §7d max, in 0.5px steps;
+     - if it is on one line and below max, it fits on one line and is within 1px of the largest 0.5px step that fits (the same text at size + 1.5px `nowrap` overflows, measured with a `Range` on a hidden clone of the same width); the routine does not step up (§7d);
+     - it is on two or more lines (line count from `Range.getClientRects()` tops) only when its size is 13px and its text at 14px `nowrap` overflows (a target goes to the 13px wrap straight from at most 1px above its largest fitting size, §7d step 6, so a text that fits on one line at 14px never wraps);
+     - it is on at most two lines at the five sizes;
+     - at 1440×900 with the defaults every target is at its max size and on one line; at 360×640 portrait with the defaults `#stLine1` is on one line;
+     - at 360×640 with the stress state, `#presetVal` shows the full text "Open G sus4 (DGDGCD) — D G D G C D" (its `textContent` equals the option text) and the screenshot shows no "…".
+138. **Select overlays.**
+     - Each of `#presetSelect`, `#keySelect`, `#scaleSelect` is inside a `.sel` with one `.sel-val[aria-hidden="true"]` before it; its computed `font-size` is 18px (≥ 16px), `color` and `-webkit-text-fill-color` are transparent; its rect equals the `.sel` rect (±1px); `document.elementFromPoint` at the `.sel` centre and at 4px inside each corner returns the select.
+     - After each change by keyboard (focus, Arrow Down) and by `selectOption`, the `.sel-val` text equals `select.selectedOptions[0].textContent`, and the app state changes as before (AC1–AC50 behaviour).
+     - Its `border-radius` equals `.sel`'s (`6px 6px 2px 2px`). Focused with the keyboard, it shows the 3px `--focus` outline around the whole field.
+     - With `forcedColors: 'active'` emulated, each `.sel-val` computes `display: none` and the select's text colour is not transparent. The label `for` still names the select; axe finds no violation; each select's accessible name is unchanged.
+139. **Fit and the board.**
+     - At 360×640 and 390×844 (portrait, card collapsed) with the defaults, `header.offsetHeight` is 63 and AC70–AC72 give their v6 values.
+     - At 360×640 with the stress state, if `#stLine1` wraps, the header grows by its extra line (≤ 18px), `#settingsToggle` is ≥ 44px and fully shows both lines, and the board still fits the visible height (AC70's check with the measured header) or uses the 24px floor and scrolls (D34).
+     - Stability: after a change, within 500ms the app performs at most two `render()` calls (a counter hook), the second does zero fit writes (`app.fitStats`), and the board's geometry key and every target's inline style are the same after the second as after the first.
+     - Switching back to the defaults restores the 63px header and the v6 board size.
+140. **Fit routine.** `fitText` makes at most 5 layout reads per call (`app.fitStats.reads ≤ 5`) whatever the number of targets; a call with nothing changed makes 1 read and 0 writes. Two `render()` calls in a row give identical inline `font-size` and `white-space` on every target. A width change of the viewport (e.g. 390 → 360) re-fits; a height-only change does not touch the targets. Resizing a single target's parent box (e.g. opening the short-landscape panel) re-fits that target; the observer schedules no render when no observed width changed.
+141. **PDF structure.**
+     - pypdf opens it with `strict=True` and no warnings; two pages; AC85's byte checks hold; the trailer is `/Size 16`; Info is object 11.
+     - Every page's `/Resources` has `/Font` (AC86) and `/XObject << /MkN 14 0 R /MkR 15 0 R >>`. Each is a Form XObject with `/BBox [-1 -1 1 1]` whose `/Resources /Shading /Sh` is a `/ShadingType 3` dictionary with the §7d `/Coords`, `/Extend [true true]`, a `/FunctionType 3` function with the §7d `/Bounds` and three `/FunctionType 2` functions whose `/C0`/`/C1` are the §7d INK colours.
+     - No `/Filter`, `/ExtGState`, `/SMask`, `/ca`, `/CA` or `/Group` appears anywhere.
+     - Every `/NmNote` sequence holds exactly one `/MkN Do` and one `S` with `#047857`; every `/NmRoot` exactly one `/MkR Do`; no `rg` in them other than the label colour. AC88's counts and AC93's palette check pass (the content streams' `rg`/`RG` colours are unchanged apart from the marker fills that moved into the shadings).
+142. **PDF determinism and size.** `buildPdf(app.state, { date: new Date(2026, 11, 18, 9, 30), paper })` gives identical bytes on two calls, at 390×844 and 1440×900, Light and Dark. Defaults: Letter ≤ **103,045** bytes, A4 ≤ **107,458** bytes (v6 + 25%); the bytes differ from v6's. Diminished (W-H) is ≤ 150 KB and AC94 (≤ 150ms) holds. The builder records the new sizes and SHA-256 hashes in the build notes.
+143. **PDF looks and prints right.**
+     - `pdftoppm -r 100` renders both pages without errors. AC92 holds, except that the note-marker probe moves to the point 0.75 × radius right of centre on the marker's horizontal centre line (clear of the label), which is within 10 per channel of `#6ee7b7`; the root probe stays as AC92.
+     - A pixel at 0.5 × radius left and 0.5 × radius above centre of the note marker at string 6 fret 8 is lighter than its right-edge probe in every channel (the highlight shows).
+     - **Luma check (static):** for every `/C0` and `/C1` colour in the two shadings, luma = .299R + .587G + .114B (0–255); the lightest root colour is at least 20 levels darker than the darkest note colour (expected 122 against 148).
+     - Rendered with `pdftoppm -gray -r 100`, every root probe is at least 40 grey levels darker than every note probe on page 1, and the lightest pixel inside any root marker (outside its label) is at least 20 levels darker than the darkest pixel inside any note marker (outside its label and edge stroke).
+     - Label clearance (§7d) holds for every root label on both pages for the defaults and for Diminished (W-H) in Notes and Intervals; the script parses each `/NmRoot` sequence's `cm` and label `Tm` and uses the width tables.
+     - `pdftotext -bbox` of both pages matches v6's word for word, every word within 0.5pt.
+144. **Regression.** All existing suites pass: v2 (`ac.js`), v3–v6 (`ac3`–`ac6`) and the axe runs, with these amendments only: AC40 → AC131; AC82: line 2 shrinks instead of ellipsizing, stays on one line for that tuning, and the toggle's height is unchanged; AC114's serif check moves from the three selects to `.sel-val`, and its size check for those, `.st-line1` and the summary becomes AC137's range; AC115 → AC132 (wells); AC116 → AC132 (tray and key; arrow keys, 44×44 and focus as before); AC117: the toggle and summary are plates, ≥ 44px tall (exactly 44 at the defaults), toggle ≥ 185px wide at 360×640; AC118: 63px at the defaults; AC119's chip part → AC132; AC120: background, border, shadow and colour per AC132 (place, size ≤ 96px wide, order and focus as before); AC121: new reference hashes; AC122: `#layer-board`'s `outerHTML` equals v6's (only `<defs>` and the slots change); AC92 note probe per AC143.
+145. **Process.** Before (v6) and after Playwright screenshots at the five sizes (portrait also expanded, short with the panel open), Light and Dark, as `docs/screenshots/v6.1-compare-*.png`; close crops of markers (mint and root, both label modes), a tab group, a field and the plates at 1440×900 and 390×844; the stress state at 360×640 and 844×390; `pdftoppm -r 100` renders of both PDF pages, colour and `-gray`, before and after, as `docs/screenshots/v6.1-pdf-*.png`.
+146. **iPhone check (manual, user).** In Safari: tapping each field opens the native picker with no page zoom; long values shrink, then wrap, with no "…"; the markers and chips look domed but labels are crisp; changing key or scale animates smoothly with the drop shadow (if not, the builder sets `MARKER_LITE`, §7d); the brass selected tab and the plates read as buttons; pressing a plate gives a visible press; the shaded PDF looks right in Files and prints acceptably in greyscale. **Root edges in the PDF:** roots are drawn by a shading clipped to the rounded square with no stroke, and some viewers do not anti-alias clip edges, so they can look slightly jagged on screen at low zoom (print is unaffected). Check them in Files and Preview at 100%. If they are visibly jagged, the builder adds a 0.5pt stroke of the same path in `root` `#7c3aed` (already a palette colour) after the form, and records it in the build notes.
+147. **Header heights as v6.** With the defaults, both themes: `header.offsetHeight` is 63 at 360×640, 390×844, 768×1024 and 1440×900, and 44 at 844×390 and 640×360 (AC118's values). Each `.seg-opts` computes `padding: 0`, and every tab span is exactly 44px tall, in the wide header, the portrait card and the short bar.
+
 ## 11. Open Questions
+
+**v6.1: open question** (the proposed answer stands unless the user objects):
+1. **Root sheen (D70).** The mockup's soft sheen on root squares would put about 26% white under the label (3.5:1, below AA). Proposed: keep the violet and shrink the sheen to a small glint in the top-left corner, with the edge shade giving the dome. The alternative is a darker violet for roots (`#6d28d9`-ish) so a larger sheen fits, which changes the root colour everywhere (AC38).
+
+**v6.1: decided in this draft, not asked** (tell us if any is wrong): the 13px minimum for the shrinking text, phones included (the user chose "shrink … to a readable minimum, about 13px"; the selects themselves stay 18px, so iOS never zooms on focus, and the field labels were already 13px); no padding on the tab tray, so header heights stay as v6; the PDF's root glint is weaker than the screen's so roots stay darker than notes in greyscale (§7d); a `MARKER_LITE` switch falls back to v6's static marker shadow if the drop filter is slow on iPhone; in forced-colours mode the selects show their own text; the light brass key is lightened 12% at the top, not 22%, for AA (D71); the short-landscape summary button becomes a plate like the Settings toggle, though the mockup didn't show it (§7d); the tagline shrinks and wraps like the other targets rather than hiding; plate and tray edges are decorative (identified by their text, as the v6 text tabs were), while the field wells keep a 3:1 bottom rule; the PDF uses opaque shadings (no transparency) and no drop shadow; the PDF header logo stays flat; cards, header and panel stay flat.
 
 **v6: no open questions.** Resolved by the user:
 1. **PDF look (D68): "Match the new look."** The PDF moves to the parchment-and-brass look: warm off-white page `#fbf8f2`, brown text, brass captions, a light warm board face, mint notes and violet roots, Times-Italic brand and Times-Bold title, Helvetica labels. Same two pages and layout. New palette and font checks (AC86, AC92, AC93, AC97); the bytes are deterministic and their hashes are recorded in §16 at build time (AC121).
