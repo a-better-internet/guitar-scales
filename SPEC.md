@@ -1,6 +1,6 @@
 # SPEC: Neckmap (guitar scale visualizer, v6)
 
-Status: **v6 approved by the user; build notes in §16.** v6 is a visual redesign of everything around the neck, in the "Luthier" direction the user chose (D59–D68, §7c), with a quieter Export PDF button by the board (D67). The PDF follows the new look (D68): a warm off-white page, brown text, brass captions, a light warm board and Times headings, with the same two-page layout. The board, the markers, the layouts, the fold, the fit and the tunings are unchanged. Acceptance criteria AC112–AC128. Build notes go in §16.
+Status: **v6 approved by the user and built (reviewer pass pending); build notes in §16.** v6 is a visual redesign of everything around the neck, in the "Luthier" direction the user chose (D59–D68, §7c), with a quieter Export PDF button by the board (D67). The PDF follows the new look (D68): a warm off-white page, brown text, brass captions, a light warm board and Times headings, with the same two-page layout. The board, the markers, the layouts, the fold, the fit and the tunings are unchanged. Acceptance criteria AC112–AC128. Build notes go in §16.
 
 v5.1 built: v5 minus the fret sweep, removed at the user's request (D58); build notes in §15. v5 adds 11 alternate tunings (D38–D40, §6), a PDF export (D41–D48, §7a) and a fret-sweep play-along mode (D49–D57, §7b). Acceptance criteria AC77–AC111. The critic's review is applied (marked "critic, v5"). Build notes go in §15. v4 was built and reviewed; build notes in §14. v4 adds a fold-in-place portrait settings card and a portrait board that fits the screen (D31–D37). v3 was approved and built (build notes in §12–13). v2 was approved and built before it. v3 adds the "Aurora" palette, a cool slate theme, marker animation, a sticky glass header, and glossy markers with a root glow (D21–D24, D28, D29). Dropdowns stay native everywhere (D11).
 Scope: the single file `index.html`, with no build step, no frameworks, and no network access at runtime (it must work from `file://`). See `CLAUDE.md`.
@@ -1097,9 +1097,67 @@ Built by the single builder (not yet checked by the `reviewer` subagent). In Chr
 
 ## 16. Build notes (v6)
 
-Not built yet.
+Built by the single builder (the `reviewer` subagent pass is still to run). `index.html` gets the §7c restyle (tokens, grain, serif type, underlined fields, text tabs, flat cards and chips, double rules, the quiet PDF button by the board) and the D68 PDF (paper palette, Times headings, 11 objects). The board SVG, its geometry and the fit are untouched: `#boardSvg`'s `outerHTML` equals v5.1's byte for byte at 1440×900, 768×1024, 390×844 and 844×390 (AC122).
 
-- To record when built: which serif face actually rendered in the Linux Chromium tests (expected DejaVu Serif, since Iowan, Palatino, Georgia and Noto Serif are not installed). Screenshots from this environment therefore don't show the iPhone's Iowan Old Style; AC128 covers that on the device.
-- To record: what the AC113 scroll trace shows.
-- To record (AC121): the v6 PDF reference values for the defaults with `date: new Date(2026, 11, 18, 9, 30)`: Letter size in bytes and SHA-256, A4 size in bytes and SHA-256. They replace v5.1's (Letter 82,012 bytes, `e4a6e0bc…5266dd`; A4 85,531 bytes, `edee8c51…aac2a47`).
-- To record: the generator script's output for `TIMES_ITALIC_WIDTHS` and `TIMES_BOLD_WIDTHS` (reportlab version used).
+**Tests (Chromium, `file://`).** v2 suite 34/34, v3 14/14, v4 14/14, v5 21/21 (AC77–AC97 without AC83, which AC120 replaces, plus the no-console-errors check), v6 16/16 (AC112–AC126 plus a no-console-errors check). axe-core: no violations in 14 runs (1440×900, 768×1024, 390×844 collapsed and expanded, 360×640, 844×390 and 640×360 with the panel open; Light and Dark), and in the v5 axe runs (1440×900, 390×844 collapsed and expanded, 844×390, 640×360). No network requests. AC127: screenshots below. AC128 (real iPhone) is the user's.
+
+**Suites changed only where a v6 note changes an AC:**
+- AC4 (v2 suite): the static "no `feTurbulence`" grep skips the two `--grain` token lines (AC33's v6 note); the DOM check is unchanged.
+- AC39 (v3 suite): the §7c token values, glass alpha ≥ .92, the chip edge checked against `--surface`.
+- v5 suite: page streams are objects 8 and 10 and Info is 11 (§7a v6 objects); AC86 checks the four fonts, every page's `/Resources`, `pdffonts` (none embedded) and that only the brand and the page-1 title use `/F3`/`/F4`; AC92's v6 colour, corner, face, open-column and "inked < 215" checks; AC93's v6 palette, no v5 chrome colour, white only inside `/NmRoot`, and the page fill as the first operation; AC97's Times widths for "Neckmap" and all 323 titles, the four tables equal to reportlab's, `selfTest` silent; AC90's nut colour now `INK.nut`; AC95 focuses the button before it records `scrollY` (the button is under the board now, so focusing it scrolls it into view; export itself still changes nothing); AC83 is skipped as replaced.
+
+**Decisions made while building:**
+- **D-B40 (grain tile).** The tile keeps `feTurbulence` (`fractalNoise`, `baseFrequency .85`, 2 octaves, 180px, stitched) but maps the noise into alpha with an `feComponentTransfer` table (`0 0 0 a a`) after the colour matrix, so specks reach the cap without exceeding it. With a plain linear matrix the noise never got near the cap (max alpha 8/255 in Light) and the grain was invisible. Measured max alpha: 12/255 Light (cap 13.75), 22/255 Dark (cap 23.95).
+- **D-B41 (portrait strip title).** The title keeps 80px clear at its right with `margin-right: 80px` and `flex-basis: calc(100% − 80px)` instead of `padding-right: 80px`. With padding, the title's box ran under the PDF button, and AC120's "overlaps no `.strip-title`" failed. It looks the same.
+- **D-B42 (focus after an Export move).** `render()` notes whether `#exportPdf` or the "Download PDF" link had focus before a layout move. After the body class changes, it focuses that element if it has client rects, or else `#summaryBtn`.
+- **D-B43 (panel heading).** `.panel-head h2` gets the serif style in every layout (it is only displayed in short landscape), so AC114's computed check holds everywhere.
+- **D-B44 (small extras, within §7c).** The chevron stroke is 1.6px (was 2) to suit the thinner rules. The controls grid column gap is 22px (18px in portrait), so the underlined fields read as separate lines. The panel heading row has a 3px double rule under it, matching the header and the strip row. The peg pill fades its fill on hover over 150ms (0s under reduced motion).
+- **D-B45 (Export status in portrait).** §7c puts the status after the strip, right-aligned. AC121 asks for the link "right under the button". In portrait the button sits on the title line, so the link appears below the chips, right-aligned under the button's column. The test accepts that in portrait.
+
+**Spec arithmetic and test notes:**
+- §7c's dark "grain worst" ratios are about 0.02 high. Over `--bg-glow` with a .09 white speck, the hex values give text 11.33 (listed 11.35), muted 5.72 (5.73), the control rule 3.45 and accent 6.50, in floating point. AC112 allows 0.025 of rounding slack against the listed values and enforces the hard floors (4.5 text, 3.0 rules) exactly. Every other listed ratio holds at 2 decimals.
+- AC113's screenshot strip is x 16–88, not 16–96. With Chromium's 15px scrollbar gutter, the 1240px column, and with it the card's 1px edge, starts at x 92.5.
+- AC117's "≥ 185px at 360×640" is met with phone emulation (overlay scrollbars): the toggle is **186px**. In desktop Chromium, where a classic 15px scrollbar gutter is reserved, it is **171px**: DejaVu Serif Bold "Neckmap" at 20px is 104px wide. On iPhone, Iowan Old Style is narrower, so the toggle will be wider. The toggle is exactly 44px tall at both widths (AC117).
+- AC121's word-position check exempts the page-1 title by its band (yMin 60–85pt), because pdftotext splits it into words.
+- **Rendered serif here:** **DejaVu Serif** (Linux test environment; Iowan, Palatino, Georgia and Noto Serif are not installed). No DejaVu Serif Italic or Bold Italic is installed, so the italic brand, tagline, footer and panel heading are Chromium's synthetic oblique of DejaVu Serif (Bold). Screenshots therefore don't show the iPhone's Iowan Old Style (AC128).
+- **AC113 scroll trace (recorded):** a 1000px scroll (20 × 50px wheel steps) at 390×844 with the card expanded gives 48 `Paint` records, 47 `RasterTask`s and 29 frames in v6, against 28, 152 and 22 in v5.1. Dropping v3's `background-attachment: fixed` cut raster work by about two thirds. The remaining paints are whole-document display-list records (layer 0), mostly the sticky blurred header as content passes under it; the trace does not single out the page background as being repainted per frame.
+
+**PDF reference values (AC121)**, defaults (Standard, A, Minor pentatonic, Notes, Auto), `date: new Date(2026, 11, 18, 9, 30)`:
+- Letter: **82,436 bytes**, SHA-256 `827e03a0adf0f6322e68a0645cc0b15aa5d554eee316b1a1fce3dfdd7cdc70f9` (= `docs/sample-export.pdf`).
+- A4: **85,967 bytes**, SHA-256 `7cd3781c0af25ebaa9a6cc2f2514a9f79e15571f9fb34d9057a5f869b988f279`.
+- v5.1 Letter for comparison: 82,012 bytes, `e4a6e0bc…5266dd` (differs, as required). The bytes are identical at 390×844 and 1440×900, in Light and Dark, and across two calls.
+- `TIMES_ITALIC_WIDTHS` and `TIMES_BOLD_WIDTHS` were generated by a script from `reportlab.pdfbase._fontdata.widthsByFontGlyph` (reportlab 5.0.1) over WinAnsi codes 32–126, 0x96, 0x97 and 0xB7, and pasted into the data tables. The same script reproduced the two existing Helvetica tables exactly. `textWidth('Neckmap', 'F3', 10)` = 37.21 and `textWidth('A · Minor pentatonic', 'F4', 10)` = 89.44.
+
+**Files.** Before/after (v5.1 vs v6, Light and Dark):
+- `docs/screenshots/v6-compare-desktop-1440x900.png`
+- `docs/screenshots/v6-compare-tablet-768x1024.png`
+- `docs/screenshots/v6-compare-phone-portrait-390x844.png`
+- `docs/screenshots/v6-compare-phone-portrait-390x844-expanded.png`
+- `docs/screenshots/v6-compare-phone-portrait-360x640.png`
+- `docs/screenshots/v6-compare-phone-landscape-844x390-panel.png`
+- `docs/screenshots/v6-compare-phone-landscape-640x360.png`
+- Strip-row crops: `v6-compare-strip-1440.png` and `v6-compare-strip-390.png`.
+
+PDF:
+- `docs/sample-export.pdf` (Letter).
+- `docs/screenshots/v6-pdf-page1.png` and `v6-pdf-page2.png` (Letter, 100 dpi), and `v6-pdf-a4-page1.png` and `v6-pdf-a4-page2.png`.
+- Before/after: `v6-pdf-compare-page1.png` and `v6-pdf-compare-page2.png`.
+
+**Not verified here:**
+- WebKit and a real iPhone (AC128): Iowan Old Style, the grain's look and scroll smoothness, native pickers, the share sheet, and Save to Files.
+- The `@supports not (backdrop-filter)` fallback path is only checked statically (AC49).
+- The reviewer pass has not run yet.
+
+### v6 reviewer fixes
+
+- **D-B46.** `option` and `optgroup` take `--surface` and `--text`, so the open dropdown list stays readable on desktop in dark mode. The underlined selects have a transparent background, which some desktop browsers copy into the popup. Phones use the native picker.
+- **D-B47.** The short-landscape summary button is a flex row: the text truncates and the ▾ chevron never gets cut off.
+- **D-B48.** Below 375px wide, line 1 of the portrait Settings toggle is 16px so that "A · Minor pentatonic" fits at 360.
+- **D-B49.** A tab group's legend gets a 4px bottom margin; a legend isn't a flex item, so the field gap didn't reach it.
+- **D-B50.** The peg hover fill only applies on devices that hover, so it doesn't stick after a tap on iPhone.
+- **Not changed (reviewer, low):**
+  - In portrait, the fallback "Download PDF" link appears below the chips (D-B45).
+  - The short-landscape panel scrolls to reach Export at 640×360.
+  - In portrait, the peg focus ring may be clipped at the top, as before v6.
+  - Grain and scroll smoothness on a real iPhone are not verified (AC128).
+- **Test note.** AC35 (reload restores the settings) fails about 1 run in 20 in headless Chromium on `file://`, for v5.1 as well. Storage holds the new values, but a reload a few milliseconds after the last write sometimes reads the store before the write lands. It is a test-timing artifact, not an app bug. After the fixes: v2 34/34 (four reruns clean), v3 14/14, v4 14/14, v5 21/21, v6 16/16.

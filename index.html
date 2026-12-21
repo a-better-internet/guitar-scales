@@ -17,33 +17,36 @@
 </script>
 <style>
 /* =====================================================================
-   THEME TOKENS
+   THEME TOKENS (SPEC §7c, D60 "Luthier")
    Light and dark swap only these variables. The fingerboard itself is
    rosewood in both themes (SPEC D13), so marker colours are shared.
    ===================================================================== */
-/* Light: cool slate (SPEC v3 §7 token table) */
+/* Light: warm parchment, walnut ink, brass accent */
 :root {
-  --bg: #f1f5f9;
-  --bg-glow: #f8fafc;
-  --surface: #ffffff;
-  --surface-2: #e9eef5;
-  --border: #cbd5e1;            /* decorative dividers only */
-  --control-border: #64748b;    /* >= 3:1 on surface and surface-2 */
-  --text: #0f172a;
-  --muted: #475569;
-  --accent: #6d28d9;
-  --on-accent: #ffffff;
-  --focus: #6d28d9;
-  --peg-bg: #1e293b;
-  --peg-bg-hover: #334155;
-  --peg-text: #f1f5f9;
-  --fretnum: #475569;
-  --fretnum-strong: #0f172a;
-  --header-glass: rgba(255, 255, 255, .80);
-  --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 10px 30px rgba(15, 23, 42, .10);
-  --scrim: rgba(15, 23, 42, .45);
-  --chip-edge: #047857;         /* mint alone is 1.52:1 on white */
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --bg: #f3ede3;
+  --bg-glow: #f7f2ea;
+  --surface: #fbf8f2;
+  --surface-2: #f3ede3;
+  --border: #ddd2c1;            /* decorative rules and card edges only */
+  --control-border: #8c7a66;    /* select / toggle / tab rules: >= 3:1 on every background */
+  --text: #2a1d14;
+  --muted: #6b5848;
+  --accent: #7a4e12;            /* brass */
+  --on-accent: #fff8ec;
+  --focus: #7a4e12;
+  --peg-bg: #2a1d14;
+  --peg-bg-hover: #45311f;
+  --peg-text: #f3ede3;
+  --fretnum: #6b5848;
+  --fretnum-strong: #2a1d14;
+  --header-glass: rgba(243, 237, 227, .92);
+  --shadow: 0 8px 24px rgba(42, 29, 20, .16);   /* short-landscape panel only */
+  --scrim: rgba(42, 29, 20, .45);
+  --chip-edge: #047857;         /* mint alone is 1.44:1 on the card */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b5848' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Paper grain (SPEC D61): dark specks, alpha baked into the tile, at most .05 */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0.05 0.05'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", "DejaVu Serif", serif;
 
   /* Board colours ("Aurora", SPEC D21): identical in both themes (rosewood everywhere). */
   --note-bg: #6ee7b7;
@@ -56,33 +59,35 @@
   --marker-shadow: rgba(0, 0, 0, .35);
   --board-shadow: rgba(0, 0, 0, .18);
 
-  --header-h: 60px;
+  --header-h: 63px;
   color-scheme: light;
 }
 
-/* Dark: deep slate-navy */
+/* Dark: walnut and espresso, gold-brass accent */
 [data-theme="dark"] {
-  --bg: #0b1220;
-  --bg-glow: #111a2e;
-  --surface: #131c2e;
-  --surface-2: #1b2538;
-  --border: #2c3a52;
-  --control-border: #7c8aa3;
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --accent: #c4b5fd;
-  --on-accent: #2e1065;
-  --focus: #c4b5fd;
-  --peg-bg: #2a3650;
-  --peg-bg-hover: #36446a;
-  --peg-text: #e2e8f0;
-  --fretnum: #94a3b8;
-  --fretnum-strong: #e2e8f0;
-  --header-glass: rgba(19, 28, 46, .80);
-  --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 12px 32px rgba(0, 0, 0, .55);
-  --scrim: rgba(2, 6, 23, .60);
+  --bg: #15100c;
+  --bg-glow: #1c1510;
+  --surface: #1d1611;
+  --surface-2: #251c15;
+  --border: #3a2d22;
+  --control-border: #8f7a62;
+  --text: #efe5d6;
+  --muted: #b5a28b;
+  --accent: #d9a84e;
+  --on-accent: #1d1408;
+  --focus: #d9a84e;
+  --peg-bg: #2e231a;            /* pegs stay dark (user: "Stay dark") */
+  --peg-bg-hover: #3a2d22;
+  --peg-text: #efe5d6;
+  --fretnum: #b5a28b;
+  --fretnum-strong: #efe5d6;
+  --header-glass: rgba(21, 16, 12, .92);
+  --shadow: 0 12px 32px rgba(0, 0, 0, .6);
+  --scrim: rgba(8, 5, 3, .62);
   --chip-edge: rgba(5, 46, 31, .35);
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b5a28b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* Light specks, at most .09 */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0.09 0.09'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 
   color-scheme: dark;
 }
@@ -112,7 +117,13 @@ body {
   font-size: 16px;
   line-height: 1.4;
   color: var(--text);
-  background: radial-gradient(ellipse at top, var(--bg-glow), var(--bg) 60%) fixed, var(--bg);
+  /* Paper grain over a fixed-size top glow; both scroll with the page (SPEC D61). */
+  background-color: var(--bg);
+  background-image: var(--grain), radial-gradient(ellipse at top, var(--bg-glow), var(--bg) 60%);
+  background-repeat: repeat, no-repeat;
+  background-size: 180px 180px, 100% 900px;
+  background-position: 0 0, center top;
+  background-attachment: scroll, scroll;
   transition: background-color .15s, color .15s;
 }
 
@@ -138,6 +149,16 @@ button, select, input { font: inherit; color: inherit; }
   gap: 14px;
 }
 
+/* Small upper-case labels: field labels, legends, strip title, Export (SPEC D62) */
+.field > label, .field > legend, .strip-title, .export-btn {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  color: var(--muted);
+}
+
 /* =====================================================================
    HEADER
    ===================================================================== */
@@ -151,7 +172,7 @@ button, select, input { font: inherit; color: inherit; }
   margin: 0 auto;
 }
 
-/* Sticky glass header (SPEC D28): portrait and wide layouts only.
+/* Sticky glass header (SPEC D28, D66): portrait and wide layouts only.
    Full-bleed: it cancels the body padding (including safe-area insets). */
 .layout-portrait .header,
 .layout-wide .header {
@@ -171,7 +192,7 @@ button, select, input { font: inherit; color: inherit; }
   background: var(--header-glass);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 3px double var(--border); /* the "printed page" rule */
 }
 .layout-portrait .header { margin-bottom: 12px; }
 .layout-short .header { margin-bottom: 6px; }
@@ -186,58 +207,64 @@ button, select, input { font: inherit; color: inherit; }
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 1.375rem;
-  font-weight: 800;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  font-style: italic;
   letter-spacing: -.01em;
   white-space: nowrap;
 }
 .brand svg { flex: none; display: block; }
 
 .tagline {
-  color: var(--text);
-  opacity: .85;
-  font-size: .9375rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+/* Short-landscape summary bar button: an underlined field, not a pill (SPEC D64). */
 .summary-btn {
   display: none;
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--control-border);
-  border-radius: 12px;
-  background: var(--header-glass);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  box-shadow: var(--shadow);
+  height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1.5px solid var(--control-border);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 17px;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: border-color .15s;
 }
-.summary-btn .chev { color: var(--muted); margin-left: 4px; }
+#summaryText { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.summary-btn .chev { flex: none; color: var(--muted); margin-left: 6px; font-family: system-ui, sans-serif; font-size: 14px; }
 
 .header .theme-seg { margin-left: auto; flex: none; }
 .header .brand { flex: none; }
 
 /* =====================================================================
-   SEGMENTED CONTROLS (radio groups)
+   TEXT TABS (radio groups; SPEC D64)
    ===================================================================== */
 .seg { border: 0; margin: 0; padding: 0; min-width: 0; }
-.seg legend { padding: 0; }
+.seg legend { padding: 0; margin-bottom: 4px; } /* a legend is not a flex item, so the field gap doesn't reach it */
 
 .seg-opts {
   display: inline-flex;
   max-width: 100%;
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--control-border); /* inset so the control stays exactly 44px tall */
-  border-radius: 12px;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: inset 0 -1px 0 var(--control-border); /* the group's baseline */
 }
 .seg-opts label {
   position: relative;
@@ -260,12 +287,15 @@ button, select, input { font: inherit; color: inherit; }
   min-height: 44px;
   width: 100%;
   padding: 0 12px;
-  border-radius: 11px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color .15s, color .15s;
+  transition: color .15s, box-shadow .15s;
 }
-.seg-opts input:checked + span { background: var(--accent); color: var(--on-accent); }
+.seg-opts input:checked + span { color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); }
+@media (hover: hover) { .seg-opts label:hover > span { color: var(--text); } }
 .seg-opts input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
 .seg-opts .glyph { font-size: 1.125rem; line-height: 1; }
 
@@ -276,79 +306,75 @@ button, select, input { font: inherit; color: inherit; }
   display: grid;
   grid-template-columns: minmax(220px, 2fr) minmax(110px, 1fr) minmax(200px, 2fr) auto auto;
   align-items: end;
-  gap: 14px;
+  gap: 14px 22px;
   padding: 16px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
+  border-radius: 4px;
+  box-shadow: none;
 }
 
-.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.field > label, .field > legend {
-  font-size: .875rem;
-  font-weight: 700;
-  color: var(--muted);
-  letter-spacing: .02em;
-}
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 
 select {
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
   min-height: 44px;
-  padding: 0 38px 0 12px;
   font-size: 16px;
-  font-weight: 600;
   color: var(--text);
-  background-color: var(--surface-2);
-  background-image: var(--chevron);
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  border: 1px solid var(--control-border);
-  border-radius: 12px;
   cursor: pointer;
   text-overflow: ellipsis;
-  transition: background-color .15s, border-color .15s;
 }
-select:hover { border-color: var(--accent); }
+
+/* Open dropdown lists: transparent selects must not hand a light popup cream text (dark theme, desktop). */
+option, optgroup { background-color: var(--surface); color: var(--text); }
+
+/* Tuning, Key, Scale: underlined fields, serif values (SPEC D62, D63) */
+#presetSelect, #keySelect, #scaleSelect {
+  padding: 0 28px 0 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 400;
+  background-color: transparent;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 2px center;
+  border: 0;
+  border-bottom: 1.5px solid var(--control-border);
+  border-radius: 0;
+  transition: border-color .15s;
+}
+@media (hover: hover) { #presetSelect:hover, #keySelect:hover, #scaleSelect:hover { border-bottom-color: var(--text); } }
 
 .panel-head { display: none; }
 
-/* Export PDF (SPEC §7a D48): full card width, last in the card. */
-.btn {
+/* Export PDF (SPEC D67): a small quiet button by the board. */
+.export-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--control-border);
-  border-radius: 12px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-weight: 600;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
+  transition: color .15s;
 }
-.btn:disabled { cursor: default; opacity: .6; }
-.btn svg { flex: none; display: block; }
-.export-btn {
-  grid-column: 1 / -1;
-  width: 100%;
-  color: var(--accent);
-  border-color: var(--accent);
-  font-weight: 700;
-}
-@media (hover: hover) { .export-btn:hover { background: var(--accent); color: var(--on-accent); } }
-.export-status { grid-column: 1 / -1; margin: -4px 0 0; }
-.export-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; } /* out of the grid flow but still rendered, so role=status announcements are not dropped */
+.export-btn svg { flex: none; display: block; }
+@media (hover: hover) { .export-btn:hover { color: var(--text); } }
+.export-btn:active { color: var(--accent); }
+.export-status { margin: 0; text-align: right; }
+.export-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; } /* still rendered, so role=status announcements are not dropped */
 .export-status a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   color: var(--accent);
   font-weight: 700;
+  text-decoration: underline;
 }
 
 /* =====================================================================
@@ -358,8 +384,8 @@ select:hover { border-color: var(--accent); }
   padding: 16px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
+  border-radius: 4px;
+  box-shadow: none;
 }
 
 .board-wrap {
@@ -375,7 +401,7 @@ select:hover { border-color: var(--accent); }
 }
 .board-inner svg { display: block; } /* board shadow is static SVG geometry, not a CSS filter (repaint cost) */
 
-/* Per-string tuning selects ("pegs"). No chevron: they must fit ~48px. */
+/* Per-string tuning selects ("pegs"): filled pills, no chevron, they must fit ~48px. */
 select.peg {
   position: absolute;
   min-height: 44px;
@@ -387,10 +413,11 @@ select.peg {
   color: var(--peg-text);
   background-color: var(--peg-bg);
   background-image: none;
-  border: 1px solid transparent; /* the dark peg fill itself is the boundary (>= 9:1) */
+  border: 1px solid transparent; /* the peg's letter identifies it (SPEC §7c "Pegs") */
   border-radius: 10px;
+  transition: background-color .15s, border-color .15s;
 }
-select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--accent); }
+@media (hover: hover) { select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--accent); } }
 
 /* SVG parts that take theme colours */
 .fnum { fill: var(--fretnum); font-weight: 600; }
@@ -425,19 +452,28 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
 /* A geometry rebuild draws markers in their final state, without animation. */
 
 /* =====================================================================
-   SCALE STRIP (legend under the board)
+   STRIP ROW: scale notes + the quiet Export button (SPEC D67)
    ===================================================================== */
+.strip-row {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 3px double var(--border);
+}
+.layout-wide .strip-row {
+  display: grid;
+  grid-template-columns: minmax(72px, 1fr) minmax(0, auto) minmax(72px, 1fr);
+  align-items: center;
+}
+.layout-wide .strip { grid-column: 2; }
+.layout-wide .strip-row .export-btn { grid-column: 3; justify-self: end; }
+.layout-wide .strip-row .export-status { grid-column: 1 / -1; }
 .strip {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 10px 14px;
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
 }
-.strip-title { color: var(--muted); font-size: .875rem; font-weight: 700; }
 .chip { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .chip-dot {
   display: flex;
@@ -445,22 +481,28 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
   justify-content: center;
   width: 38px; height: 38px;
   border-radius: 50%;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, .12)), var(--note-bg);
+  background: var(--note-bg);
   color: var(--note-text);
   border: 1px solid var(--chip-edge);
+  box-shadow: none;
   font-weight: 800;
   font-size: 15px;
 }
 .chip.root .chip-dot {
   border-radius: 9px;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, .25), rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, .2)), var(--root-bg);
+  background: var(--root-bg);
   color: var(--root-text);
   border: 2px solid var(--root-ring);
-  box-shadow: 0 0 0 1px var(--border), 0 0 8px var(--root-glow);
 }
 .chip-int { color: var(--muted); font-size: .875rem; font-weight: 700; }
 
-.footer { text-align: center; color: var(--muted); font-size: .875rem; }
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+}
 
 .scrim { display: none; }
 
@@ -473,31 +515,36 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
    ===================================================================== */
 .layout-portrait .app { gap: 0; }
 .layout-portrait .header { margin-bottom: 6px; }
-.layout-portrait .header .brand { font-size: 1.125rem; gap: 8px; }
+.layout-portrait .header .brand { font-size: 20px; gap: 8px; }
 .layout-portrait .header-inner { gap: 8px; }
 
+/* Settings toggle: an underlined field, exactly 44px tall (SPEC D64, D66) */
 .layout-portrait .settings-toggle {
   display: flex;
   align-items: center;
   gap: 8px;
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 44px;
+  height: 44px;
   margin-left: auto;
-  padding: 4px 10px 4px 12px;
-  border: 1px solid var(--control-border);
-  border-radius: 12px;
-  background: var(--surface-2);
+  padding: 2px 0 2px 4px;
+  border: 0;
+  border-bottom: 1.5px solid var(--control-border);
+  border-radius: 0;
+  background: transparent;
   color: var(--text);
   text-align: left;
   cursor: pointer;
+  transition: border-color .15s;
 }
 .st-lines { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.2; }
 .st-line1, .st-line2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
-.st-line1 { font-size: 16px; font-weight: 700; }
+.st-line1 { font-family: var(--font-serif); font-size: 17px; font-weight: 700; }
+@media (max-width: 374.98px) { .st-line1 { font-size: 16px; } } /* fits "A · Minor pentatonic" at 360 */
 .st-line2 { font-size: 14px; font-weight: 500; }
-.st-chev { flex: none; transition: transform .2s ease; }
+.st-chev { flex: none; color: var(--muted); transition: transform .2s ease; }
 .settings-toggle[aria-expanded="true"] .st-chev { transform: rotate(180deg); }
+@media (hover: hover) { .settings-toggle:hover, .summary-btn:hover { border-bottom-color: var(--text); } }
 
 .layout-portrait .controls-fold {
   display: grid;
@@ -515,6 +562,7 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
 .layout-portrait .controls {
   grid-template-columns: 1fr 1fr;
   padding: 14px;
+  gap: 14px 18px;
 }
 .layout-portrait .field-tuning,
 .layout-portrait .field-scale,
@@ -524,6 +572,11 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
 .layout-portrait .field-labels .seg-opts,
 .layout-portrait .field-spelling .seg-opts { display: flex; }
 .layout-portrait .board-card { padding: 4px 8px; }
+/* Strip row in portrait: the title takes its own line, PDF sits at its right end. */
+.layout-portrait .strip-row { position: relative; margin-top: 10px; padding-bottom: 6px; }
+/* The title line keeps 80px clear at its right for the PDF button (a margin, so the title's box never sits under the button). */
+.layout-portrait .strip-title { flex-basis: calc(100% - 80px); margin-right: 80px; display: flex; align-items: center; min-height: 44px; }
+.layout-portrait .strip-row .export-btn { position: absolute; top: 10px; right: 0; }
 .layout-short .theme-seg .seg-text { display: none; }
 .layout-short .theme-seg label > span { padding: 0; }
 .seg-opts svg { display: block; flex: none; }
@@ -548,10 +601,10 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
 }
 .layout-short .app { gap: 6px; max-width: none; }
 .layout-short .tagline,
-.layout-short .strip,
+.layout-short .strip-row,
 .layout-short .footer { display: none; }
-.layout-short .brand { font-size: 1.125rem; }
-.layout-short .summary-btn { display: block; }
+.layout-short .brand { font-size: 20px; }
+.layout-short .summary-btn { display: flex; align-items: center; }
 .layout-short .board-card { padding: 0; background: none; border: 0; box-shadow: none; }
 .layout-short .board-wrap { padding: 0; }
 .layout-short .board-inner svg { filter: none; }
@@ -569,6 +622,7 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
   max-height: calc(100vh - 16px);
   max-height: calc(100dvh - 16px);
   overflow-y: auto;
+  box-shadow: var(--shadow);
 }
 .layout-short.panel-open .scrim {
   display: block;
@@ -582,18 +636,24 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 3px double var(--border);
 }
-.layout-short .panel-head h2 { margin: 0; font-size: 1.125rem; }
+.panel-head h2 { margin: 0; font-family: var(--font-serif); font-style: italic; font-weight: 700; font-size: 20px; }
 .layout-short .field-tuning { grid-column: 1 / -1; }
+.layout-short .controls .export-btn { grid-column: 1 / -1; justify-self: start; margin-left: -6px; }
+.layout-short .controls .export-status { grid-column: 1 / -1; text-align: left; }
 .panel-close {
   min-width: 44px;
   min-height: 44px;
-  border: 1px solid var(--control-border);
-  border-radius: 12px;
-  background: var(--surface-2);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
   font-size: 1.25rem;
   cursor: pointer;
 }
+@media (hover: hover) { .panel-close:hover { background: var(--surface-2); } }
 
 /* =====================================================================
    MOTION
@@ -678,10 +738,6 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
         <label><input type="radio" name="spelling" value="flat"><span><span class="glyph" aria-hidden="true">♭</span><span class="vh">Flats</span></span></label>
       </div>
     </fieldset>
-    <button type="button" class="btn export-btn" id="exportPdf">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5v8.5M5.2 7.5L9 11.3l3.8-3.8M3 13.5v1.2c0 .5.4.8.8.8h10.4c.4 0 .8-.3.8-.8v-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Export PDF
-    </button>
-    <p class="export-status" id="exportStatus" role="status"></p>
   </section>
   </div>
   </div>
@@ -694,7 +750,15 @@ select.peg:hover { background-color: var(--peg-bg-hover); border-color: var(--ac
         <div id="boardSvg"></div>
       </div>
     </div>
-    <div class="strip" id="strip" role="group" aria-label="Notes in this scale"></div>
+    <!-- Scale notes and the quiet Export PDF button (SPEC D67). In short landscape
+         render() moves the button and its status line to the end of the settings panel. -->
+    <div class="strip-row" id="stripRow">
+      <div class="strip" id="strip" role="group" aria-label="Notes in this scale"></div>
+      <button type="button" class="export-btn" id="exportPdf" aria-label="Export PDF">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v7.2M3.8 5.6L7 8.8l3.2-3.2M1.8 10.6v1c0 .4.3.7.7.7h9c.4 0 .7-.3.7-.7v-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PDF</span>
+      </button>
+      <p class="export-status" id="exportStatus" role="status"></p>
+    </div>
   </main>
 
   <footer class="footer">Square = root · Circle = scale note · Strings numbered 1 (high) to 6 (low)</footer>
@@ -798,24 +862,26 @@ const DEFAULTS = {
   controlsOpen: false, // portrait settings fold (SPEC D33)
 };
 
-/* PDF export data (SPEC §7a). Sizes in pt, colours from the paper palette (D43). */
+/* PDF export data (SPEC §7a). Sizes in pt, colours from the v6 "PDF paper" palette (§7c, D68). */
 const PDF_PAPER = { letter: [792, 612], a4: [841.89, 595.28] };
 const LETTER_REGIONS = ['US', 'CA', 'MX', 'PH'];
 const PDF_MARGIN = 36;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const INK = {
-  text: '#0f172a', secondary: '#475569', footer: '#64748b', accent: '#6d28d9', hairline: '#cbd5e1',
-  face: '#f1f5f9', open: '#ffffff', wire: '#94a3b8', string: '#64748b', nut: '#334155',
-  pill: '#e9eef5', note: '#6ee7b7', noteEdge: '#047857', noteText: '#052e1f', root: '#7c3aed',
+  page: '#fbf8f2', text: '#2a1d14', muted: '#6b5848', caption: '#7a4e12', hairline: '#ddd2c1',
+  face: '#f3ede3', open: '#fbf8f2', inlay: '#d3c4ad', wire: '#a08b75', string: '#7d6a58', nut: '#3d2e22',
+  pill: '#ece3d4', note: '#6ee7b7', noteEdge: '#047857', noteText: '#052e1f', root: '#7c3aed',
   rootText: '#ffffff', wood: '#4e2a1b',
 };
+// Font resources (SPEC §7c "PDF paper"): base-14, WinAnsi, not embedded.
+const PDF_FONTS = { F1: 'Helvetica', F2: 'Helvetica-Bold', F3: 'Times-Italic', F4: 'Times-Bold' };
 const PDF_STRING_WIDTH = [1.4, 1.2, 1.0, 0.8, 0.65, 0.5]; // index 0 = string 6
 const LABEL_WORDS = { notes: 'Notes', intervals: 'Intervals', degrees: 'Degrees' };
 const SPELL_WORDS = { auto: 'Auto', sharp: 'Sharps', flat: 'Flats' };
 // WinAnsi codes the PDF text uses beyond ASCII 32-126: en dash, em dash, middle dot (SPEC D47).
 const WINANSI_EXTRA = { '–': 0x96, '—': 0x97, '·': 0xB7 };
-// Advance widths (1/1000 em) for codes 32-126, then 0x96, 0x97, 0xB7. Generated from
-// reportlab.pdfbase._fontdata (Adobe Core14 AFM metrics), not typed from memory.
+// Advance widths (1/1000 em) for codes 32-126, then 0x96, 0x97, 0xB7. Generated with a script from
+// reportlab.pdfbase._fontdata (reportlab 5.0.1, Adobe Core14 AFM metrics), not typed from memory.
 const HELVETICA_WIDTHS = [
   278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556,
   556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667,
@@ -832,6 +898,23 @@ const HELVETICA_BOLD_WIDTHS = [
   278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584,
   556, 1000, 278,
 ];
+const TIMES_ITALIC_WIDTHS = [
+  250, 333, 420, 500, 500, 833, 778, 214, 333, 333, 500, 675, 250, 333, 250, 278, 500, 500, 500,
+  500, 500, 500, 500, 500, 500, 500, 333, 333, 675, 675, 675, 500, 920, 611, 611, 667, 722, 611,
+  611, 722, 722, 333, 444, 667, 556, 833, 667, 722, 611, 722, 611, 500, 556, 722, 611, 833, 611,
+  556, 556, 389, 278, 389, 422, 500, 333, 500, 500, 444, 500, 444, 278, 500, 500, 278, 278, 444,
+  278, 722, 500, 500, 500, 500, 389, 389, 278, 500, 444, 667, 444, 444, 389, 400, 275, 400, 541,
+  500, 889, 250,
+];
+const TIMES_BOLD_WIDTHS = [
+  250, 333, 555, 500, 500, 1000, 833, 278, 333, 333, 500, 570, 250, 333, 250, 278, 500, 500, 500,
+  500, 500, 500, 500, 500, 500, 500, 333, 333, 570, 570, 570, 500, 930, 722, 667, 722, 722, 667,
+  611, 778, 778, 389, 500, 778, 667, 944, 722, 778, 611, 778, 722, 556, 667, 722, 722, 1000, 722,
+  722, 667, 333, 278, 333, 581, 500, 333, 500, 556, 444, 556, 444, 333, 500, 556, 278, 333, 556,
+  278, 833, 556, 500, 556, 556, 444, 389, 333, 556, 500, 722, 500, 500, 444, 394, 220, 394, 520,
+  500, 1000, 250,
+];
+const PDF_WIDTHS = { F1: HELVETICA_WIDTHS, F2: HELVETICA_BOLD_WIDTHS, F3: TIMES_ITALIC_WIDTHS, F4: TIMES_BOLD_WIDTHS };
 // Vector accidentals (SPEC D47): advance in em, ActualText for extraction, a tag for tests.
 const PDF_GLYPHS = { '♭': { adv: 0.42, hex: 'FEFF266D', tag: 'NmFlat' }, '♯': { adv: 0.50, hex: 'FEFF266F', tag: 'NmSharp' } };
 
@@ -925,6 +1008,7 @@ const app = {
   equalPos: null,
   lastSaved: null,      // last JSON written to storage
   exportUrl: null,      // object URL behind the fallback "Download PDF" link (SPEC D42)
+  refocus: null,        // element to refocus after an Export move between layouts (SPEC D67)
   darkQuery: window.matchMedia('(prefers-color-scheme: dark)'),
   portraitQuery: window.matchMedia('(orientation: portrait)'),
 };
@@ -972,7 +1056,7 @@ function setup() {
   ['header', 'controls', 'presetSelect', 'keySelect', 'scaleSelect', 'summaryBtn', 'summaryText',
    'panelClose', 'scrim', 'boardWrap', 'boardInner', 'boardSvg', 'strip',
    'settingsToggle', 'controlsFold', 'stLine1', 'stLine2', 'themeField', 'themeLegend',
-   'exportPdf', 'exportStatus'].forEach(id => { E[id] = $(id); });
+   'exportPdf', 'exportStatus', 'stripRow'].forEach(id => { E[id] = $(id); });
   E.themeHome = E.themeField.parentNode; // header slot used outside portrait
 
   // Tuning presets, grouped
@@ -1423,12 +1507,19 @@ function render() {
   if (layout !== app.layout) {
     const order = layout === 'portrait' ? app.pegs : app.pegs.slice().reverse();
     order.forEach(peg => E.boardInner.appendChild(peg));
-    // Portrait: the theme toggle moves into the settings card to free the header (SPEC D32),
-    // before Export PDF so that stays last (D48).
+    // Export PDF (SPEC D67, §7c "Order of the moves"): by the board, except in short landscape,
+    // where the strip row is hidden and it ends the settings panel. Moved first, then the theme field.
+    const active = document.activeElement;
+    const hadFocus = active && (active === E.exportPdf || E.exportStatus.contains(active)) ? active : null;
+    const exportHome = layout === 'short' ? E.controls : E.stripRow;
+    exportHome.appendChild(E.exportPdf);
+    exportHome.appendChild(E.exportStatus);
+    // Portrait: the theme toggle moves into the settings card to free the header (SPEC D32), last in it.
     const inCard = layout === 'portrait';
-    if (inCard) E.controls.insertBefore(E.themeField, E.exportPdf); else E.themeHome.appendChild(E.themeField);
+    if (inCard) E.controls.appendChild(E.themeField); else E.themeHome.appendChild(E.themeField);
     E.themeField.classList.toggle('field', inCard);
     E.themeLegend.classList.toggle('vh', !inCard);
+    app.refocus = hadFocus; // restored once the new layout's classes apply (below)
   }
   app.layout = layout;
 
@@ -1445,6 +1536,13 @@ function render() {
   E.controlsFold.classList.toggle('open', layout === 'portrait' && s.controlsOpen);
   E.settingsToggle.setAttribute('aria-expanded', String(layout === 'portrait' && s.controlsOpen));
   E.controls.inert = folded;
+  // Focus across an Export move: back to the moved element if it is shown, else to the
+  // control that opens the panel holding it (SPEC §7c "Focus across a move").
+  if (app.refocus) {
+    const target = app.refocus.getClientRects().length ? app.refocus : E.summaryBtn;
+    app.refocus = null;
+    target.focus();
+  }
 
   const scale = SCALES.find(x => x.id === s.scale);
   const tuning = tuningInfo(s.strings);
@@ -1489,7 +1587,7 @@ function render() {
 /* =====================================================================
    PDF EXPORT (SPEC §7a, D41-D48)
    A small hand-written PDF 1.4 writer: two landscape pages, vector only,
-   base-14 Helvetica, uncompressed. buildPdf() is pure: same input, same bytes.
+   base-14 Helvetica and Times, uncompressed. buildPdf() is pure: same input, same bytes.
    ===================================================================== */
 /** A number with at most 2 decimals, no trailing zeros, never "-0". */
 function pdfNum(n) {
@@ -1519,9 +1617,9 @@ function pdfString(bytes) {
   }
   return out + ')';
 }
-/** Width in pt of a string in Helvetica (bold or not); ♭ and ♯ use the vector glyphs' advances. */
-function textWidth(str, bold, size) {
-  const table = bold ? HELVETICA_BOLD_WIDTHS : HELVETICA_WIDTHS;
+/** Width in pt of a string in a font resource ('F1'-'F4'); ♭ and ♯ use the vector glyphs' advances. */
+function textWidth(str, font, size) {
+  const table = PDF_WIDTHS[font];
   let w = 0;
   for (const ch of str) {
     if (PDF_GLYPHS[ch]) { w += PDF_GLYPHS[ch].adv * 1000; continue; }
@@ -1594,16 +1692,16 @@ function pdfCanvas(pageH) {
       ops.push('EMC EMC');
     },
     /** Text with ♭/♯ drawn as glyphs. align: left | center | right; cs = character spacing, ws = word spacing. */
-    text(str, x, y, { bold = false, size, color, align = 'left', cs = 0, ws = 0 }) {
+    text(str, x, y, { font = 'F1', size, color, align = 'left', cs = 0, ws = 0 }) {
       const n = [...str].length;
-      const w = textWidth(str, bold, size) + cs * Math.max(0, n - 1) + ws * (str.split(' ').length - 1);
+      const w = textWidth(str, font, size) + cs * Math.max(0, n - 1) + ws * (str.split(' ').length - 1);
       let cx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
       c.fill(color);
       let run = '';
       const flush = () => {
         if (!run) return;
-        ops.push(`BT /${bold ? 'F2' : 'F1'} ${pdfNum(size)} Tf ${pdfNum(cs)} Tc ${pdfNum(ws)} Tw 1 0 0 1 ${X(cx)} ${Y(y)} Tm ${pdfString(winAnsi(run))} Tj ET`);
-        cx += textWidth(run, bold, size) + cs * [...run].length + ws * (run.split(' ').length - 1);
+        ops.push(`BT /${font} ${pdfNum(size)} Tf ${pdfNum(cs)} Tc ${pdfNum(ws)} Tw 1 0 0 1 ${X(cx)} ${Y(y)} Tm ${pdfString(winAnsi(run))} Tj ET`);
+        cx += textWidth(run, font, size) + cs * [...run].length + ws * (run.split(' ').length - 1);
         run = '';
       };
       for (const ch of str) {
@@ -1621,7 +1719,7 @@ function pdfCanvas(pageH) {
         c.fill(INK.note); c.stroke(INK.noteEdge); ops.push('0.75 w');
         c.circlePath(cx, cy, h - 0.375); ops.push('B');
       }
-      if (label) c.text(label, cx, cy + 0.35 * fontSize, { bold: true, size: fontSize, color: isRoot ? INK.rootText : INK.noteText, align: 'center' });
+      if (label) c.text(label, cx, cy + 0.35 * fontSize, { font: 'F2', size: fontSize, color: isRoot ? INK.rootText : INK.noteText, align: 'center' });
       ops.push('EMC');
     },
   };
@@ -1640,9 +1738,9 @@ function pdfLogo(c, x, y, s) {
   c.roundRect(x + 9.8 * k, y + 7.3 * k, 5 * k, 5 * k, 1.2 * k, INK.root);
 }
 
-/** Small caps caption in the accent colour. */
+/** Small caps caption in brass. */
 // Character spacing 0.6 (SPEC said 0.8): at 0.8 pdftotext splits the words ("S CA L E"), D-B27.
-const pdfCaption = (c, str, x, y) => c.text(str, x, y, { bold: true, size: 8, color: INK.accent, cs: 0.6 });
+const pdfCaption = (c, str, x, y) => c.text(str, x, y, { font: 'F2', size: 8, color: INK.caption, cs: 0.6 });
 
 /** Board block (SPEC §7a): horizontal, nut left, string 1 on top, 212pt tall. */
 function pdfBoard(c, x0, y0, W, state, notes, mode) {
@@ -1655,14 +1753,14 @@ function pdfBoard(c, x0, y0, W, state, notes, mode) {
   // String-name pills (peg spelling, D10)
   for (let i = 0; i < 6; i++) {
     c.roundRect(x0, sy(i) - 9, 24, 18, 4, INK.pill);
-    c.text(PC_PEG[state.strings[i]], x0 + 12, sy(i) + 0.35 * 9, { bold: true, size: 9, color: INK.text, align: 'center' });
+    c.text(PC_PEG[state.strings[i]], x0 + 12, sy(i) + 0.35 * 9, { font: 'F2', size: 9, color: INK.text, align: 'center' });
   }
   c.rect(x0 + 28, y0, W - 28, B, INK.face);
   c.rect(x0 + 28, y0, O, B, INK.open);
   // Inlays, centred in their fret space
-  SINGLE_INLAYS.forEach(f => c.circle(center(f), y0 + 3 * S, 3.5, INK.hairline));
-  c.circle(center(DOUBLE_INLAY), y0 + 2 * S, 3.5, INK.hairline);
-  c.circle(center(DOUBLE_INLAY), y0 + 4 * S, 3.5, INK.hairline);
+  SINGLE_INLAYS.forEach(f => c.circle(center(f), y0 + 3 * S, 3.5, INK.inlay));
+  c.circle(center(DOUBLE_INLAY), y0 + 2 * S, 3.5, INK.inlay);
+  c.circle(center(DOUBLE_INLAY), y0 + 4 * S, 3.5, INK.inlay);
   for (let n = 1; n <= FRETS; n++) c.line(wire(n), y0, wire(n), y0 + B, INK.wire, 1.2);
   c.rect(x0 + 60, y0, 5, B, INK.nut);
   for (let i = 0; i < 6; i++) c.line(x0 + 28, sy(i), x0 + W, sy(i), INK.string, PDF_STRING_WIDTH[i]);
@@ -1679,7 +1777,7 @@ function pdfBoard(c, x0, y0, W, state, notes, mode) {
   }
   for (let f = 0; f <= FRETS; f++) {
     const strong = STRONG_FRETS.includes(f);
-    c.text(String(f), center(f), y0 + B + 14, { bold: strong, size: 8.5, color: strong ? INK.text : INK.secondary, align: 'center' });
+    c.text(String(f), center(f), y0 + B + 14, { font: strong ? 'F2' : 'F1', size: 8.5, color: strong ? INK.text : INK.muted, align: 'center' });
   }
   c.raw('EMC');
 }
@@ -1725,13 +1823,13 @@ function pdfBox(c, x0, y0, bw, win, state, notes) {
   const cellCenter = f => f === 0 ? x0 + 10 : x0 + cellsX + (f - first + 0.5) * cw;
   const sy = i => top + (5 - i + 0.5) * S;
   c.raw('/NmBox BMC');
-  c.text(`Position ${win.n}`, x0, y0 + 10, { bold: true, size: 10, color: INK.text });
-  c.text(`frets ${win.lo}–${win.hi}`, x0 + bw, y0 + 10, { size: 8.5, color: INK.secondary, align: 'right' });
+  c.text(`Position ${win.n}`, x0, y0 + 10, { font: 'F2', size: 10, color: INK.text });
+  c.text(`frets ${win.lo}–${win.hi}`, x0 + bw, y0 + 10, { size: 8.5, color: INK.muted, align: 'right' });
   c.rect(x0, top, bw, B, INK.face);
   if (open) { c.rect(x0, top, 20, B, INK.open); }
   for (let f = first; f <= win.hi; f++) {
-    if (SINGLE_INLAYS.includes(f)) c.circle(cellCenter(f), top + 3 * S, 3, INK.hairline);
-    if (f === DOUBLE_INLAY) { c.circle(cellCenter(f), top + 2 * S, 3, INK.hairline); c.circle(cellCenter(f), top + 4 * S, 3, INK.hairline); }
+    if (SINGLE_INLAYS.includes(f)) c.circle(cellCenter(f), top + 3 * S, 3, INK.inlay);
+    if (f === DOUBLE_INLAY) { c.circle(cellCenter(f), top + 2 * S, 3, INK.inlay); c.circle(cellCenter(f), top + 4 * S, 3, INK.inlay); }
   }
   for (let k = open ? 1 : 0; k <= cells; k++) {
     const x = x0 + cellsX + k * cw;
@@ -1751,14 +1849,14 @@ function pdfBox(c, x0, y0, bw, win, state, notes) {
         c.raw('/NmRoot BMC');
         c.roundRect(cellCenter(f) - size / 2, sy(i) - size / 2, size, size, 3.7, INK.root);
         const fs = [...label].length > 2 ? 8 : 9;
-        c.text(label, cellCenter(f), sy(i) + 0.35 * fs, { bold: true, size: fs, color: INK.rootText, align: 'center' });
+        c.text(label, cellCenter(f), sy(i) + 0.35 * fs, { font: 'F2', size: fs, color: INK.rootText, align: 'center' });
         c.raw('EMC');
       } else c.marker(cellCenter(f), sy(i), size, false, label, [...label].length > 2 ? 8 : 9);
     }
   }
   for (let f = open ? 0 : first; f <= win.hi; f++) {
     const strong = STRONG_FRETS.includes(f);
-    c.text(String(f), cellCenter(f), y0 + 143, { bold: strong, size: 8, color: strong ? INK.text : INK.secondary, align: 'center' });
+    c.text(String(f), cellCenter(f), y0 + 143, { font: strong ? 'F2' : 'F1', size: 8, color: strong ? INK.text : INK.muted, align: 'center' });
   }
   c.raw('EMC');
 }
@@ -1803,18 +1901,19 @@ function buildPdf(state, { date, paper }) {
   const second = state.labels === 'intervals' ? 'notes' : 'intervals'; // D45
   const dateText = `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
   const footer = (c, n) => {
-    c.text(`Made with Neckmap · ${dateText}`, 0, Hc - 2, { size: 8, color: INK.footer });
-    c.text(`Page ${n} of 2`, W, Hc - 2, { size: 8, color: INK.footer, align: 'right' });
+    c.text(`Made with Neckmap · ${dateText}`, 0, Hc - 2, { size: 8, color: INK.muted });
+    c.text(`Page ${n} of 2`, W, Hc - 2, { size: 8, color: INK.muted, align: 'right' });
   };
-  const canvas = () => pdfCanvas(pageH);
+  // Each content stream starts with the full-page paper fill (SPEC §7c "PDF paper").
+  const canvas = () => { const c = pdfCanvas(pageH); c.fill(INK.page); c.raw(`0 0 ${pdfNum(pageW)} ${pdfNum(pageH)} re f`); return c; };
 
   // Page 1: header, the board as shown, scale notes, summary, legend
   const p1 = canvas();
   pdfLogo(p1, 0, 0, 24);
-  p1.text('Neckmap', 32, 18, { bold: true, size: 18, color: INK.text });
-  p1.text(`${state.key} · ${scale.name}`, 0, 46, { bold: true, size: 15, color: INK.text });
-  p1.text(pdfTuningLine(state), 0, 63, { size: 10.5, color: INK.secondary });
-  p1.text(`Labels: ${LABEL_WORDS[state.labels]} · Spelling: ${SPELL_WORDS[state.spelling]}`, W, 63, { size: 9, color: INK.secondary, align: 'right' });
+  p1.text('Neckmap', 32, 18, { font: 'F3', size: 20, color: INK.text });
+  p1.text(`${state.key} · ${scale.name}`, 0, 46, { font: 'F4', size: 16, color: INK.text });
+  p1.text(pdfTuningLine(state), 0, 63, { size: 10.5, color: INK.muted });
+  p1.text(`Labels: ${LABEL_WORDS[state.labels]} · Spelling: ${SPELL_WORDS[state.spelling]}`, W, 63, { size: 9, color: INK.muted, align: 'right' });
   p1.line(0, 74, W, 74, INK.hairline, 0.75);
   pdfCaption(p1, LABEL_WORDS[state.labels].toUpperCase(), 0, 94);
   pdfBoard(p1, 0, 102, W, state, notes, state.labels);
@@ -1822,10 +1921,10 @@ function buildPdf(state, { date, paper }) {
   notes.forEach((n, i) => {
     const cx = 14 + 44 * i;
     p1.marker(cx, 378, 28, n.isRoot, n.name, 12);
-    p1.text(prettyToken(n.token), cx, 408, { size: 10.5, color: INK.secondary, align: 'center' });
+    p1.text(prettyToken(n.token), cx, 408, { size: 10.5, color: INK.muted, align: 'center' });
   });
   // Legend, right-aligned, centred on y 378
-  const lw1 = textWidth('Root', false, 10), lw2 = textWidth('Scale note', false, 10);
+  const lw1 = textWidth('Root', 'F1', 10), lw2 = textWidth('Scale note', 'F1', 10);
   let lx = W - lw2;
   p1.text('Scale note', lx, 378 + 3.5, { size: 10, color: INK.text });
   lx -= 6 + 14;
@@ -1842,8 +1941,8 @@ function buildPdf(state, { date, paper }) {
   // Page 2: compact header, the second board, five position boxes
   const p2 = canvas();
   pdfLogo(p2, 0, 0, 16);
-  p2.text('Neckmap', 22, 12, { bold: true, size: 12, color: INK.text });
-  p2.text(`${state.key} · ${scale.name} · ${tuning.name}`, 22 + textWidth('Neckmap', true, 12) + 12, 12, { size: 10.5, color: INK.secondary });
+  p2.text('Neckmap', 22, 12, { font: 'F3', size: 13, color: INK.text });
+  p2.text(`${state.key} · ${scale.name} · ${tuning.name}`, 22 + textWidth('Neckmap', 'F3', 13) + 12, 12, { size: 10.5, color: INK.muted });
   p2.line(0, 24, W, 24, INK.hairline, 0.75);
   pdfCaption(p2, LABEL_WORDS[second].toUpperCase(), 0, 44);
   pdfBoard(p2, 0, 52, W, state, notes, second);
@@ -1852,18 +1951,18 @@ function buildPdf(state, { date, paper }) {
   positionWindows(state).forEach((w, k) => pdfBox(p2, k * (bw + 12), 302, bw, w, state, notes));
   footer(p2, 2);
 
-  // Assemble the file: 9 objects, classic xref (SPEC §7a "File structure")
+  // Assemble the file: 11 objects, classic xref (SPEC §7a "File structure", v6)
   const media = `[0 0 ${pdfNum(pageW)} ${pdfNum(pageH)}]`;
-  const page = contents => `<< /Type /Page /Parent 2 0 R /MediaBox ${media} /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contents} 0 R >>`;
+  const page = contents => `<< /Type /Page /Parent 2 0 R /MediaBox ${media} /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents ${contents} 0 R >>`;
   const stream = c => { const body = c.ops.join('\n'); return `<< /Length ${body.length} >>\nstream\n${body}\nendstream`; };
   const font = name => `<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`;
   const d = date;
   const created = `D:${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
   const objs = [null,
     '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>',
-    font('Helvetica'), font('Helvetica-Bold'),
-    page(6), stream(p1), page(8), stream(p2),
+    '<< /Type /Pages /Kids [7 0 R 9 0 R] /Count 2 >>',
+    ...Object.values(PDF_FONTS).map(font),
+    page(8), stream(p1), page(10), stream(p2),
     `<< /Title ${pdfHexText(`Neckmap · ${state.key} ${scale.name} · ${tuning.name}`)} /Creator (Neckmap) /Producer (Neckmap) /CreationDate (${created}) >>`,
   ];
   let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
@@ -1872,7 +1971,7 @@ function buildPdf(state, { date, paper }) {
   const xref = out.length;
   out += `xref\n0 ${objs.length}\n0000000000 65535 f \n`;
   for (let i = 1; i < objs.length; i++) out += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-  out += `trailer\n<< /Size ${objs.length} /Root 1 0 R /Info 9 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  out += `trailer\n<< /Size ${objs.length} /Root 1 0 R /Info 11 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   const bytes = new Uint8Array(out.length);
   for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i);
   return bytes;
@@ -1938,6 +2037,11 @@ function selfTest() {
   const words = [...KEYS, ...SCALES.map(x => x.name), ...TUNINGS.map(t => pdfTuningLine({ strings: tuningPcs(t) })),
     ...Object.values(LABEL_WORDS), ...Object.values(SPELL_WORDS), 'Made with Neckmap · 18 Dec 2026', 'Tuning: Custom — Eb Ab C# F#'];
   console.assert(words.every(w => !winAnsi(w).includes('?')), 'Neckmap: PDF text outside WinAnsi');
+  // PDF fonts (SPEC §7c "selfTest"): four 98-entry width tables, Times widths, titles never need ♭/♯ in Times.
+  console.assert(Object.values(PDF_WIDTHS).every(t => t.length === 98 && t.every(w => Number.isInteger(w) && w > 0)), 'Neckmap: PDF width tables');
+  console.assert(Math.abs(textWidth('Neckmap', 'F3', 10) - 37.21) < 0.01 && Math.abs(textWidth('A · Minor pentatonic', 'F4', 10) - 89.44) < 0.01, 'Neckmap: Times widths');
+  const titles = KEYS.flatMap(k => SCALES.map(x => `${k} · ${x.name}`));
+  console.assert(titles.every(t => !/[♭♯]/.test(t) && !winAnsi(t).includes('?')), 'Neckmap: PDF titles');
   const semis = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 };
   SCALES.forEach(sc => {
     const expected = sc.formula.split(' ').map(t => mod12(semis[t.replace(/[#b]/g, '')] + (t.split('#').length - 1) - (t.split('b').length - 1)));
