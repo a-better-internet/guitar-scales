@@ -1,6 +1,8 @@
-# SPEC: Neckmap (guitar scale visualizer, v6.2)
+# SPEC: Stringshift (guitar scale visualizer, v6.3; formerly "Neckmap")
 
-Status: **v6.2 built and reviewed.** (Spec approved by the user; built by the single builder; build notes in §18.) v6.2 replaces the mint and violet marker colours with warm ones that match the parchment-and-brass chrome and the rosewood neck: brass-gold note circles and garnet root squares (the user's choice, "A · Brass & Garnet", from `docs/screenshots/warm-palette-options.png`; D76–D81). Only colour values change: tokens, the header logo's marker shapes, the PDF's `INK` table and its shading stops. Shapes, sizes, domes, glints, the board, the chrome and the layouts are unchanged. Spec in §7e; acceptance criteria AC148–AC158; ACs that named the old colours are amended in place (listed in AC156); open questions in §11. Build notes in §18.
+Status: **v6.3 drafted and reviewed, awaiting user approval.** v6.3 renames the app from "Neckmap" to **Stringshift** at the user's request ("Can we call the app Stringshift?"; D82–D86). The visible name, the `<title>`, the PDF's brand, footer, metadata and file names change; saved settings move from `neckmap.v1` to `stringshift.v1` with a one-time migration in the pre-paint script (D83); the portrait brand drops from 20px to 17px so the longer word leaves the Settings toggle its v6.2 width and the board its v6.2 size (D84). Nothing else changes: the board, markers, colours, chrome, layouts, fit, tunings and the PDF's layout. Spec in §7f; acceptance criteria AC159–AC166; open questions in §11. Build notes will go in §19. **History is kept as written:** decisions, ACs, build notes and earlier status lines that say "Neckmap" describe what was true then; read them as "Stringshift" where they describe the current app (D86).
+
+v6.2 built and reviewed. (Spec approved by the user; built by the single builder; build notes in §18.) v6.2 replaces the mint and violet marker colours with warm ones that match the parchment-and-brass chrome and the rosewood neck: brass-gold note circles and garnet root squares (the user's choice, "A · Brass & Garnet", from `docs/screenshots/warm-palette-options.png`; D76–D81). Only colour values change: tokens, the header logo's marker shapes, the PDF's `INK` table and its shading stops. Shapes, sizes, domes, glints, the board, the chrome and the layouts are unchanged. Spec in §7e; acceptance criteria AC148–AC158; ACs that named the old colours are amended in place (listed in AC156); open questions in §11. Build notes in §18.
 
 v6.1 built and reviewed; build notes in §17. v6.1 adds soft depth to the markers and chrome (domed markers and chips, recessed fields, a brass key for the selected tab, raised plates, bevelled pegs; D69–D71), makes long text shrink and then wrap instead of ending in "…" (D72–D74), and shades the PDF markers to match (D75). Spec in §7d; acceptance criteria AC129–AC147; open questions in §11; build notes in §17.
 
@@ -64,8 +66,8 @@ Scope: the single file `index.html`, with no build step, no frameworks, and no n
 | D13 | Rosewood fingerboard in both themes, with pearl inlays. | The user's answer to Q7. |
 | D14 | Three theme modes: System (the default), Light and Dark. The choice persists. Themes swap CSS variables only. | Requirement 4 and `CLAUDE.md`. |
 | D15 | First visit: Standard tuning, key A, minor pentatonic, Notes labels, Auto spelling, System theme. | The user's answer to Q8. |
-| D16 | The app is named **Neckmap**. The name appears in `<title>`, the header and the storage key. **No trademark or domain check has been done.** **v6.2:** a new name is being discussed separately and is not part of v6.2 (§11). | The user's answer to Q9. |
-| D17 | Save choices in `localStorage` under `neckmap.v1` (one JSON object) inside a try/catch. If storage fails, use the defaults silently. | `CLAUDE.md` persistence rule. |
+| D16 | The app is named **Neckmap**. The name appears in `<title>`, the header and the storage key. **No trademark or domain check has been done.** **v6.2:** a new name is being discussed separately and is not part of v6.2 (§11). **v6.3: superseded by D82** (the app is named Stringshift). | The user's answer to Q9. |
+| D17 | Save choices in `localStorage` under `neckmap.v1` (one JSON object) inside a try/catch. If storage fails, use the defaults silently. **v6.3:** the key becomes `stringshift.v1`, with a one-time migration from `neckmap.v1` (D83); the rest stands. | `CLAUDE.md` persistence rule. |
 | D18 | **(proposed)** One mutable state object, `app`. Constant data tables (`NOTES`, `SCALES`, `TUNINGS`) are module-level `const`s. This is allowed under `CLAUDE.md`'s "one state object" rule, because they are data, not state. | Clarifies the rule for the builder. |
 | D19 | The root is a rounded square. Other notes are circles. | Colour-blind-safe shape difference (`CLAUDE.md`). |
 | D20 | Fix the document: one `<!DOCTYPE html>`, one `<html lang="en">`/`<head>`/`<body>`, charset, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<meta name="color-scheme" content="light dark">`, and a `<label>` for every control. | The current structure is invalid. `viewport-fit` is needed for notched phones. |
@@ -126,6 +128,11 @@ Scope: the single file `index.html`, with no build step, no frameworks, and no n
 | D79 | **PDF markers in brass and garnet.** `INK.note #e3b55f`, `INK.root #9e2a3a`, `INK.noteText #2a1d14` (= `INK.text`), `INK.noteEdge #7a4e12` (= `INK.caption`); `rootText` stays white. The five shading stops are recomputed by D75's rule (the screen dome composited over the base, opaque, rounded to the nearest 8-bit value; the values in §7e are normative, so `rootShade` is `#76202c` even though `Math.round(118.5)` would give `#77`): `noteHi #f0d6a7`, `noteMid #e5bb6c`, `noteShade #b18d4a`, `rootSpot #ad4a58`, `rootShade #76202c` (§7e). The shading geometry, objects, forms and the 15% PDF glint are unchanged. | Matches the screen and the user's choice. Reusing text and caption colours for the label and edge shrinks the palette by two. A 32% glint would again bring the lightest root grey within 9 levels of the darkest note grey (`#bd6e79`, luma 134.9, against 144.1), so the PDF keeps D75's 15%. |
 | D80 | **Roots separate from the wood by their ring, not their fill.** Garnet against the rosewood is only 1.01–2.17:1 (1.56–2.17 on the plain wood; 1.01 at the worst point, the lightened open-string column under a light grain stroke), lower than violet's 1.31–2.81 over the same five wood colours. That is accepted, as D21 already relied on the ring: the 2px `#f6dfc0` ring is **≥ 5.76:1** against every wood colour, the open column included (§7e), and the `#e07a7a` glow adds a halo. The ring, its 2px width and its paint order (above the glow) are therefore required, not decorative (AC152). | The ring did this job in v3 too ("violet alone is 2.31, so the ring does the separating", §7). A lighter red that stands out from the wood on its own would lose white-label contrast or drift toward orange, close to the brass. |
 | D81 | **Brass notes stay distinct from the pearl inlays, the bone nut and the gold wound strings.** The inlays are near-neutral cream (CIELAB chroma 3.6–11.7); brass is a saturated gold (chroma 49.9). Their colour difference, CIEDE2000, is **≥ 16.7** for every pearl stop composited at the inlays' .92 opacity over every wood colour (mint's was ≥ 24.7); in the PDF, brass against `INK.inlay #d3c4ad` is 15.2. Colour is not the only cue: inlays sit between strings, never on one; they are at most 18px across (radius `min(.17·S, 0.2·fret, 9)`) against markers of 24px or more; they have no label, ring or shadow, and markers paint above them. The wound strings (`#d2bb8e`) are the nearest colour (ΔE00 9.2), but they are 2.5–3.5px lines that pass under each marker, and the marker's dark `--note-ring` edge and drop shadow separate the two. | The user asked for warm colours, and warm colours sit nearer the bone and pearl of a real neck than mint did. The check makes sure a brass dot is never mistaken for an inlay, by colour, size, position and label. |
+| D82 | **v6.3: the app is named Stringshift (user's request: "Can we call the app Stringshift?").** Spelled **"Stringshift"**: one word, capital S only (never "StringShift", "String Shift" or all capitals). Lower case only where a slug or key needs it: the PDF file-name prefix `stringshift-` and the storage key `stringshift.v1`. The tagline stays **"Scales in any tuning"** (nothing in the new name conflicts with it). It replaces "Neckmap" everywhere the app shows or writes its name; the full list is in §7f. **Script side:** one constant, `APP_NAME = 'Stringshift'`, with the other constants at the top of the script (next to `STORAGE_KEY`), feeds every name the script writes: the PDF brand on both pages, the footer, `/Title`, `/Creator`, `/Producer`, the file-name prefix (`pdfSlug(APP_NAME)`), the `selfTest` width check and its WinAnsi word list, and the `console.assert` message prefixes. **Static HTML** (`<title>`, the meta description, the `<h1>`) keeps the name as literal text, so it is right before any script runs. **No trademark or domain check has been done** (as for D16). | The user picked the name. One constant means a later rename touches three HTML literals and one line of script. |
+| D83 | **Storage key `stringshift.v1`, migrated once from `neckmap.v1`.** The data's shape is unchanged, so it stays version 1. The **pre-paint script** (D-B7, the first code that touches storage) does the migration, then reads the theme as before; `loadState()` and `saveState()` use only `STORAGE_KEY = 'stringshift.v1'`. Inside the pre-paint script's existing `try`:<ol><li>`cur` = `getItem('stringshift.v1')`, `old` = `getItem('neckmap.v1')`.</li><li>If `cur === null` and `old !== null`: `setItem('stringshift.v1', old)` (the raw string, copied unparsed), then `cur = old`.</li><li>If `old !== null` (and step 2 did not throw): `removeItem('neckmap.v1')`. When both keys existed, the new one wins and the old one is removed unread.</li><li>The theme is read from `cur` as today.</li></ol>**Corrupt data:** the string is copied as it is; `loadState()` then treats it exactly as v6.2 treated a corrupt `neckmap.v1`: unparsable JSON or a non-object gives the D15 defaults, and `sanitize()` drops each invalid field to its default and keeps the valid ones. The first `render()` saves the sanitized state over it (`saveState()` runs at the end of every render, as now). **Storage unavailable:** any throw leaves the rest of the steps undone, and the old key is never removed unless the copy succeeded. If `getItem` throws, the app uses the defaults and the system theme (D17, AC36). If only `setItem` throws, `neckmap.v1` stays where it was (a later visit with working storage migrates it) and the app uses the defaults, as D17 says for failing storage. **Rare case:** if the copy fails but a later `saveState()` in the same session succeeds (a passing quota error, say), `stringshift.v1` then holds that session's state, and the next load finds both keys and removes `neckmap.v1` unread, so the v6.2 settings are dropped. That is accepted. The v6.3 app never writes `neckmap.v1`; an old copy of the app, or a v6.2 tab still open, can write it again, and the next v6.3 load deletes it unread (the new key exists). The string `neckmap.v1` appears **once** in `index.html`, as the legacy key literal in the pre-paint script. | Users keep their saved key, scale, tuning, labels, spelling, theme and fold state. Migrating before the first paint keeps a saved "Dark" theme from flashing light on the first visit after the update. Copying the raw string keeps one validator (`sanitize`) and the v6.2 behaviour for bad data. Removing the old key leaves no stale copy. |
+| D84 | **The brand never truncates, wraps or hides; in portrait it is 17px (was 20px).** The `<h1>` keeps `white-space: nowrap; flex: none`. It is **not** a `fitText` target: its width is its own text, which D74's box rule forbids for a target, and the row's other items are sized from what it leaves. Its size is fixed per layout in CSS: **24px wide** (unchanged), **17px portrait** (`.layout-portrait .header .brand`, was 20px), **20px short landscape** (unchanged). Budget at 360×640 portrait (test environment, DejaVu Serif Bold, synthetic oblique; phone emulation): the row's fixed parts measure 70px (side padding, the 30px logo and two 8px gaps), and the Settings toggle needs ≥ 185px so that line 1 at the defaults ("A · Minor pentatonic", 150.7px at 13px) fits on one line in its 151px. So the brand text may take **≤ 105px**. Measured: "Neckmap" 20px 103.8px; "Stringshift" 20px **119.4px** (toggle 170.6px, line 1 wraps, header 63 → 73px, board m 27 → 26: fails AC139 and AC147), 18px 107.5px (fails the same way), 17.5px 104.5px (passes by 0.5px), **17px 101.5px** (toggle 188.5px; header, toggle text sizes and board m equal v6.2's at 360×640, 375×548, 390×664 and 390×844, defaults and stress state). Short landscape at 20px (119.4px) and wide at 24px (143.3px) fit as they are: the short bar stays 44px and only the summary shrinks a step (640×360 defaults 16 → 15px; 844×390 stress 15 → 14.5px); the wide tagline stays 16px on one line (257 → 239px at 768). If a width below 360px or a wider device font ever leaves less room, the toggle (the row's flexible item) gives way: its lines shrink and wrap per D72–D74 and the board refits; the brand itself stays whole. | The user's name is 10 letters against 7; at the portrait size it would cost the toggle 15.6px and the board a pixel of marker at 360 wide. 17px keeps every v6.2 portrait measurement, and the brand stays bold italic and fully readable. **One portrait size for simplicity:** 17px at every portrait width, although 390px and wider would have room for 20px; a width-dependent size would add a breakpoint and a second set of measurements for a 3px difference (§11). **Iowan Old Style (iPhone) is not measured here** (it is not installed in the test environment); it is expected to be narrower than DejaVu Serif. If it is wider, the Settings toggle shrinks and wraps first (D72–D74) and the brand stays whole; the manual iPhone check (AC166) looks at line 1. |
+| D85 | **The PDF says Stringshift.** Page 1 brand (Times-Italic 20, x 32, y 18) and page 2 brand (Times-Italic 13, x 22, y 12) read "Stringshift"; the footer reads "Made with Stringshift · 18 Dec 2026"; Info `/Title` is "Stringshift · A Minor pentatonic · Standard" (UTF-16BE hex with BOM, as before), `/Creator (Stringshift)`, `/Producer (Stringshift)`; file names are `stringshift-<key>-<scale>-<tuning>.pdf` (§7a's slug rules unchanged). **Layout:** unchanged, except what follows the brand's width: page 2's subtitle still starts 12pt after the brand, so it moves right by 54.18 − 48.37 = **5.81pt** (Times-Italic 13), and the footer words after the brand move right by 126.28 − 124.50 = **1.78pt** (the Helvetica 8 footer string). The longest page-2 subtitle over every key, scale and tuning name then ends at about x 366, far inside W (720 / 769.89). The longest file name over all 17 × 19 × 41 combinations becomes 83 characters (was 79), under the 120 cap, so no name is cut. **Bytes:** deterministic as before (AC91, AC142); about 40 bytes longer; the caps (Letter ≤ 103,045, A4 ≤ 107,458, every file ≤ 150 KB) are unchanged. New reference sizes and SHA-256 hashes go in §19 and replace §18's; `docs/sample-export.pdf` is regenerated. | The PDF carries the app's name in four places plus its file name; they must all follow the rename. Widths are from reportlab's Times-Italic and Helvetica metrics (`stringWidth`), the same source as the app's width tables. |
+| D86 | **Docs: the name changes going forward; history stays as written.** SPEC.md's title, status and the current-spec rows that size or name the brand (§7a "File name", §7c "Type") get the new name or a v6.3 note. Decisions D1–D81, ACs AC1–AC158, §11's earlier entries and the build notes §12–§18 keep "Neckmap" where they record what was built or decided then; D82 says how to read them. `CLAUDE.md` names no app ("Browser-based guitar scale visualizer") and needs no change. There is no README; none is created. `.claude/agents/reviewer.md` names no app. `docs/screenshots/` file names carry no app name; earlier screenshots stay as they are (they show the app as it was). The test suites' header comments in the scratchpad are not shipped and may keep "Neckmap". **Out of scope:** the repository's name and folder (`guitar-scales`), any hosting or domain, a favicon, a web-app manifest or `application-name` meta (none exists today), and the logo's artwork (it shows a neck and markers, not a letter, so it fits the new name). | Rewriting history would hide what earlier versions did and why. The repository name is the user's call, outside the app. |
 
 ## 5. Requirement 1: orientation
 
@@ -373,7 +380,7 @@ The marker tokens are the same in both themes because the board is rosewood in b
 
 **Trigger.** `button#exportPdf` (D48; **v6:** placed and styled per D67, handler unchanged). Its handler reads `app.state`, picks the paper size (D44), calls `buildPdf(app.state, { date: new Date(), paper })`, and saves the bytes (D42). It never calls `render()` or `saveState()` and changes no DOM outside the temporary `<a>`.
 
-**File name.** `neckmap-${slug(keyName)}-${slug(scale.name)}-${slug(tuningName)}.pdf`, where `slug(s)` = replace each `#` with `-sharp`, lower-case, turn every run of other non-`[a-z0-9]` characters into one `-`, and trim `-` from both ends. The key is first written in words for flats: `Bb` → `B-flat`, so a key never loses its accidental. The tuning name is the preset name or "Custom". The **tuning name** is the preset's display name (or "Custom") through the same `slug`, with no other changes: "Eb Standard" → `eb-standard`, "DADGAD (Dsus4)" → `dadgad-dsus4`, "F# F# F# F# E B" → `f-sharp-f-sharp-f-sharp-f-sharp-e-b`. Only the key gets the flat-in-words rule, because "eb" is unambiguous inside a tuning name but a bare key "b" could be B or a flat. The whole name is capped at 120 characters before `.pdf`. Examples:
+**File name.** `neckmap-${slug(keyName)}-${slug(scale.name)}-${slug(tuningName)}.pdf` (**v6.3:** the prefix is `stringshift-`, from `pdfSlug(APP_NAME)`, D85; e.g. `stringshift-a-minor-pentatonic-standard.pdf`), where `slug(s)` = replace each `#` with `-sharp`, lower-case, turn every run of other non-`[a-z0-9]` characters into one `-`, and trim `-` from both ends. The key is first written in words for flats: `Bb` → `B-flat`, so a key never loses its accidental. The tuning name is the preset name or "Custom". The **tuning name** is the preset's display name (or "Custom") through the same `slug`, with no other changes: "Eb Standard" → `eb-standard`, "DADGAD (Dsus4)" → `dadgad-dsus4`, "F# F# F# F# E B" → `f-sharp-f-sharp-f-sharp-f-sharp-e-b`. Only the key gets the flat-in-words rule, because "eb" is unambiguous inside a tuning name but a bare key "b" could be B or a flat. The whole name is capped at 120 characters before `.pdf`. Examples:
 - A, Minor pentatonic, Standard → `neckmap-a-minor-pentatonic-standard.pdf`
 - C#, Natural minor (Aeolian), Drop C# → `neckmap-c-sharp-natural-minor-aeolian-drop-c-sharp.pdf`
 - Bb, Major (Ionian), F# A E G# A E → `neckmap-b-flat-major-ionian-f-sharp-a-e-g-sharp-a-e.pdf`
@@ -576,7 +583,7 @@ The violet root chip on the dark card is 3.14:1 as a shape, and it keeps its 2px
 
 | Element | Font | Size / weight / style | Colour |
 |---|---|---|---|
-| Brand "Neckmap" | serif | 24px wide, 20px portrait and short; 700 italic; letter-spacing −.01em | `--text` |
+| Brand "Neckmap" (**v6.3:** "Stringshift") | serif | 24px wide, 20px portrait and short (**v6.3:** 17px portrait, D84); 700 italic; letter-spacing −.01em | `--text` |
 | Tagline (wide only) | serif | 16px, 400 italic | `--muted` |
 | Tuning, Key, Scale selects (selected value) | serif | 18px, 400 | `--text` |
 | Settings toggle line 1 | serif | 17px, 700, line-height 1.2 | `--text` |
@@ -978,6 +985,87 @@ The stops follow D75: the screen dome composited over the base colour (`#dome-c`
 ### Test sizes
 
 CLAUDE.md's five, each in Light and Dark: 360×640, 390×844 (portrait and 844×390 landscape), 768×1024, 1440×900.
+
+## 7f. v6.3: the app is named Stringshift (D82–D86)
+
+**Scope.** The name wherever the app shows or writes it, the storage key and its migration (D83), the portrait brand size (D84), and the PDF's name strings, footer, metadata and file name (D85). **Not changed:** the board SVG, markers, colours and tokens, the chrome's styling apart from one font size, the layouts, `fitText` and its targets, the fit formula, the tunings, the tagline, the logo artwork, and the PDF's layout, fonts, objects and colours. One `render()` path, as before.
+
+### Every occurrence today and what it becomes
+
+Found by a case-insensitive search for "neckmap" over the repository (excluding `.git`): only `index.html`, `SPEC.md` and `docs/sample-export.pdf` contain it. Line numbers are the v6.2 build's (`b514be1`).
+
+| Where (index.html) | Today | v6.3 |
+|---|---|---|
+| L7 `<meta name="description">` | "Neckmap: guitar scales in any tuning, readable in any orientation." | "Stringshift: guitar scales in any tuning, readable in any orientation." |
+| L8 `<title>` | `Neckmap` | `Stringshift` |
+| L13 pre-paint script | reads `neckmap.v1` for the theme | the D83 migration, then reads `stringshift.v1`; `'neckmap.v1'` stays here once, as the legacy key literal |
+| L759 header `<h1>` `.brand-text` | `Neckmap` | `Stringshift` (accessible name of the `<h1>` "Stringshift"; the logo SVG stays `aria-hidden`) |
+| L947 constants | `const STORAGE_KEY = 'neckmap.v1';` | `const STORAGE_KEY = 'stringshift.v1';` plus `const APP_NAME = 'Stringshift';` beside it |
+| L2060 comment on `pdfFileName` | `neckmap-<key>-<scale>-<tuning>.pdf` | `<slug(APP_NAME)>-<key>-<scale>-<tuning>.pdf` (so the comment holds no literal name and AC159 stays strict) |
+| L2065 file-name prefix | `'neckmap'` | `pdfSlug(APP_NAME)` (= `stringshift`) |
+| L2090 PDF footer | `Made with Neckmap · ${dateText}` | `` `Made with ${APP_NAME} · ${dateText}` `` |
+| L2099 PDF page 1 brand | `'Neckmap'` | `APP_NAME` |
+| L2130–2131 PDF page 2 brand and the subtitle's x | `'Neckmap'`, `textWidth('Neckmap', 'F3', 13)` | `APP_NAME`, `textWidth(APP_NAME, 'F3', 13)` |
+| L2163 Info dictionary | `/Title` "Neckmap · …", `/Creator (Neckmap)`, `/Producer (Neckmap)` | `` `${APP_NAME} · …` ``, `/Creator (Stringshift)`, `/Producer (Stringshift)` (written from `APP_NAME`; ASCII, so the literal-string form stays) |
+| L2232–2246 `selfTest` | message prefixes "Neckmap: …"; WinAnsi word "Made with Neckmap · 18 Dec 2026"; `textWidth('Neckmap', 'F3', 10)` ≈ 37.21 | prefixes `` `${APP_NAME}: …` ``; the word built from `APP_NAME`; `textWidth(APP_NAME, 'F3', 10)` ≈ **41.68** (reportlab `stringWidth('Stringshift', 'Times-Italic', 10)`); a new assert that `APP_NAME` is printable ASCII (`/^[\x20-\x7e]+$/`) with no `(`, `)` or `\`, so `/Creator` and `/Producer` stay valid PDF literal strings without escaping |
+| CSS `.layout-portrait .header .brand` | `font-size: 20px` | `font-size: 17px` (D84) |
+
+| Elsewhere | v6.3 |
+|---|---|
+| `docs/sample-export.pdf` (brand, footer and Info hold "Neckmap") | regenerated from the v6.3 build (Letter, defaults, fixed date) |
+| `SPEC.md` | title and status renamed; history kept (D86) |
+| `CLAUDE.md`, `.claude/agents/reviewer.md`, `docs/screenshots/*` file names | no app name; unchanged |
+| README | none exists; none is created |
+
+Checked and **not** present: no `aria-label`, `title` attribute, `alt` text, legend, footer text on screen, `og:`/`application-name` meta, manifest or favicon names the app. The on-screen footer reads "Square = root · Circle = scale note · Strings numbered 1 (high) to 6 (low)" and is unchanged.
+
+**After the change:** a case-insensitive search of `index.html` for "neckmap" finds exactly one match, the `'neckmap.v1'` literal in the pre-paint script (its comment says "the pre-v6.3 key", not the old name). Every match of `/stringshift/i` is either "Stringshift" or the lower-case key `stringshift.v1`. The PDF file names' lower-case prefix is computed, not written.
+
+### Migration (D83)
+
+The pre-paint script, in its existing ES5 style and `try`/`catch`:
+
+```
+var t = 'system';
+try {
+  var KEY = 'stringshift.v1', OLD_KEY = 'neckmap.v1';      // OLD_KEY: the pre-v6.3 key
+  var cur = localStorage.getItem(KEY);
+  var old = localStorage.getItem(OLD_KEY);
+  if (cur === null && old !== null) { localStorage.setItem(KEY, old); cur = old; }
+  if (old !== null) localStorage.removeItem(OLD_KEY);
+  t = (JSON.parse(cur || '{}') || {}).theme || 'system';
+} catch (e) { /* storage unavailable or bad JSON: system theme */ }
+```
+
+(A sketch; the builder may arrange it differently if the behaviour is the same.) If the `JSON.parse` throws after a successful migration, the copy and the removal have already happened, which is the intended order. Outcomes:
+
+| Before load | After load | App state |
+|---|---|---|
+| only `neckmap.v1`, valid | only `stringshift.v1` (holding the sanitized state after the first render) | the saved choices, theme applied before first paint |
+| only `neckmap.v1`, corrupt (`{not json`, `"x"`, `[]`, `null`, an object with bad fields) | only `stringshift.v1` | as v6.2 with that value: defaults for whatever is invalid, valid fields kept; no console error |
+| both keys | only `stringshift.v1`, its value from before (old one removed unread) | from `stringshift.v1` |
+| only `stringshift.v1` | unchanged; no `setItem`/`removeItem` from the migration | from `stringshift.v1` |
+| neither | as v6.2 (the first render saves the defaults under `stringshift.v1`) | defaults |
+| `getItem` throws | nothing changes | defaults, system theme, no console error (AC36) |
+| `setItem` throws, only `neckmap.v1` | `neckmap.v1` kept, not removed | defaults (D17) |
+
+### Brand in the header (D84)
+
+| Layout | Brand size | "Stringshift" width (test env.) | Effect |
+|---|---|---|---|
+| Portrait (360–699px wide) | **17px** (was 20) | 101.5px (Neckmap at 20px: 103.8) | Settings toggle 188.5px at 360 (v6.2: 186.3); header and board as v6.2 |
+| Short landscape | 20px | 119.4px (+15.6) | bar 44px; summary may be one 0.5–1px step smaller |
+| Wide | 24px | 143.3px (+18.8) | header 63px; tagline 16px on one line at 768 and 1440 |
+
+The brand is never truncated, wrapped, hidden or set by `fitText`.
+
+### PDF (D85)
+
+Text, metadata and file name as D85. `buildPdf` stays pure; the page layout, fonts (Times-Italic is still used only for the two brand words), objects, shadings and colours are unchanged. `pdftotext -bbox` against v6.2 differs only in the brand words' text and widths, page 2's subtitle (+5.81pt) and the footer words after the brand (+1.78pt).
+
+### Test sizes
+
+CLAUDE.md's five, each in Light and Dark: 360×640, 390×844 (portrait and 844×390 landscape), 768×1024, 1440×900; plus 640×360, 375×548 and 390×664 for the header budget (AC161).
 
 ## 8. Fret count: 15
 
@@ -1426,7 +1514,83 @@ Unless a test says otherwise, v6.2 tests run in Chromium from `file://` with `lo
      - **Screenshots.** Before (the v6.1 build) and after Playwright screenshots at the five sizes, Light and Dark (portrait also with the card expanded, short landscape with the panel open), as `docs/screenshots/v6.2-compare-*.png`; close crops at 1440×900 and 390×844 of (a) frets 0–12 at the defaults, so roots in the open column, inlays and wound strings sit next to markers, (b) the scale-strip chips in Light and Dark, and (c) the header logo; `pdftoppm -r 100` renders of both PDF pages, colour and `-gray`, before and after, as `docs/screenshots/v6.2-pdf-*.png`; `docs/sample-export.pdf` regenerated. In the Dark screenshots the brass notes and chips sit close to the dark accent `#d9a84e` (selected tab key, links, focus ring); that is intended (D76), not a defect.
 158. **iPhone check (manual, user).** In Safari, Light and Dark: brass notes and garnet roots read clearly on the rosewood, including roots on open strings (the light ring shows the square); brass dots are not confused with the pearl inlays at frets 3–12; chips look right on the light and dark cards; the header logo shows the new colours; the saved PDF in Files shows brass and garnet markers, and a greyscale print shows roots clearly darker than notes.
 
+**v6.3: the app is named Stringshift (D82–D86, §7f)**
+
+Unless a test says otherwise, v6.3 tests run in Chromium from `file://` with `localStorage` cleared, at the five sizes, in Light and Dark; portrait sizes use phone emulation (`isMobile`, `hasTouch`; D-B51). "Defaults" and "stress state" are as in the v6.1 ACs. "The v6.2 build" is commit `b514be1` (`git show b514be1:index.html`); the builder saves it to the scratchpad and captures its baselines before any edit (AC162, AC164).
+
+159. **Name everywhere, nothing left over.**
+     - `document.title` is "Stringshift"; the meta description is "Stringshift: guitar scales in any tuning, readable in any orientation."; the only `h1` has `textContent.trim()` "Stringshift" and accessible name "Stringshift"; `.tagline` reads "Scales in any tuning".
+     - In the page, `APP_NAME === 'Stringshift'` and `STORAGE_KEY === 'stringshift.v1'`.
+     - A case-insensitive static search of `index.html` finds "neckmap" exactly once, and that match is the `'neckmap.v1'` string literal inside the pre-paint `<script>` in `<head>`. Every match of `/stringshift/i` is exactly "Stringshift" or "stringshift.v1" (no "StringShift", "STRINGSHIFT" or "String Shift"). A search of the repository outside `.git`, `SPEC.md` and `docs/screenshots/` finds no "neckmap" (this covers `docs/sample-export.pdf`).
+     - `selfTest()` raises no assertion, and its messages start "Stringshift:". It asserts that `APP_NAME` matches `/^[\x20-\x7e]+$/` and contains no `(`, `)` or `\` (checked by temporarily stubbing a bad name in a test copy: the assert fires).
+160. **Storage migration (D83).** Each case seeds storage with an init script before the first load, then loads once and inspects `localStorage` and the app; "saved state" is key D, Dorian, Drop D, Intervals, ♭ spelling, theme Dark, `controlsOpen: true`.
+     - Only `neckmap.v1` = the saved state: the app shows it (key, scale, preset, labels, spelling, portrait card open at 390×844); `data-theme` is `dark` when `<body>` is first parsed (an init-script `MutationObserver` sees it set before `body` exists); afterwards `neckmap.v1` is absent and `stringshift.v1` parses to the saved state. A reload changes nothing.
+     - Only `neckmap.v1` corrupt, once each with `{not json`, `"x"`, `[]`, `null`, and `{"key":"Q","scale":"dorian","theme":"blue"}`: no console error; the first four give the D15 defaults and the system theme; the last gives Dorian with every other field at its default; afterwards only `stringshift.v1` exists and it parses to the state shown.
+     - Both keys (old = saved state, new = defaults with key E): the app shows key E; `neckmap.v1` is removed.
+     - Both keys with different themes (old = saved state with theme Dark, new = defaults with theme Light): `data-theme` is `light` when `<body>` is first parsed (the init-script observer never sees `dark`), the app's theme is Light, the Light tab is selected, and `neckmap.v1` is removed. The old theme never paints.
+     - Only `stringshift.v1`: a spy on `Storage.prototype.setItem` and `removeItem` installed before load records no call with `neckmap.v1` and no `removeItem` at all.
+     - `localStorage` access throwing: defaults, no console error (AC36). `setItem` throwing (stubbed) with only `neckmap.v1` set: defaults, no console error, and `neckmap.v1` still holds its value.
+     - Over a session of changes (key, scale, tuning, labels, spelling, theme, fold), the spy records `setItem` only with `stringshift.v1`. AC35 (reload restores the settings) passes on the new key.
+161. **Brand fits (D84).** At the defaults and the stress state, both themes:
+     - The `.brand` computes 17px at 360×640, 375×548, 390×664 and 390×844; 20px at 844×390 and 640×360; 24px at 768×1024 and 1440×900; bold italic serif (AC114's font checks) at all of them.
+     - At every size, the brand text is on one line (`Range.getClientRects()` gives one line box), its `Range` box lies inside the header row and the viewport, `.brand` has `scrollWidth ≤ clientWidth`, and it is the full word "Stringshift" (no ellipsis, AC135).
+     - Portrait: `header.offsetHeight` and the board's marker size equal the v6.2 build's in each case (expected: 63px and m 27 at 360×640, 63 and 32 at 390×844, 63 and 28 at 390×664, 63 and 24 at 375×548 with the defaults; 72 and 26 at 360×640, 73 and 32 at 390×844, 73 and 27 at 390×664 with the stress state). `#settingsToggle` is ≥ 185px wide at 360×640, and `#stLine1` is on one line there with the defaults. AC117, AC118, AC139 and AC147 pass.
+     - Short landscape: the bar is exactly 44px (AC50, AC147), the theme toggle and summary button lie inside the viewport, no horizontal overflow, and the summary follows AC137.
+     - Wide: the header is 63px; the tagline is 16px on one line with the defaults at 768×1024 and 1440×900 (AC137).
+162. **Board and fit unchanged.** At 1440×900, 768×1024, 390×844, 360×640 and 844×390, defaults and stress state, Light: `#boardSvg`'s `outerHTML` equals the v6.2 build's, byte for byte. AC70–AC72 give their v6.2 values, and a theme change makes no SVG mutation (AC43).
+163. **PDF names (D85).**
+     - `pdftotext` of page 1 contains "Stringshift" and "Made with Stringshift · 18 Dec 2026"; page 2 contains "Stringshift" and "Made with Stringshift · 18 Dec 2026". No byte sequence matching `/neckmap/i` appears anywhere in the file (raw bytes, and the decoded `/Title`).
+     - The raw Info has `/Title <FEFF…>`, which pypdf decodes to "Stringshift · A Minor pentatonic · Standard", and `/Creator (Stringshift) /Producer (Stringshift)`.
+     - AC86 holds: page 1's "Stringshift" uses `/F3`, page 2's "Stringshift" uses `/F3`, and no other text uses `/F3`.
+     - Downloads are named as AC84 with the prefix `stringshift-`: `stringshift-a-minor-pentatonic-standard.pdf`, `stringshift-c-sharp-natural-minor-aeolian-drop-c-sharp.pdf`, `stringshift-b-flat-major-ionian-f-sharp-a-e-g-sharp-a-e.pdf`, `stringshift-e-flat-minor-pentatonic-eb-standard.pdf`, and a custom tuning ends in `-custom.pdf`. The iPhone share path (AC96) shares a `File` with the same name.
+     - Over all 17 keys × 19 scales × 41 presets, `pdfFileName` starts `stringshift-`, ends `.pdf`, and is ≤ 124 characters, and none is cut by the 120 cap (expected longest 83). Over the same set plus "Custom", page 2's subtitle ends at x ≤ W by `textWidth` (expected ≤ 366).
+     - `textWidth(APP_NAME, 'F3', 10)` is 41.68 within 0.01, equal to reportlab's `stringWidth('Stringshift', 'Times-Italic', 10)`; AC97's width checks run with "Stringshift" in place of "Neckmap".
+164. **PDF layout and bytes.**
+     - **Baseline:** Letter and A4 files for the defaults and for Diminished (W-H) in Notes and in Intervals, built with `buildPdf` from the v6.2 build (fixed date), captured before any edit; the defaults' sizes and hashes equal §18's.
+     - `pdftotext -bbox` of every page matches the baseline word for word, except that each "Neckmap" word reads "Stringshift". Every word starts within 0.5pt of its baseline position, except: page 2's subtitle words start 5.81pt (±0.5) to the right; the footer words after the brand ("·", the day, month and year) start 1.78pt (±0.5) to the right; the brand words' right edges follow their new widths. "Page n of 2" does not move.
+     - Structure as AC141 (two pages, trailer `/Size 16`, Info object 11, no `/Filter`, `/ExtGState`, `/SMask`, `/ca`, `/CA` or `/Group`); AC93's palette and AC155's marker checks pass unchanged.
+     - **Determinism and size:** identical bytes on two calls, at 390×844 and 1440×900, Light and Dark; the bytes differ from v6.2's; defaults Letter ≤ 103,045 and A4 ≤ 107,458 bytes; Diminished (W-H) ≤ 150 KB; AC94 holds. The builder records the new sizes and SHA-256 hashes in §19; they replace §18's as the reference for AC121 and AC142. `docs/sample-export.pdf` is regenerated and its SHA-256 equals the recorded Letter defaults hash.
+165. **Amended ACs (listed here so the suites can be updated in one place).** Each keeps its method; "Neckmap" reads "Stringshift" and `neckmap.v1` reads `stringshift.v1`:
+     - **AC1:** the `<title>` is "Stringshift".
+     - **AC35, AC36, AC65 (`controlsOpen` sanitize), AC81, AC95:** they read or seed storage under `stringshift.v1`.
+     - **AC84:** the file names of AC163.
+     - **AC86:** the two `/F3` words are "Stringshift".
+     - **AC87:** page 1 contains "Stringshift" and "Made with Stringshift · 18 Dec 2026"; `/Title` decodes to "Stringshift · A Minor pentatonic · Standard".
+     - **AC97:** the Times-Italic width check uses "Stringshift"; the WinAnsi word list has the new footer.
+     - **AC121:** the `pdftotext -bbox` comparison with v5.1 exempts the brand word (now "Stringshift") as before, and allows the footer words after the brand +1.78pt and page 2's subtitle its existing exemption; reference hashes from §19.
+     - **AC126:** the only `h1` is "Stringshift".
+     - **AC142:** reference sizes and hashes from §19; caps unchanged.
+     - **AC143 and AC155:** their `pdftotext -bbox` comparisons (with v6 and v6.1) take AC164's exceptions (brand text, page 2 subtitle +5.81pt, footer words after the brand +1.78pt); AC155's hash record moves to §19.
+     - **AC128, AC146, AC158 (manual):** "Neckmap" in the saved file reads "Stringshift".
+     - Not amended: retired ACs (AC40, AC98–AC111) and every AC that names neither the app nor the storage key.
+166. **Regression and process.**
+     - All existing suites pass with only the AC165 amendments: `ac.js`, `ac3`–`ac6`, `ac61.js`, `hov61.js`, `ac62.js`, `axe5.js`, `axe6.js` (including forced colours), in `/tmp/claude-0/s/924926543015/scratchpad/`. **Builder work, before running them** (keep the v6.2 copies as `*.v62.js`):
+       - `ac.js` (AC1): title "Stringshift".
+       - `ac4.js` (AC65, the `controlsOpen` sanitize check): storage key `stringshift.v1`.
+       - `ac5.js` (AC81, AC84, AC86, AC87, AC95, AC97): storage key, file names, `/F3` words, page text, `/Title`, the Times-Italic width word.
+       - `ac6.js` (AC121, AC126): brand word and footer shift in the bbox exemptions; reference hashes from §19; `h1` "Stringshift".
+       - `ac61.js` (AC142, AC143): §19 hashes; bbox exceptions per AC164.
+       - `ac62.js` (AC155): bbox exceptions per AC164; §19 hashes. Its AC150 baseline stays v6.1 for the board markup (unchanged, AC162).
+       - `ac3.js`, `hov61.js`, `axe5.js`, `axe6.js`: no name or key expected; run as they are, and fix only a stray `neckmap.v1`.
+       - A new `ac63.js` for AC159–AC164, plus no console errors and no network requests.
+       - If any suite is missing, the builder rebuilds the checks it needs from the ACs as written and says so in §19. AC35's and AC65's known headless timing flakes (§16, §18) are rerun, not ignored.
+     - axe-core reports no serious or critical violations at the five sizes, Light and Dark (card collapsed and expanded in portrait, panel open in short landscape).
+     - **Screenshots.** Before (the v6.2 build) and after Playwright screenshots at the five sizes, Light and Dark (portrait also with the card expanded, short landscape with the panel open), as `docs/screenshots/v6.3-compare-*.png`; close crops of the header at 360×640, 390×844, 844×390, 640×360 and 1440×900 (defaults and stress state at 360×640 and 640×360); `pdftoppm -r 100` renders of both PDF pages before and after, as `docs/screenshots/v6.3-pdf-*.png`; `docs/sample-export.pdf` regenerated.
+     - **iPhone check (manual, user).** In Safari: the header reads "Stringshift" in Iowan Old Style on one line in portrait and landscape; in portrait at the defaults the Settings toggle's line 1 ("A · Minor pentatonic") is on one line; with settings saved by the v6.2 build at the same address, opening v6.3 keeps them (including the theme, with no light flash in Dark); the exported file is named `stringshift-….pdf` and shows "Stringshift" in Files.
+
 ## 11. Open Questions
+
+**v6.3: no blocking questions.** The user named the app (D82).
+
+**v6.3: outside the app, the user's call:** whether the repository and its folder (`guitar-scales`) are renamed, and any hosting, domain or store listing. None of it affects the build. **No trademark or domain check** has been done for "Stringshift" (as for "Neckmap", D16).
+
+**v6.3: decided in this draft, not asked** (tell us if any is wrong):
+- **Portrait brand 17px, not 20px (D84).** At 20px the longer word costs the Settings toggle 15.6px at 360 wide: the summary's first line wraps, the header grows from 63 to 73px and the markers shrink from 27 to 26px. 17px keeps every v6.2 portrait measurement. The alternatives were keeping 20px and accepting the taller header, or hiding the word below some width as v5 once did (D50), which would hide the new name on phones. Wide (24px) and short landscape (20px) keep their sizes.
+- **One portrait size, not two.** The alternative was 17px below about 385px wide and 20px above (390px phones have room for 20px). One size is simpler: no breakpoint, one set of measurements, and the same brand on every phone.
+- **Settings carry over (D83).** `neckmap.v1` is copied to `stringshift.v1` once, in the pre-paint script, and then deleted; a corrupt old value behaves as it did before (defaults for what is invalid). Starting everyone fresh was the alternative.
+- **The PDF file name says `stringshift-…`**, and the Info `/Creator` and `/Producer` say "Stringshift" (D85).
+- **History stays as written (D86):** earlier decisions, ACs and build notes keep "Neckmap"; old screenshots are not redone.
+- **The tagline stays "Scales in any tuning"** and the logo artwork is unchanged.
 
 **v6.2: no open questions.** The user chose "A · Brass & Garnet" from the mockup (D76).
 
