@@ -42,20 +42,20 @@
   --header-glass: rgba(243, 237, 227, .92);
   --shadow: 0 8px 24px rgba(42, 29, 20, .16);   /* short-landscape panel only */
   --scrim: rgba(42, 29, 20, .45);
-  --chip-edge: #047857;         /* mint alone is 1.44:1 on the card */
+  --chip-edge: #7a4e12;         /* brass alone is 1.79:1 on the card; same in both themes (SPEC D77) */
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b5848' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   /* Paper grain (SPEC D61): dark specks, alpha baked into the tile, at most .05 */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0.05 0.05'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", "DejaVu Serif", serif;
 
-  /* Board colours ("Aurora", SPEC D21): identical in both themes (rosewood everywhere). */
-  --note-bg: #6ee7b7;
-  --note-text: #052e1f;
-  --note-ring: rgba(5, 46, 31, .35);
-  --root-bg: #7c3aed;
+  /* Board colours ("Brass & Garnet", SPEC D76): identical in both themes (rosewood everywhere). */
+  --note-bg: #e3b55f;
+  --note-text: #2a1d14;
+  --note-ring: rgba(42, 29, 20, .35);
+  --root-bg: #9e2a3a;
   --root-text: #ffffff;
-  --root-ring: #ede9fe;
-  --root-glow: #a78bfa;
+  --root-ring: #f6dfc0;
+  --root-glow: #e07a7a;
   --marker-shadow: rgba(0, 0, 0, .40);
   --board-shadow: rgba(0, 0, 0, .18);
 
@@ -107,7 +107,6 @@
   --header-glass: rgba(21, 16, 12, .92);
   --shadow: 0 12px 32px rgba(0, 0, 0, .6);
   --scrim: rgba(8, 5, 3, .62);
-  --chip-edge: rgba(5, 46, 31, .35);
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b5a28b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   /* Light specks, at most .09 */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0.09 0.09'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -754,8 +753,8 @@ select.peg {
         <rect x="7" y="5" width="2.5" height="20" fill="#e2e8f0"/>
         <g stroke="#94a3b8" stroke-width="1.2"><path d="M16 5v20M23 5v20"/></g>
         <g stroke="#cbd5e1" stroke-width="1"><path d="M1 10h28M1 15h28M1 20h28"/></g>
-        <circle cx="19.5" cy="15" r="3.2" fill="#6ee7b7"/>
-        <rect x="9.8" y="7.3" width="5" height="5" rx="1.2" fill="#7c3aed" stroke="#ede9fe" stroke-width=".8"/>
+        <circle cx="19.5" cy="15" r="3.2" style="fill: var(--note-bg)"/>
+        <rect x="9.8" y="7.3" width="5" height="5" rx="1.2" style="fill: var(--root-bg); stroke: var(--root-ring)" stroke-width=".8"/>
       </svg>
       <span class="brand-text">Neckmap</span>
     </h1>
@@ -968,11 +967,11 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const INK = {
   page: '#fbf8f2', text: '#2a1d14', muted: '#6b5848', caption: '#7a4e12', hairline: '#ddd2c1',
   face: '#f3ede3', open: '#fbf8f2', inlay: '#d3c4ad', wire: '#a08b75', string: '#7d6a58', nut: '#3d2e22',
-  pill: '#ece3d4', note: '#6ee7b7', noteEdge: '#047857', noteText: '#052e1f', root: '#7c3aed',
+  pill: '#ece3d4', note: '#e3b55f', noteEdge: '#7a4e12', noteText: '#2a1d14', root: '#9e2a3a',
   rootText: '#ffffff', wood: '#4e2a1b',
-  // Marker shading (SPEC §7d, D75): the screen dome composited over the base colours, opaque.
-  noteHi: '#aff2d7', noteMid: '#7ae9bd', noteShade: '#56b48f',
-  rootSpot: '#9058f0', rootShade: '#5d2cb2',
+  // Marker shading (SPEC §7d, D75; v6.2 brass and garnet, D79): the screen dome composited over the base colours, opaque.
+  noteHi: '#f0d6a7', noteMid: '#e5bb6c', noteShade: '#b18d4a',
+  rootSpot: '#ad4a58', rootShade: '#76202c',
 };
 // Radial shadings in the markers' unit space (y up): centre, end radius, stitching bounds, colour pairs.
 const PDF_SHADINGS = {
@@ -1901,13 +1900,13 @@ function pdfCanvas(pageH) {
     },
     /** A shaded marker shape (SPEC §7d, D75): the shared unit form scaled to radius r at (cx, cy). */
     form(name, cx, cy, r) { ops.push(`q ${pdfNum(r)} 0 0 ${pdfNum(r)} ${X(cx)} ${Y(cy)} cm /${name} Do Q`); },
-    /** The mint circle: shaded face, then the edge stroke out to size/2 (as v6). */
+    /** The brass note circle: shaded face, then the edge stroke out to size/2 (as v6). */
     noteShape(cx, cy, h) {
       c.form('MkN', cx, cy, h - 0.375);
       c.stroke(INK.noteEdge); ops.push('0.75 w');
       c.circlePath(cx, cy, h - 0.375); ops.push('S');
     },
-    /** A note marker: violet rounded square for the root, mint circle otherwise (SPEC D19, D43). */
+    /** A note marker: garnet rounded square for the root, brass circle otherwise (SPEC D19, D43). */
     marker(cx, cy, size, isRoot, label, fontSize) {
       ops.push(isRoot ? '/NmRoot BMC' : '/NmNote BMC');
       const h = size / 2;
@@ -1920,7 +1919,7 @@ function pdfCanvas(pageH) {
   return c;
 }
 
-/** The header logo (wood tile, nut, wires, strings, mint dot, violet square) at size s. */
+/** The header logo (wood tile, nut, wires, strings, brass dot, garnet square) at size s. */
 function pdfLogo(c, x, y, s) {
   const k = s / 30;
   c.roundRect(x + 1 * k, y + 5 * k, 28 * k, 20 * k, 4 * k, INK.wood);

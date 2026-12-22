@@ -1,6 +1,6 @@
 # SPEC: Neckmap (guitar scale visualizer, v6.2)
 
-Status: **v6.2 drafted, awaiting critic review and user approval.** v6.2 replaces the mint and violet marker colours with warm ones that match the parchment-and-brass chrome and the rosewood neck: brass-gold note circles and garnet root squares (the user's choice, "A · Brass & Garnet", from `docs/screenshots/warm-palette-options.png`; D76–D81). Only colour values change: tokens, the header logo's marker shapes, the PDF's `INK` table and its shading stops. Shapes, sizes, domes, glints, the board, the chrome and the layouts are unchanged. Spec in §7e; acceptance criteria AC148–AC158; ACs that named the old colours are amended in place (listed in AC156); open questions in §11. Build notes will go in §18.
+Status: **v6.2 built and reviewed.** (Spec approved by the user; built by the single builder; build notes in §18.) v6.2 replaces the mint and violet marker colours with warm ones that match the parchment-and-brass chrome and the rosewood neck: brass-gold note circles and garnet root squares (the user's choice, "A · Brass & Garnet", from `docs/screenshots/warm-palette-options.png`; D76–D81). Only colour values change: tokens, the header logo's marker shapes, the PDF's `INK` table and its shading stops. Shapes, sizes, domes, glints, the board, the chrome and the layouts are unchanged. Spec in §7e; acceptance criteria AC148–AC158; ACs that named the old colours are amended in place (listed in AC156); open questions in §11. Build notes in §18.
 
 v6.1 built and reviewed; build notes in §17. v6.1 adds soft depth to the markers and chrome (domed markers and chips, recessed fields, a brass key for the selected tab, raised plates, bevelled pegs; D69–D71), makes long text shrink and then wrap instead of ending in "…" (D72–D74), and shades the PDF markers to match (D75). Spec in §7d; acceptance criteria AC129–AC147; open questions in §11; build notes in §17.
 
@@ -123,9 +123,9 @@ Scope: the single file `index.html`, with no build step, no frameworks, and no n
 | D76 | **v6.2: "Brass & Garnet" markers (user's choice, option A of four).** Note circles are brass-gold: `--note-bg #e3b55f`, `--note-text #2a1d14` (the light theme's `--text`), `--note-ring rgba(42,29,20,.35)`. Root squares are garnet: `--root-bg #9e2a3a`, `--root-text #ffffff`, `--root-ring #f6dfc0`, `--root-glow #e07a7a`. Same in both themes, as before, because the board is rosewood in both (D13). Everything else about the markers stays: circles and rounded squares (D19), the 2px ring, the glow's geometry (AC41), the domes, glint, rim and drop shadow (§7d). They are neutral white and black alphas, so they need no new values. **Supersedes** D21's colours and §7's and §7c's marker rows. | The user: the green and purple should be "warmer … match the warmer aesthetic of the rest of the UI and the guitar neck". Of four mockups (Brass & Garnet, Bone & Oxblood, Honey & Ember, Saffron & Plum) they chose A. Brass ties the notes to the brass accent (`--accent #7a4e12`) and the tab key; garnet reads as a deep red-brown lacquer next to rosewood. In dark, brass sits close to the dark accent `#d9a84e` (the tab key, links, focus ring); that is intended: notes and the accent are the same brass family, and they never share a surface (markers on the wood, chips on the card under their own edge and dome). |
 | D77 | **Chip edge: `#7a4e12` in both themes (as in the mockup the user approved).** `--chip-edge` is set once in `:root` and the dark override goes. The border is opaque, so its painted pixel is `#7a4e12` itself (the `--chip-lo` 18% black gradient under it does not show through; only anti-aliased pixels on the curve blend). Light: the edge is **6.77:1** against the card (brass alone is 1.79), so it carries the 3:1 boundary. Dark: the edge is **2.49:1** against the card, below 3:1, so in dark it is **decorative**: the boundary is the chip's fill, whose darkest ring next to the border (brass + 18% black, `#ba944e`) is **6.35:1** against the dark card (the plain brass 9.40), plus the circle and square shapes and the root's `#f6dfc0` ring (13.82). The edge against the fill just inside it is 2.55. | The user approved the mockup, which used `#7a4e12` in both themes. One value, in the palette already (the light `--accent`), and no theme override for a marker colour. |
 | D78 | **The header logo takes its marker colours from the tokens.** Its dot and square are drawn with `style="fill: var(--note-bg)"`, `style="fill: var(--root-bg); stroke: var(--root-ring)"` instead of hard-coded hex, as the dome stops already do (§7d), so the logo can never drift from the markers again. The logo's wood, nut, wires and strings keep their v6 literal colours (`#4e2a1b`, `#e2e8f0`, `#94a3b8`, `#cbd5e1`); recolouring those is out of scope (§11). The PDF logo already takes its colours from `INK` (D68). | One source of truth for marker colour. The v6 note "the header logo's hard-coded colours are unchanged" no longer holds for the marker shapes. |
-| D79 | **PDF markers in brass and garnet.** `INK.note #e3b55f`, `INK.root #9e2a3a`, `INK.noteText #2a1d14` (= `INK.text`), `INK.noteEdge #7a4e12` (= `INK.caption`); `rootText` stays white. The five shading stops are recomputed by D75's rule (the screen dome composited over the base, opaque, rounded to the nearest 8-bit value): `noteHi #f0d6a7`, `noteMid #e5bb6c`, `noteShade #b18d4a`, `rootSpot #ad4a58`, `rootShade #76202c` (§7e). The shading geometry, objects, forms and the 15% PDF glint are unchanged. | Matches the screen and the user's choice. Reusing text and caption colours for the label and edge shrinks the palette by two. A 32% glint would again bring the lightest root grey within 9 levels of the darkest note grey (`#bd6e79`, luma 134.9, against 144.1), so the PDF keeps D75's 15%. |
+| D79 | **PDF markers in brass and garnet.** `INK.note #e3b55f`, `INK.root #9e2a3a`, `INK.noteText #2a1d14` (= `INK.text`), `INK.noteEdge #7a4e12` (= `INK.caption`); `rootText` stays white. The five shading stops are recomputed by D75's rule (the screen dome composited over the base, opaque, rounded to the nearest 8-bit value; the values in §7e are normative, so `rootShade` is `#76202c` even though `Math.round(118.5)` would give `#77`): `noteHi #f0d6a7`, `noteMid #e5bb6c`, `noteShade #b18d4a`, `rootSpot #ad4a58`, `rootShade #76202c` (§7e). The shading geometry, objects, forms and the 15% PDF glint are unchanged. | Matches the screen and the user's choice. Reusing text and caption colours for the label and edge shrinks the palette by two. A 32% glint would again bring the lightest root grey within 9 levels of the darkest note grey (`#bd6e79`, luma 134.9, against 144.1), so the PDF keeps D75's 15%. |
 | D80 | **Roots separate from the wood by their ring, not their fill.** Garnet against the rosewood is only 1.01–2.17:1 (1.56–2.17 on the plain wood; 1.01 at the worst point, the lightened open-string column under a light grain stroke), lower than violet's 1.31–2.81 over the same five wood colours. That is accepted, as D21 already relied on the ring: the 2px `#f6dfc0` ring is **≥ 5.76:1** against every wood colour, the open column included (§7e), and the `#e07a7a` glow adds a halo. The ring, its 2px width and its paint order (above the glow) are therefore required, not decorative (AC152). | The ring did this job in v3 too ("violet alone is 2.31, so the ring does the separating", §7). A lighter red that stands out from the wood on its own would lose white-label contrast or drift toward orange, close to the brass. |
-| D81 | **Brass notes stay distinct from the pearl inlays, the bone nut and the gold wound strings.** The inlays are near-neutral cream (CIELAB chroma 3.6–11.7); brass is a saturated gold (chroma 49.9). Their colour difference, CIEDE2000, is **≥ 16.9** for every pearl stop composited at the inlays' .92 opacity over every wood colour (mint's was ≥ 24.7); in the PDF, brass against `INK.inlay #d3c4ad` is 15.2. Colour is not the only cue: inlays sit between strings, never on one; they are at most 18px across (radius `min(.17·S, 0.2·fret, 9)`) against markers of 24px or more; they have no label, ring or shadow, and markers paint above them. The wound strings (`#d2bb8e`) are the nearest colour (ΔE00 9.2), but they are 2.5–3.5px lines that pass under each marker, and the marker's dark `--note-ring` edge and drop shadow separate the two. | The user asked for warm colours, and warm colours sit nearer the bone and pearl of a real neck than mint did. The check makes sure a brass dot is never mistaken for an inlay, by colour, size, position and label. |
+| D81 | **Brass notes stay distinct from the pearl inlays, the bone nut and the gold wound strings.** The inlays are near-neutral cream (CIELAB chroma 3.6–11.7); brass is a saturated gold (chroma 49.9). Their colour difference, CIEDE2000, is **≥ 16.7** for every pearl stop composited at the inlays' .92 opacity over every wood colour (mint's was ≥ 24.7); in the PDF, brass against `INK.inlay #d3c4ad` is 15.2. Colour is not the only cue: inlays sit between strings, never on one; they are at most 18px across (radius `min(.17·S, 0.2·fret, 9)`) against markers of 24px or more; they have no label, ring or shadow, and markers paint above them. The wound strings (`#d2bb8e`) are the nearest colour (ΔE00 9.2), but they are 2.5–3.5px lines that pass under each marker, and the marker's dark `--note-ring` edge and drop shadow separate the two. | The user asked for warm colours, and warm colours sit nearer the bone and pearl of a real neck than mint did. The check makes sure a brass dot is never mistaken for an inlay, by colour, size, position and label. |
 
 ## 5. Requirement 1: orientation
 
@@ -943,7 +943,7 @@ Shape is the primary cue and is unchanged (D19: circles vs rounded squares, AC12
 | Neck colour | ΔE00 to brass `#e3b55f` (mint was) | Contrast |
 |---|---|---|
 | pearl stops `#fffdf6` / `#e7dfcf` / `#b9ae9a` | 25.9 / 19.9 / 16.5 (25.6 / 24.7 / 26.7) | 1.87 / 1.44 / 1.15 |
-| pearl at .92 opacity over each wood colour (worst: `#b9ae9a` over the open column, `#b2a591`) | **≥ 16.9** | — |
+| pearl at .92 opacity over each wood colour (worst: `#b9ae9a` over the open column under the light grain stroke) | **≥ 16.7** | — |
 | PDF inlay `#d3c4ad` | 15.2 (26.5) | 1.11 |
 | bone nut `#f4ecd8`, binding `#e9dcc2` | 20.5, 16.9 | — |
 | wound strings `#d2bb8e` | **9.2** (28.2) | 1.02 |
@@ -1387,7 +1387,7 @@ Unless a test says otherwise, v6.2 tests run in Chromium from `file://` with `lo
      - in the PDF the note edge `#7a4e12` is ≥ 3:1 against the face and the page (6.16 / 6.77), and the root fill is ≥ 3:1 against both (6.34 / 6.96).
      - The root fill against the wood (1.01–2.17) is recorded, not required (D80). In the rendered board at 390×844 and 1440×900, in every slot `.mk-ring` is the last shape element in `.mk-r` and `.mk-r` is followed only by `.mk-text` in its `.mk` (so nothing but the label paints over the ring); every displayed root's `.mk-ring` computes `stroke-width` 2px, `stroke-opacity` 1 and `stroke` `rgb(246, 223, 192)`, and no `.mk-ring` carries a `filter`.
 153. **Root vs note without hue.** The contrast between `--note-bg` and `--root-bg` is ≥ 3:1 (expected 3.88), and ≥ 3:1 after each of the Machado (2009) full-severity protanopia, deuteranopia and tritanopia matrices (expected 4.58, 3.55, 3.84). A `pdftoppm -gray` render of page 1 shows roots darker than notes as in AC143. Shapes per AC12.
-154. **Inlays stay inlays.** A script computes CIEDE2000 between `--note-bg` and each pearl stop (`#fffdf6`, `#e7dfcf`, `#b9ae9a`) composited at .92 over each wood colour of §7e (open-column composites included), and between `INK.note` and `INK.inlay` `#d3c4ad`: every value is ≥ 15 (expected ≥ 16.9 on screen, 15.2 in the PDF). On the rendered boards at 1440×900, 390×844 and 844×390, every inlay circle's radius is less than the marker radius − 2px, and no inlay centre lies on a string line. The before/after crop (AC157) shows frets 3–12 with markers next to inlays and over wound strings.
+154. **Inlays stay inlays.** A script computes CIEDE2000 between `--note-bg` and each pearl stop (`#fffdf6`, `#e7dfcf`, `#b9ae9a`) composited at .92 over each wood colour of §7e (open-column composites included), and between `INK.note` and `INK.inlay` `#d3c4ad`: every value is ≥ 15 (expected ≥ 16.7 on screen, 15.2 in the PDF). On the rendered boards at 1440×900, 390×844 and 844×390, every inlay circle's radius is less than the marker radius − 2px, and no inlay centre lies on a string line. The before/after crop (AC157) shows frets 3–12 with markers next to inlays and over wound strings.
 155. **PDF in brass and garnet.**
      - The `INK` values are §7e's. Every `rg`/`RG` colour in both content streams is a §7c "PDF paper" colour with §7e's note and root; none of `#6ee7b7`, `#047857`, `#052e1f`, `#7c3aed` (nor the five v6.1 stops) appears anywhere in the file, as `pdfRgb` numbers.
      - Objects 12 and 13 hold exactly §7e's stops in `/C0`/`/C1` (through `pdfNum`), with §7d's `/Coords`, `/Bounds`, `/Extend` and function types unchanged. Every `/NmNote` sequence has one `/MkN Do` and one `0.48 0.31 0.07 RG … S`; every `/NmRoot` has one `/MkR Do`; the label colours are `#2a1d14` (notes) and white (roots).
@@ -1625,7 +1625,7 @@ PDF:
 
 ## 17. Build notes (v6.1)
 
-Built by the single builder from the approved §7d (Q1, the root glint, stands as specified). The `reviewer` pass has not run yet. `index.html` gets the §7d tokens, the dome/drop-shadow/rim markers, the `.sel` wells with overlay values, the tray and brass key, the plates, the peg bevel, the domed chips, `fitText()` with its `ResizeObserver`, and the shaded PDF markers (objects 12–15). `#layer-board` is byte-identical to v6's at 1440×900, 768×1024, 390×844 and 844×390 (AC122 as amended).
+Built by the single builder from the approved §7d (Q1, the root glint, stands as specified). Reviewed afterwards; see "v6.1 reviewer fixes". `index.html` gets the §7d tokens, the dome/drop-shadow/rim markers, the `.sel` wells with overlay values, the tray and brass key, the plates, the peg bevel, the domed chips, `fitText()` with its `ResizeObserver`, and the shaded PDF markers (objects 12–15). `#layer-board` is byte-identical to v6's at 1440×900, 768×1024, 390×844 and 844×390 (AC122 as amended).
 
 **Tests (Chromium, `file://`).** v2 suite 34/34, v3 13/13 (AC40 retired, see below), v4 14/14, v5 21/21, v6 16/16, v6.1 (`ac61.js`) 17/17 (AC129–AC143, AC147 and a no-console-errors check). axe-core: 14/14 runs clean in `axe6.js`, 8/8 in `axe5.js`; AC138 adds a clean run with forced colours. No network requests. AC35 did not flake in this run. AC146 (iPhone) is the user's.
 
@@ -1675,7 +1675,7 @@ So the `feDropShadow` roughly quadruples raster work during the 180ms marker ani
 - PDF: `v6.1-pdf-page1/2.png` and `v6.1-pdf-gray-page1/2.png`.
 - Scripts in the session scratchpad: `ac61.js`, `shots61.js`, `trace61.js`.
 
-**Not verified here:** WebKit and a real iPhone (AC146): Iowan Old Style widths, picker zoom, drop-shadow smoothness, how the PDF's clip edges look in Files. Windows High Contrast was only emulated (`forcedColors`). The reviewer pass has not run.
+**Not verified here:** WebKit and a real iPhone (AC146): Iowan Old Style widths, picker zoom, drop-shadow smoothness, how the PDF's clip edges look in Files. Windows High Contrast was only emulated (`forcedColors`).
 
 ### v6.1 reviewer fixes
 - **D-B56 (checked tab on hover).** The tab hover rule had the same specificity as the checked rule and came later, so a hovered checked tab showed `--text` on the brass key (about 1.4–3.1:1). The hover rule now targets `input:not(:checked) + span` only; the checked tab keeps `--on-accent`. A check was added in `hov61.js` (passes in both themes).
@@ -1684,4 +1684,76 @@ So the `feDropShadow` roughly quadruples raster work during the 180ms marker ani
 
 ## 18. Build notes (v6.2)
 
-Not built yet: v6.2 is awaiting critic review and the user's approval. The builder records here the measured minima (AC151), the before/after screenshots (AC157), the PDF's new sizes and SHA-256 hashes (AC155, replacing §17's as AC121's reference), and any deviation.
+Built by the single builder from the approved §7e. Reviewed: no code findings (see "v6.2 reviewer fixes").
+
+**What changed in `index.html`** (17 lines modified and 1 deleted; nothing else):
+- `:root` marker tokens per §7e: `--note-bg #e3b55f`, `--note-text #2a1d14`, `--note-ring rgba(42, 29, 20, .35)`, `--root-bg #9e2a3a`, `--root-ring #f6dfc0`, `--root-glow #e07a7a` (`--root-text` unchanged); `--chip-edge #7a4e12` with the comment "brass alone is 1.79:1 on the card"; the block comment now reads `Board colours ("Brass & Garnet", SPEC D76)`.
+- `[data-theme="dark"]`: its `--chip-edge` line is deleted (dark inherits `#7a4e12`, D77).
+- Header logo (D78): the dot is `style="fill: var(--note-bg)"`, the small square `style="fill: var(--root-bg); stroke: var(--root-ring)"`; no `fill`/`stroke` attributes on those two. Wood, nut, wires and strings unchanged.
+- `INK` (D79): `note #e3b55f`, `noteEdge #7a4e12`, `noteText #2a1d14`, `root #9e2a3a`, `noteHi #f0d6a7`, `noteMid #e5bb6c`, `noteShade #b18d4a`, `rootSpot #ad4a58`, `rootShade #76202c`. `PDF_SHADINGS` and every drawing routine are untouched.
+- Comments: `noteShape`, `marker` and `pdfLogo` say brass/garnet; the INK shading comment cites D79.
+- Static search (AC148): none of the old hex values, no `rgba(5, 46, 31`, and no whole-word "mint", "violet" or "Aurora" remain.
+
+**Baselines (AC150, AC155), captured before any edit** from `git show d6865d0:index.html` (saved as `scratchpad/v61/index.html`, script `base62.js`): `#boardSvg` `outerHTML` at 1440×900, 768×1024, 390×844, 844×390, defaults and stress, Light; PDFs (defaults, Diminished W-H in Notes and in Intervals; Letter and A4). The v6.1 defaults equal §17's (Letter 80,740 / `8eb0c99c…`, A4 83,785 / `13d7cb32…`).
+
+**Tests (Chromium, `file://`).** v2 `ac.js` 34/34, v3 `ac3.js` 13/13 (AC40 SKIP, retired), v4 `ac4.js` 14/14, v5 `ac5.js` 21/21, v6 `ac6.js` 16/16, v6.1 `ac61.js` 17/17, `hov61.js` pass (both themes), new `ac62.js` 9/9 (AC148–AC155 plus no console errors and no network requests). axe-core: `axe6.js` 14/14 and `axe5.js` 8/8 runs with no violations; the forced-colours axe run (AC138, in `ac61.js`) is clean. AC35 did not flake this run.
+
+**Suite amendments (AC156; the v6.1 copies are kept as `*.v61.js`):**
+- `ac.js`: no change was needed. AC11 and AC12 read the colours from the computed tokens, not from literals, so they test the new pairs as written.
+- `ac3.js`: AC38 expects AC149's colours, and reads the logo's dot and square through computed `fill` (D78). AC39's marker tokens and `--chip-edge` follow §7e in both themes.
+- `ac5.js`: AC92's probes are `#9e2a3a` / `#e3b55f`. In AC93, the old marker colours and v6.1's five stops are banned in the streams and in the shading `/C0`/`/C1` arrays.
+- `ac6.js`: the marker tokens and `--chip-edge` follow §7e, and the chip-edge ratio row expects 6.77. AC119's root-chip border is `#f6dfc0`. AC121 pins the §18 hashes below. AC122 compares `#boardSvg` with v6.1.
+- `ac61.js`: AC131 has AC151's minima plus the note-chip black-alpha bound (≤ .18). AC132's root-chip border is `#f6dfc0`. AC142 pins the §18 hashes and checks that the bytes differ from v6.1 too. AC141 and AC143 read `INK`, so they needed no literal changes.
+- `hov61.js`, `axe5.js`, `axe6.js`: unchanged; none of them names a colour.
+
+**Decisions made while building:**
+- **D-B57 (ac62 delegates some checks).** AC151 reruns `ac61.js` AC131. AC153's greyscale render and AC155's rendered probes, forms, edges and clearance run `ac61.js` AC141/AC143 and `ac5.js` AC92/AC93 as child processes and parse their results, so no check is duplicated. AC155's NmNote check counts 39 brass edge strokes on page 1: one per board note (38) plus the legend's circle, which uses the same note shape inside `/NmLegend`.
+- **D-B58 (two figures differ slightly from §7e, all floors met).**
+  - Inlays: ΔE00 between brass and pearl `#b9ae9a` at .92 over the open column is 16.84 (§7e: 16.9, a rounding difference). Under the light grain stroke (`open+grain`, which AC154 also includes) it is **16.7**, the minimum. AC154 needs ≥ 15.
+  - The static luma of the shading stops, computed from the 2-decimal `pdfNum` values in the file, is notes ≥ 143.4 and roots ≤ 105.4 (§7e, from the hex: 144.1 / 105.2). The gap is 38 levels; the rule needs 20.
+- **D-B59 (inlay count).** AC154's rendered check finds 7 inlay circles (frets 3, 5, 7, 9, 15, and two at 12) at all three sizes, as the board has always drawn them.
+
+**Measured values:**
+- Marker labels (AC151, 582 labels, defaults and stress, three label modes, 390 and 1440):
+  - note ≥ **6.80** (black alpha ≤ .111);
+  - root ≥ **7.38** (white alpha 0);
+  - note chips ≥ **8.60** (black alpha 0);
+  - root chips ≥ **7.38** (white alpha 0).
+- Shapes (AC152): every row of §7e's table matches to 2 decimals.
+  - Root ring against the wood: ≥ **5.76**.
+  - Note fill against the wood: ≥ **3.92** (§7e 3.91; 4.59 on the open column).
+  - Root fill against the wood: 2.17 / 1.79 / 1.56 / 1.18 / 1.01 (recorded, D80).
+  - Chips and PDF: light chip edge 6.77; dark chip fill at its darkest 6.35; dark root-chip ring 13.82; PDF edge 6.16 / 6.77; PDF root 6.34 / 6.96.
+  - In every slot the ring is the last shape in `.mk-r`, 2px, opaque, with no filter.
+- Root vs note (AC153): 3.88. Machado full severity: protanopia 4.58, deuteranopia 3.55, tritanopia 3.84 (CIEDE2000 47.1 / 35.1 / 38.3). Luma 185.0 against 78.5.
+- Inlays (AC154):
+  - ΔE00 to brass: screen ≥ 16.7; plain pearl stops 25.9 / 19.9 / 16.5; PDF inlay 15.2; wound string 9.2 (recorded).
+  - Inlay radius is at most 9 against marker radii of 16–18.
+  - No inlay centre lies on a string.
+- Board (AC150): `#boardSvg` is byte-identical to v6.1 in all 8 cases. A theme change makes 0 mutations. Geometry (m, header height, board key) equals v6.1 at 390×664, 390×750, 430×740, 375×548, 360×640, 390×844, 844×390, and in the stress state at 360, 390 and 1440.
+- **PDF (AC155, AC142; replaces §17's reference)**, `date: new Date(2026, 11, 18, 9, 30)`:
+  - Defaults, Letter: **80,739 bytes**, SHA-256 `2eea613374a1db400e26f94fa5fe1597603a9e4b7e9a8b5501d353b54756e197` (= `docs/sample-export.pdf`, regenerated).
+  - Defaults, A4: **83,784 bytes**, SHA-256 `f92b47969cdd1aa0ddf330c792007d0c4c0e6316172781fe3569a7b3ba6b3bf3`.
+  - Diminished (W-H): Letter 114,563 bytes, A4 118,191. In Intervals: Letter 130,699, A4 134,352. All ≤ 150 KB.
+  - Each file is 1 byte smaller than v6.1's, only because the colour number strings are shorter. The bytes are identical on two calls at 390 and 1440, in Light and Dark.
+  - `pdftotext -bbox` matches v6.1 word for word in all six files: 2,268 words, all within 0.5pt.
+  - Greyscale: the root probes are 78 and the note probes 185–186. The lightest root pixel (outside its label) is 104 and the darkest note pixel 160.
+  - The smallest root-label clearance is **0.368** (position boxes), unchanged.
+
+**Files.**
+- Before/after (v6.1 vs v6.2, Light and Dark), in `docs/screenshots/`:
+  - `v6.2-compare-phone-portrait-360x640(-expanded).png` and `…-390x844(-expanded).png`;
+  - `v6.2-compare-phone-landscape-844x390(-panel).png`;
+  - `v6.2-compare-tablet-768x1024.png`, `v6.2-compare-desktop-1440x900.png`;
+  - stress state: `v6.2-compare-stress-360x640.png`, `…-844x390.png`.
+- Close crops at 2×, 1440 and 390: `v6.2-compare-crop-frets0-12-*.png` (roots in the open column, inlays, wound strings), `…-crop-chips-*.png`, `…-crop-logo-*.png`.
+- PDF: `v6.2-pdf-page1/2.png`, `v6.2-pdf-gray-page1/2.png`.
+- Scripts in the session scratchpad: `base62.js`, `ac62.js`, `shots62.js`, `pdf62.js`.
+
+**Not verified here:** a real iPhone and WebKit (AC158): how brass and garnet look on the device, roots on open strings, the saved PDF in Files and a greyscale print. Windows High Contrast was only emulated.
+
+### v6.2 reviewer fixes
+- The reviewer found no code defects; the change is colour values and comments only.
+- Spec sync: the inlay ΔE00 floor in D81, §7e and AC154 now says 16.7 (the measured minimum, under the light grain stroke); the §18 change count is corrected; D79 states that §7e's stop values are normative (the `rootShade` half-way rounding).
+- Recorded for a later recolour, not done now: derive the PDF shading stops from `INK.note`/`INK.root` with a small pure `mix()` helper instead of hand-written hex, so a recolour touches two values. That would change `rootShade` to `#77202c` and the PDF hashes.
+- Test note: in the final run AC65 (ac4, portrait card collapse) failed once and then passed three reruns in a row; it is timing-sensitive in headless Chromium, like AC35. All other suites passed on the first run.
