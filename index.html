@@ -56,8 +56,31 @@
   --root-text: #ffffff;
   --root-ring: #ede9fe;
   --root-glow: #a78bfa;
-  --marker-shadow: rgba(0, 0, 0, .35);
+  --marker-shadow: rgba(0, 0, 0, .40);
   --board-shadow: rgba(0, 0, 0, .18);
+
+  /* Soft depth (SPEC §7d, D69). Marker tokens are shared by both themes. */
+  --dome-hi: #ffffff;           /* highlight stops of #dome-c / #dome-r (alpha in stop-opacity) */
+  --dome-lo: #000000;           /* shade stops */
+  --marker-rim: rgba(255, 255, 255, .35);
+  --well-bg: rgba(243, 237, 227, .7);
+  --well-shadow: inset 0 1px 2px rgba(0, 0, 0, .08), inset 0 -1px 0 rgba(255, 255, 255, .12);
+  --tray-bg: rgba(243, 237, 227, .6);
+  --tray-shadow: inset 0 1px 2px rgba(0, 0, 0, .08);
+  --key-top: #8a632e;           /* accent + 12% white (D71) */
+  --key-bottom: #623e0e;        /* accent + 20% black */
+  --key-shadow: 0 1px 2px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .3);
+  --plate-top: #fbf9f3;
+  --plate-bottom: #f3ede3;
+  --plate-shadow: 0 1px 2px rgba(0, 0, 0, .1), inset 0 1px 0 rgba(255, 255, 255, .5);
+  --plate-pressed: inset 0 1px 2px rgba(0, 0, 0, .12);
+  --peg-sheen: linear-gradient(to bottom, rgba(255, 255, 255, .09), rgba(0, 0, 0, .14));
+  --peg-shadow: 0 1px 2px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .1);
+  --chip-hi: rgba(255, 255, 255, .45);
+  --chip-lo: rgba(0, 0, 0, .18);
+  --chip-root-hi: rgba(255, 255, 255, .3);
+  --chip-root-lo: rgba(0, 0, 0, .22);
+  --chip-shadow: 0 1px 2px rgba(0, 0, 0, .25);
 
   --header-h: 63px;
   color-scheme: light;
@@ -88,6 +111,16 @@
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b5a28b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   /* Light specks, at most .09 */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0.09 0.09'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Soft depth (SPEC §7d) */
+  --well-bg: rgba(37, 28, 21, .7);
+  --well-shadow: inset 0 1px 3px rgba(0, 0, 0, .4);
+  --tray-bg: rgba(37, 28, 21, .6);
+  --key-top: #e1bb75;           /* accent + 22% white */
+  --key-bottom: #ae863e;
+  --plate-top: #2c2219;
+  --plate-bottom: #1d1611;
+  --plate-shadow: 0 1px 2px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
+  --plate-pressed: inset 0 1px 3px rgba(0, 0, 0, .5);
 
   color-scheme: dark;
 }
@@ -216,45 +249,54 @@ button, select, input { font: inherit; color: inherit; }
 }
 .brand svg { flex: none; display: block; }
 
+/* A fit target (SPEC §7d, D72): its width never depends on its own text; fitText() sets the size. */
 .tagline {
+  flex: 1 1 0;
+  min-width: 0;
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 16px;
+  line-height: 1.2;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+.fit-1 { white-space: nowrap; }
+.fit-wrap { white-space: normal; overflow-wrap: anywhere; }
+
+/* Raised plates (SPEC §7d, D69): Export PDF, the Settings toggle, the summary button. */
+.export-btn, .settings-toggle, .summary-btn {
+  border: 1px solid var(--border);
+  background: linear-gradient(to bottom, var(--plate-top), var(--plate-bottom));
+  box-shadow: var(--plate-shadow);
+  color: var(--text);
+  transition: box-shadow .12s, transform .12s;
+}
+.export-btn:active, .settings-toggle:active, .summary-btn:active {
+  box-shadow: var(--plate-pressed);
+  transform: translateY(1px);
 }
 
-/* Short-landscape summary bar button: an underlined field, not a pill (SPEC D64). */
+/* Short-landscape summary bar button: a plate, the Settings toggle's twin (SPEC D64, §7d). */
 .summary-btn {
   display: none;
   flex: 1 1 auto;
   min-width: 0;
-  height: 44px;
-  padding: 0 4px;
-  border: 0;
-  border-bottom: 1.5px solid var(--control-border);
-  border-radius: 0;
-  background: transparent;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
   font-family: var(--font-serif);
   font-size: 17px;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: border-color .15s;
 }
-#summaryText { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#summaryText { flex: 1 1 0; min-width: 0; line-height: 1.2; }
 .summary-btn .chev { flex: none; color: var(--muted); margin-left: 6px; font-family: system-ui, sans-serif; font-size: 14px; }
 
 .header .theme-seg { margin-left: auto; flex: none; }
 .header .brand { flex: none; }
 
 /* =====================================================================
-   TEXT TABS (radio groups; SPEC D64)
+   TABS (radio groups): an inset tray, the selected tab a raised brass key (SPEC §7d)
    ===================================================================== */
 .seg { border: 0; margin: 0; padding: 0; min-width: 0; }
 .seg legend { padding: 0; margin-bottom: 4px; } /* a legend is not a flex item, so the field gap doesn't reach it */
@@ -262,9 +304,11 @@ button, select, input { font: inherit; color: inherit; }
 .seg-opts {
   display: inline-flex;
   max-width: 100%;
-  background: transparent;
-  border-radius: 0;
-  box-shadow: inset 0 -1px 0 var(--control-border); /* the group's baseline */
+  padding: 0;                   /* no padding: tabs stay 44px, header heights as v6 (AC147) */
+  border: 0;
+  background: var(--tray-bg);
+  border-radius: 8px;
+  box-shadow: var(--tray-shadow);
 }
 .seg-opts label {
   position: relative;
@@ -287,15 +331,19 @@ button, select, input { font: inherit; color: inherit; }
   min-height: 44px;
   width: 100%;
   padding: 0 12px;
-  border-radius: 0;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   font-weight: 600;
   white-space: nowrap;
   transition: color .15s, box-shadow .15s;
 }
-.seg-opts input:checked + span { color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); }
-@media (hover: hover) { .seg-opts label:hover > span { color: var(--text); } }
+.seg-opts input:checked + span {
+  color: var(--on-accent);
+  background: linear-gradient(to bottom, var(--key-top) 0%, var(--accent) 55%, var(--key-bottom) 100%);
+  box-shadow: var(--key-shadow);
+}
+@media (hover: hover) { .seg-opts label:hover > input:not(:checked) + span { color: var(--text); } }
 .seg-opts input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
 .seg-opts .glyph { font-size: 1.125rem; line-height: 1; }
 
@@ -324,48 +372,76 @@ select {
   font-size: 16px;
   color: var(--text);
   cursor: pointer;
-  text-overflow: ellipsis;
 }
 
-/* Open dropdown lists: transparent selects must not hand a light popup cream text (dark theme, desktop). */
-option, optgroup { background-color: var(--surface); color: var(--text); }
+/* Open dropdown lists: transparent selects must not hand a light popup cream (or transparent) text. */
+option, optgroup { background-color: var(--surface); color: var(--text); -webkit-text-fill-color: var(--text); }
 
-/* Tuning, Key, Scale: underlined fields, serif values (SPEC D62, D63) */
-#presetSelect, #keySelect, #scaleSelect {
-  padding: 0 28px 0 0;
+/* Tuning, Key, Scale: recessed wells (SPEC §7d, D69). The value shows in .sel-val, which can
+   shrink and wrap; the real <select> lies on top with transparent text for taps, focus and
+   the native picker, and keeps 18px so iOS never zooms on focus (D73). */
+.sel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 28px 4px 10px;
+  background: var(--chevron) no-repeat right 8px center, var(--well-bg);
+  box-shadow: var(--well-shadow);
+  border: 0;
+  border-bottom: 1.5px solid var(--control-border);
+  border-radius: 6px 6px 2px 2px;
+  transition: border-color .15s;
+}
+@media (hover: hover) { .sel:hover { border-bottom-color: var(--text); } }
+.sel-val {
+  flex: 1 1 0;
+  min-width: 0;
   font-family: var(--font-serif);
   font-size: 18px;
   font-weight: 400;
-  background-color: transparent;
-  background-image: var(--chevron);
-  background-repeat: no-repeat;
-  background-position: right 2px center;
-  border: 0;
-  border-bottom: 1.5px solid var(--control-border);
-  border-radius: 0;
-  transition: border-color .15s;
+  line-height: 1.2;
+  color: var(--text);
 }
-@media (hover: hover) { #presetSelect:hover, #keySelect:hover, #scaleSelect:hover { border-bottom-color: var(--text); } }
+.sel > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 28px 0 10px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  background: transparent;
+  border: 0;
+  border-radius: 6px 6px 2px 2px; /* the focus outline follows the field's shape */
+}
+@media (forced-colors: active) {
+  .sel-val { display: none; }
+  .sel > select { color: CanvasText; -webkit-text-fill-color: CanvasText; }
+  /* The brass key and the peg fill are dropped in forced colours: show them in system colours (D-B54). */
+  .seg-opts input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  select.peg { forced-color-adjust: none; background: Canvas; color: CanvasText; border-color: CanvasText; }
+}
 
 .panel-head { display: none; }
 
-/* Export PDF (SPEC D67): a small quiet button by the board. */
+/* Export PDF (SPEC D67, §7d): a small raised plate by the board. */
 .export-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 6px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--text);
   cursor: pointer;
-  transition: color .15s;
 }
 .export-btn svg { flex: none; display: block; }
-@media (hover: hover) { .export-btn:hover { color: var(--text); } }
-.export-btn:active { color: var(--accent); }
 .export-status { margin: 0; text-align: right; }
 .export-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; } /* still rendered, so role=status announcements are not dropped */
 .export-status a {
@@ -412,7 +488,8 @@ select.peg {
   font-weight: 700;
   color: var(--peg-text);
   background-color: var(--peg-bg);
-  background-image: none;
+  background-image: var(--peg-sheen); /* bevel (SPEC §7d) */
+  box-shadow: var(--peg-shadow);
   border: 1px solid transparent; /* the peg's letter identifies it (SPEC §7c "Pegs") */
   border-radius: 10px;
   transition: background-color .15s, border-color .15s;
@@ -427,7 +504,13 @@ select.peg {
 .mk-note { fill: var(--note-bg); stroke: var(--note-ring); stroke-width: 1; }
 .mk-root { fill: var(--root-bg); }
 .mk-ring { fill: none; stroke: var(--root-ring); stroke-width: 2; }
-.mk-shadow { fill: var(--marker-shadow); }
+.mk-rim { fill: none; stroke: var(--marker-rim); stroke-width: 1; }
+/* Soft depth (SPEC §7d): a drop shadow on the shape groups only, so labels cast none.
+   MARKER_LITE puts html.marker-lite on and falls back to v6's static shadow circle. */
+.mk-c, .mk-r { filter: url(#drop); }
+.mk-shadow { display: none; fill: var(--marker-shadow); }
+.marker-lite .mk-c, .marker-lite .mk-r { filter: none; }
+.marker-lite .mk-shadow { display: inline; }
 .slot.root .mk-root { filter: url(#glow); } /* glow only on root slots (SPEC D29) */
 .mk-text { fill: var(--note-text); font-weight: 800; transition: fill .18s ease-out; }
 .slot.root .mk-text { fill: var(--root-text); }
@@ -481,16 +564,20 @@ select.peg {
   justify-content: center;
   width: 38px; height: 38px;
   border-radius: 50%;
-  background: var(--note-bg);
   color: var(--note-text);
   border: 1px solid var(--chip-edge);
-  box-shadow: none;
+  /* the same dome as the markers (SPEC §7d) */
+  background: radial-gradient(circle at 38% 30%, var(--chip-hi), transparent 40%),
+    radial-gradient(circle at 50% 50%, transparent 60%, var(--chip-lo)), var(--note-bg);
+  box-shadow: var(--chip-shadow);
   font-weight: 800;
   font-size: 15px;
 }
 .chip.root .chip-dot {
   border-radius: 9px;
-  background: var(--root-bg);
+  /* D70: a small glint kept above the label's line box (3px at 30% 9%, not §7d's 4px at 12%: D-B53) */
+  background: radial-gradient(circle 3px at 30% 9%, var(--chip-root-hi), transparent),
+    radial-gradient(circle at 50% 50%, transparent 55%, var(--chip-root-lo)), var(--root-bg);
   color: var(--root-text);
   border: 2px solid var(--root-ring);
 }
@@ -518,33 +605,26 @@ select.peg {
 .layout-portrait .header .brand { font-size: 20px; gap: 8px; }
 .layout-portrait .header-inner { gap: 8px; }
 
-/* Settings toggle: an underlined field, exactly 44px tall (SPEC D64, D66) */
+/* Settings toggle: a raised plate, at least 44px tall; grows if a line wraps (SPEC §7d, D74) */
 .layout-portrait .settings-toggle {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;                     /* 4px gap, 6px sides (§7d said 8 / 10): D-B51 */
   flex: 1 1 auto;
   min-width: 0;
-  height: 44px;
+  min-height: 44px;
   margin-left: auto;
-  padding: 2px 0 2px 4px;
-  border: 0;
-  border-bottom: 1.5px solid var(--control-border);
-  border-radius: 0;
-  background: transparent;
-  color: var(--text);
+  padding: 2px 6px;
+  border-radius: 8px;
   text-align: left;
   cursor: pointer;
-  transition: border-color .15s;
 }
-.st-lines { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.2; }
-.st-line1, .st-line2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.st-lines { display: flex; flex-direction: column; min-width: 0; flex: 1 1 0; line-height: 1.2; }
+.st-line1, .st-line2 { color: var(--text); }
 .st-line1 { font-family: var(--font-serif); font-size: 17px; font-weight: 700; }
-@media (max-width: 374.98px) { .st-line1 { font-size: 16px; } } /* fits "A · Minor pentatonic" at 360 */
 .st-line2 { font-size: 14px; font-weight: 500; }
 .st-chev { flex: none; color: var(--muted); transition: transform .2s ease; }
 .settings-toggle[aria-expanded="true"] .st-chev { transform: rotate(180deg); }
-@media (hover: hover) { .settings-toggle:hover, .summary-btn:hover { border-bottom-color: var(--text); } }
 
 .layout-portrait .controls-fold {
   display: grid;
@@ -641,7 +721,7 @@ select.peg {
 }
 .panel-head h2 { margin: 0; font-family: var(--font-serif); font-style: italic; font-weight: 700; font-size: 20px; }
 .layout-short .field-tuning { grid-column: 1 / -1; }
-.layout-short .controls .export-btn { grid-column: 1 / -1; justify-self: start; margin-left: -6px; }
+.layout-short .controls .export-btn { grid-column: 1 / -1; justify-self: start; }
 .layout-short .controls .export-status { grid-column: 1 / -1; text-align: left; }
 .panel-close {
   min-width: 44px;
@@ -660,6 +740,7 @@ select.peg {
    ===================================================================== */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+  .export-btn:active, .settings-toggle:active, .summary-btn:active { transform: none; } /* pressed shadow only */
 }
 </style>
 </head>
@@ -712,15 +793,24 @@ select.peg {
     </div>
     <div class="field field-tuning">
       <label for="presetSelect">Tuning</label>
-      <select id="presetSelect"></select>
+      <div class="sel">
+        <span class="sel-val" id="presetVal" aria-hidden="true"></span>
+        <select id="presetSelect"></select>
+      </div>
     </div>
     <div class="field field-key">
       <label for="keySelect">Key</label>
-      <select id="keySelect"></select>
+      <div class="sel">
+        <span class="sel-val" id="keyVal" aria-hidden="true"></span>
+        <select id="keySelect"></select>
+      </div>
     </div>
     <div class="field field-scale">
       <label for="scaleSelect">Scale</label>
-      <select id="scaleSelect"></select>
+      <div class="sel">
+        <span class="sel-val" id="scaleVal" aria-hidden="true"></span>
+        <select id="scaleSelect"></select>
+      </div>
     </div>
     <fieldset class="field seg field-labels">
       <legend>Labels</legend>
@@ -856,6 +946,14 @@ const STRONG_FRETS = [3, 5, 7, 9, 12, 15];
 // String thickness by string number (index 0 = string 6, low) — SPEC §7
 const STRING_WIDTH = [3.5, 3.0, 2.5, 2.0, 1.5, 1.2];
 const STORAGE_KEY = 'neckmap.v1';
+// Soft depth (SPEC §7d): true falls back to v6's static marker shadow if the drop filter is slow. Never user-set.
+const MARKER_LITE = false;
+// Text that fits (SPEC §7d, D72): design sizes in px (the CSS uses the same values) and the shared minimum.
+const FIT_TARGETS = [
+  { id: 'presetVal', max: 18 }, { id: 'keyVal', max: 18 }, { id: 'scaleVal', max: 18 },
+  { id: 'stLine1', max: 17 }, { id: 'stLine2', max: 14 }, { id: 'summaryText', max: 17 }, { sel: '.tagline', max: 16 },
+];
+const FIT_MIN = 13;
 const DEFAULTS = {
   key: 'A', scale: 'minor-pent', strings: [4, 9, 2, 7, 11, 4], // Standard tuning pitch classes
   labels: 'notes', spelling: 'auto', theme: 'system',
@@ -872,6 +970,14 @@ const INK = {
   face: '#f3ede3', open: '#fbf8f2', inlay: '#d3c4ad', wire: '#a08b75', string: '#7d6a58', nut: '#3d2e22',
   pill: '#ece3d4', note: '#6ee7b7', noteEdge: '#047857', noteText: '#052e1f', root: '#7c3aed',
   rootText: '#ffffff', wood: '#4e2a1b',
+  // Marker shading (SPEC §7d, D75): the screen dome composited over the base colours, opaque.
+  noteHi: '#aff2d7', noteMid: '#7ae9bd', noteShade: '#56b48f',
+  rootSpot: '#9058f0', rootShade: '#5d2cb2',
+};
+// Radial shadings in the markers' unit space (y up): centre, end radius, stitching bounds, colour pairs.
+const PDF_SHADINGS = {
+  note: { coords: [-0.24, 0.4, 0, -0.24, 0.4, 1.5], bounds: [0.35, 0.75], stops: [['noteHi', 'noteMid'], ['noteMid', 'note'], ['note', 'noteShade']] },
+  root: { coords: [-0.36, 0.76, 0, -0.36, 0.76, 1.7], bounds: [0.12, 0.55], stops: [['rootSpot', 'root'], ['root', 'root'], ['root', 'rootShade']] },
 };
 // Font resources (SPEC §7c "PDF paper"): base-14, WinAnsi, not embedded.
 const PDF_FONTS = { F1: 'Helvetica', F2: 'Helvetica-Bold', F3: 'Times-Italic', F4: 'Times-Bold' };
@@ -1009,6 +1115,9 @@ const app = {
   lastSaved: null,      // last JSON written to storage
   exportUrl: null,      // object URL behind the fallback "Download PDF" link (SPEC D42)
   refocus: null,        // element to refocus after an Export move between layouts (SPEC D67)
+  fit: [],              // fit targets: { node, max, key } (SPEC §7d "Text that fits")
+  fitStats: { reads: 0, writes: 0 }, // layout reads and targets written by the last fitText()
+  renders: 0,           // render() calls so far (a test hook, AC139)
   darkQuery: window.matchMedia('(prefers-color-scheme: dark)'),
   portraitQuery: window.matchMedia('(orientation: portrait)'),
 };
@@ -1056,7 +1165,8 @@ function setup() {
   ['header', 'controls', 'presetSelect', 'keySelect', 'scaleSelect', 'summaryBtn', 'summaryText',
    'panelClose', 'scrim', 'boardWrap', 'boardInner', 'boardSvg', 'strip',
    'settingsToggle', 'controlsFold', 'stLine1', 'stLine2', 'themeField', 'themeLegend',
-   'exportPdf', 'exportStatus', 'stripRow'].forEach(id => { E[id] = $(id); });
+   'exportPdf', 'exportStatus', 'stripRow', 'presetVal', 'keyVal', 'scaleVal'].forEach(id => { E[id] = $(id); });
+  app.fit = FIT_TARGETS.map(t => ({ node: t.id ? $(t.id) : document.querySelector(t.sel), max: t.max, key: null }));
   E.themeHome = E.themeField.parentNode; // header slot used outside portrait
 
   // Tuning presets, grouped
@@ -1143,6 +1253,17 @@ function setup() {
       // The portrait fit subtracts the header (SPEC §7); re-fit if it changes (text zoom, wrap).
       if (hh !== lastHH) { if (lastHH !== -1 && app.layout === 'portrait') schedule(); lastHH = hh; }
     }).observe(E.header);
+    // Fit targets re-fit when their box width changes (SPEC §7d "When"); heights are ignored.
+    const fitW = new Map();
+    const fitRO = new ResizeObserver(entries => {
+      let changed = false;
+      entries.forEach(en => {
+        const w = Math.round(en.contentRect.width);
+        if (fitW.get(en.target) !== w) { fitW.set(en.target, w); changed = true; }
+      });
+      if (changed) schedule();
+    });
+    new Set(app.fit.map(t => t.node.parentElement)).forEach(n => fitRO.observe(n));
   }
 }
 
@@ -1374,18 +1495,22 @@ function boardSvg(g) {
     parts.push(`<text class="${cls}" x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}" dominant-baseline="central" font-size="14">${f}</text>`);
   }
 
-  // Marker defs: shared gloss gradients and the root glow (SPEC §7, D29)
+  // Marker defs: shared domes, drop shadow and the root glow (SPEC §7d, D69, D70); colours via var().
   const m = g.m, half = m / 2, rx = r1(m * 0.22);
   const glowR = g.gap < 6 ? 2 : 4; // tight frets: keep the glow off the neighbouring marker (SPEC v4)
+  const hi = 'style="stop-color: var(--dome-hi)"', lo = 'style="stop-color: var(--dome-lo)"';
   const defs = parts.shift().replace('</defs>', `
-    <linearGradient id="gloss-c" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".40"/><stop offset=".45" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset=".70" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".12"/>
-    </linearGradient>
-    <linearGradient id="gloss-r" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".25"/><stop offset=".30" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset=".70" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".20"/>
-    </linearGradient>
+    <radialGradient id="dome-c" cx=".38" cy=".30" r=".75">
+      <stop offset="0" ${hi} stop-opacity=".45"/><stop offset=".35" ${hi} stop-opacity=".08"/>
+      <stop offset=".75" ${lo} stop-opacity="0"/><stop offset="1" ${lo} stop-opacity=".22"/>
+    </radialGradient>
+    <radialGradient id="dome-r" cx=".32" cy=".12" r=".85">
+      <stop offset="0" ${hi} stop-opacity=".32"/><stop offset=".12" ${hi} stop-opacity="0"/>
+      <stop offset=".55" ${lo} stop-opacity="0"/><stop offset="1" ${lo} stop-opacity=".25"/>
+    </radialGradient>
+    <filter id="drop" filterUnits="userSpaceOnUse" x="${-half - 3}" y="${-half - 3}" width="${m + 6}" height="${m + 8}">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1" style="flood-color: var(--marker-shadow)"/>
+    </filter>
     <filter id="glow" filterUnits="userSpaceOnUse" x="${r1(-half - glowR)}" y="${r1(-half - glowR)}" width="${m + 2 * glowR}" height="${m + 2 * glowR}">
       <feGaussianBlur in="SourceAlpha" stdDeviation="${glowR / 2}" result="blur"/>
       <feFlood style="flood-color: var(--root-glow)" flood-opacity=".6"/>
@@ -1402,9 +1527,9 @@ function boardSvg(g) {
       slots.push(`<g class="slot" data-string="${6 - i}" data-fret="${f}" transform="translate(${r1(x)} ${r1(y)})" aria-hidden="true">` +
         `<g class="mk">` +
           `<g class="mk-c"><circle class="mk-shadow" cy="1.5" r="${half}"/><circle class="mk-note" r="${half}"/>` +
-            `<circle r="${half}" fill="url(#gloss-c)"/></g>` +
+            `<circle r="${half}" fill="url(#dome-c)"/><circle class="mk-rim" r="${r1(half - 1.2)}"/></g>` +
           `<g class="mk-r"><rect class="mk-root" x="${-half}" y="${-half}" width="${m}" height="${m}" rx="${rx}"/>` +
-            `<rect x="${-half}" y="${-half}" width="${m}" height="${m}" rx="${rx}" fill="url(#gloss-r)"/>` +
+            `<rect x="${-half}" y="${-half}" width="${m}" height="${m}" rx="${rx}" fill="url(#dome-r)"/>` +
             `<rect class="mk-ring" x="${-half}" y="${-half}" width="${m}" height="${m}" rx="${rx}"/></g>` +
           `<text class="mk-text" text-anchor="middle" dominant-baseline="central"></text>` +
         `</g></g>`);
@@ -1464,6 +1589,61 @@ function resolvedTheme() {
   return t === 'system' ? (app.darkQuery.matches ? 'dark' : 'light') : t;
 }
 
+/* =====================================================================
+   TEXT THAT FITS (SPEC §7d, D72-D74)
+   Each target shrinks from its design size to FIT_MIN to fit on one line, then wraps
+   at FIT_MIN. Batched over all targets: at most five layout reads per call.
+   ===================================================================== */
+const floor2 = n => Math.floor(n * 2) / 2; // down to 0.5px
+
+function fitText() {
+  const stats = { reads: 0, writes: 0 };
+  app.fitStats = stats;
+  // Read 1 (cache check): box width and text; a target's width never depends on its own text (D74).
+  stats.reads++;
+  const work = [];
+  app.fit.forEach(t => {
+    const avail = t.node.getBoundingClientRect().width;
+    if (!avail) { t.key = null; return; } // not displayed
+    const key = `${t.node.textContent}|${avail}|${t.max}`;
+    if (key !== t.key) work.push({ t, avail, key, size: t.max, done: false });
+  });
+  if (!work.length) return;
+  stats.writes = work.length;
+  const setSize = (w, size, wrap) => {
+    w.size = size;
+    w.t.node.style.fontSize = size + 'px';
+    w.t.node.classList.toggle('fit-1', !wrap);
+    w.t.node.classList.toggle('fit-wrap', wrap);
+  };
+  const range = document.createRange();
+  const need = w => { range.selectNodeContents(w.t.node); return range.getBoundingClientRect().width; };
+  const fits = w => need(w) <= w.avail + 0.01;
+  // Write: every target at its design size on one line.
+  work.forEach(w => setSize(w, w.t.max, false));
+  // Read 2: the one-line width at max; fits, or estimate a size (text width is close to linear in size).
+  stats.reads++;
+  const est = work.map(w => {
+    const n = need(w);
+    if (n <= w.avail + 0.01) { w.done = true; return null; }
+    return Math.min(w.t.max, Math.max(FIT_MIN, floor2(w.t.max * w.avail / n)));
+  });
+  work.forEach((w, i) => { if (!w.done) setSize(w, est[i], false); });
+  // Reads 3-5: check; step down 0.5px at most twice; anything still too wide wraps at FIT_MIN.
+  for (let pass = 0; pass < 3; pass++) {
+    const open = work.filter(w => !w.done);
+    if (!open.length) break;
+    stats.reads++;
+    const over = open.filter(w => !fits(w));
+    open.forEach(w => { if (!over.includes(w)) w.done = true; });
+    over.forEach(w => {
+      if (pass === 2 || w.size <= FIT_MIN) { setSize(w, FIT_MIN, true); w.done = true; }
+      else setSize(w, Math.max(FIT_MIN, w.size - 0.5), false);
+    });
+  }
+  work.forEach(w => { w.t.key = w.key; });
+}
+
 /** Write state into the controls. Never writes the focused element (a field being typed in, an open picker). */
 function syncControls(preset) {
   const s = app.state, E = app.els;
@@ -1480,6 +1660,12 @@ function syncControls(preset) {
   }
   setVal(E.keySelect, s.key);
   setVal(E.scaleSelect, s.scale);
+  // The visible values of the three fields (SPEC D73): the selected option's text ("Custom" too).
+  [[E.presetSelect, E.presetVal], [E.keySelect, E.keyVal], [E.scaleSelect, E.scaleVal]].forEach(([sel, val]) => {
+    const opt = sel.selectedOptions[0];
+    const text = opt ? opt.textContent : '';
+    if (val.textContent !== text) val.textContent = text;
+  });
   ['labels', 'spelling', 'theme'].forEach(name => {
     document.querySelectorAll(`input[name="${name}"]`).forEach(r => setChk(r, r.value === s[name]));
   });
@@ -1501,6 +1687,7 @@ function renderStrip(notes) {
 /** The one render path: redraws everything from state. */
 function render() {
   const s = app.state, E = app.els;
+  app.renders++;
   const layout = computeLayout();
   if (layout !== 'short') app.panelOpen = false;
   // Pegs follow visual order for keyboard users: string 6 -> 1 in portrait, string 1 -> 6 in landscape.
@@ -1556,6 +1743,8 @@ function render() {
   E.settingsToggle.setAttribute('aria-label', toggleName);
   E.settingsToggle.title = toggleName;
   renderStrip(notes);
+  // Shrink, then wrap, the texts just set; before geometry() measures the header (SPEC D74).
+  fitText();
 
   // Board
   const g = geometry(layout);
@@ -1710,15 +1899,20 @@ function pdfCanvas(pageH) {
       }
       flush();
     },
+    /** A shaded marker shape (SPEC §7d, D75): the shared unit form scaled to radius r at (cx, cy). */
+    form(name, cx, cy, r) { ops.push(`q ${pdfNum(r)} 0 0 ${pdfNum(r)} ${X(cx)} ${Y(cy)} cm /${name} Do Q`); },
+    /** The mint circle: shaded face, then the edge stroke out to size/2 (as v6). */
+    noteShape(cx, cy, h) {
+      c.form('MkN', cx, cy, h - 0.375);
+      c.stroke(INK.noteEdge); ops.push('0.75 w');
+      c.circlePath(cx, cy, h - 0.375); ops.push('S');
+    },
     /** A note marker: violet rounded square for the root, mint circle otherwise (SPEC D19, D43). */
     marker(cx, cy, size, isRoot, label, fontSize) {
       ops.push(isRoot ? '/NmRoot BMC' : '/NmNote BMC');
       const h = size / 2;
-      if (isRoot) c.roundRect(cx - h, cy - h, size, size, size * 0.22, INK.root);
-      else {
-        c.fill(INK.note); c.stroke(INK.noteEdge); ops.push('0.75 w');
-        c.circlePath(cx, cy, h - 0.375); ops.push('B');
-      }
+      if (isRoot) c.form('MkR', cx, cy, h);
+      else c.noteShape(cx, cy, h);
       if (label) c.text(label, cx, cy + 0.35 * fontSize, { font: 'F2', size: fontSize, color: isRoot ? INK.rootText : INK.noteText, align: 'center' });
       ops.push('EMC');
     },
@@ -1844,14 +2038,7 @@ function pdfBox(c, x0, y0, bw, win, state, notes) {
       const note = fretNote(byPc, state.strings, i, f);
       if (!note) continue;
       const label = markerLabel(note, state.labels);
-      const size = 17;
-      if (note.isRoot) {
-        c.raw('/NmRoot BMC');
-        c.roundRect(cellCenter(f) - size / 2, sy(i) - size / 2, size, size, 3.7, INK.root);
-        const fs = [...label].length > 2 ? 8 : 9;
-        c.text(label, cellCenter(f), sy(i) + 0.35 * fs, { font: 'F2', size: fs, color: INK.rootText, align: 'center' });
-        c.raw('EMC');
-      } else c.marker(cellCenter(f), sy(i), size, false, label, [...label].length > 2 ? 8 : 9);
+      c.marker(cellCenter(f), sy(i), 17, note.isRoot, label, [...label].length > 2 ? 8 : 9);
     }
   }
   for (let f = open ? 0 : first; f <= win.hi; f++) {
@@ -1929,11 +2116,11 @@ function buildPdf(state, { date, paper }) {
   p1.text('Scale note', lx, 378 + 3.5, { size: 10, color: INK.text });
   lx -= 6 + 14;
   p1.raw('/NmLegend BMC');
-  p1.fill(INK.note); p1.stroke(INK.noteEdge); p1.raw('0.75 w'); p1.circlePath(lx + 7, 378, 6.625); p1.raw('B');
+  p1.noteShape(lx + 7, 378, 7);
   lx -= 16 + lw1;
   p1.text('Root', lx, 378 + 3.5, { size: 10, color: INK.text });
   lx -= 6 + 14;
-  p1.roundRect(lx, 371, 14, 14, 14 * 0.22, INK.root);
+  p1.form('MkR', lx + 7, 378, 7);
   p1.raw('EMC');
   p1.text(`${notes.map(n => n.name).join(' ')} · ${notes.map(n => prettyToken(n.token)).join(' ')}`, 0, 446, { size: 12, color: INK.text, ws: 2 });
   footer(p1, 1);
@@ -1951,10 +2138,21 @@ function buildPdf(state, { date, paper }) {
   positionWindows(state).forEach((w, k) => pdfBox(p2, k * (bw + 12), 302, bw, w, state, notes));
   footer(p2, 2);
 
-  // Assemble the file: 11 objects, classic xref (SPEC §7a "File structure", v6)
+  // Assemble the file: 15 objects, classic xref (SPEC §7a "File structure", §7d: 12-15 are the marker shadings and forms)
   const media = `[0 0 ${pdfNum(pageW)} ${pdfNum(pageH)}]`;
-  const page = contents => `<< /Type /Page /Parent 2 0 R /MediaBox ${media} /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents ${contents} 0 R >>`;
-  const stream = c => { const body = c.ops.join('\n'); return `<< /Length ${body.length} >>\nstream\n${body}\nendstream`; };
+  const page = contents => `<< /Type /Page /Parent 2 0 R /MediaBox ${media} /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> /XObject << /MkN 14 0 R /MkR 15 0 R >> >> /Contents ${contents} 0 R >>`;
+  const stream = (c, dict = '') => { const body = c.ops.join('\n'); return `<<${dict} /Length ${body.length} >>\nstream\n${body}\nendstream`; };
+  const fn = (a, b) => `<< /FunctionType 2 /Domain [0 1] /C0 [${pdfRgb(INK[a])}] /C1 [${pdfRgb(INK[b])}] /N 1 >>`;
+  const shading = sh => `<< /ShadingType 3 /ColorSpace /DeviceRGB /Coords [${sh.coords.map(pdfNum).join(' ')}] /Extend [true true] ` +
+    `/Function << /FunctionType 3 /Domain [0 1] /Bounds [${sh.bounds.map(pdfNum).join(' ')}] /Encode [0 1 0 1 0 1] /Functions [${sh.stops.map(([a, b]) => fn(a, b)).join(' ')}] >> >>`;
+  // Unit shapes for the forms: circle r 1, and a square -1..1 with corner radius 0.44 (22% of the size).
+  const U = n => pdfNum(n), K = 0.5523;
+  const formOps = path => [path, 'W n /Sh sh'];
+  const circleOps = formOps(`1 0 m 1 ${U(K)} ${U(K)} 1 0 1 c ${U(-K)} 1 -1 ${U(K)} -1 0 c -1 ${U(-K)} ${U(-K)} -1 0 -1 c ${U(K)} -1 1 ${U(-K)} 1 0 c h`);
+  const q = 0.44, a = 1 - q, k = q * K;
+  const squareOps = formOps(`${U(-a)} -1 m ${U(a)} -1 l ${U(a + k)} -1 1 ${U(-a - k)} 1 ${U(-a)} c 1 ${U(a)} l 1 ${U(a + k)} ${U(a + k)} 1 ${U(a)} 1 c ` +
+    `${U(-a)} 1 l ${U(-a - k)} 1 -1 ${U(a + k)} -1 ${U(a)} c -1 ${U(-a)} l -1 ${U(-a - k)} ${U(-a - k)} -1 ${U(-a)} -1 c h`);
+  const form = (ops, sh) => stream({ ops }, ` /Type /XObject /Subtype /Form /BBox [-1 -1 1 1] /Resources << /Shading << /Sh ${sh} 0 R >> >>`);
   const font = name => `<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`;
   const d = date;
   const created = `D:${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
@@ -1964,6 +2162,7 @@ function buildPdf(state, { date, paper }) {
     ...Object.values(PDF_FONTS).map(font),
     page(8), stream(p1), page(10), stream(p2),
     `<< /Title ${pdfHexText(`Neckmap · ${state.key} ${scale.name} · ${tuning.name}`)} /Creator (Neckmap) /Producer (Neckmap) /CreationDate (${created}) >>`,
+    shading(PDF_SHADINGS.note), shading(PDF_SHADINGS.root), form(circleOps, 12), form(squareOps, 13),
   ];
   let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
   const offsets = [];
@@ -2050,6 +2249,7 @@ function selfTest() {
 }
 
 app.state = loadState();
+if (MARKER_LITE) document.documentElement.classList.add('marker-lite');
 app.blendPos = fretPositions('blend');
 app.equalPos = fretPositions('equal');
 selfTest();
