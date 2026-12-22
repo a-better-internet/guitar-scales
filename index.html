@@ -4,13 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Neckmap: guitar scales in any tuning, readable in any orientation.">
-<title>Neckmap</title>
+<meta name="description" content="Stringshift: guitar scales in any tuning, readable in any orientation.">
+<title>Stringshift</title>
 <script>
   /* Set the theme before first paint so dark-mode users never see a light flash. */
   (function () {
+    /* v6.3 (SPEC D83): saved settings move once from the pre-v6.3 key to
+       'stringshift.v1'. The raw string is copied unparsed; the old key is
+       removed only after the copy succeeded (or when the new key already
+       exists, in which case it wins and the old value is dropped unread). */
     var t = 'system';
-    try { t = (JSON.parse(localStorage.getItem('neckmap.v1') || '{}') || {}).theme || 'system'; } catch (e) { /* storage unavailable */ }
+    try {
+      var KEY = 'stringshift.v1', OLD_KEY = 'neckmap.v1';   /* OLD_KEY: the pre-v6.3 key */
+      var cur = localStorage.getItem(KEY);
+      var old = localStorage.getItem(OLD_KEY);
+      if (cur === null && old !== null) { localStorage.setItem(KEY, old); cur = old; }
+      try { t = (JSON.parse(cur || '{}') || {}).theme || 'system'; } catch (e) { /* bad JSON: system theme */ }
+      if (old !== null) { try { localStorage.removeItem(OLD_KEY); } catch (e) { /* the theme is already read */ } }
+    } catch (e) { /* storage unavailable or bad JSON: system theme */ }
     if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
   })();
@@ -601,7 +612,7 @@ select.peg {
    ===================================================================== */
 .layout-portrait .app { gap: 0; }
 .layout-portrait .header { margin-bottom: 6px; }
-.layout-portrait .header .brand { font-size: 20px; gap: 8px; }
+.layout-portrait .header .brand { font-size: 17px; gap: 8px; }   /* 17px keeps "Stringshift" within the v6.2 budget (SPEC D84) */
 .layout-portrait .header-inner { gap: 8px; }
 
 /* Settings toggle: a raised plate, at least 44px tall; grows if a line wraps (SPEC §7d, D74) */
@@ -756,7 +767,7 @@ select.peg {
         <circle cx="19.5" cy="15" r="3.2" style="fill: var(--note-bg)"/>
         <rect x="9.8" y="7.3" width="5" height="5" rx="1.2" style="fill: var(--root-bg); stroke: var(--root-ring)" stroke-width=".8"/>
       </svg>
-      <span class="brand-text">Neckmap</span>
+      <span class="brand-text">Stringshift</span>
     </h1>
     <span class="tagline">Scales in any tuning</span>
     <button type="button" class="summary-btn" id="summaryBtn" aria-expanded="false" aria-controls="controls">
@@ -944,7 +955,8 @@ const DOUBLE_INLAY = 12;
 const STRONG_FRETS = [3, 5, 7, 9, 12, 15];
 // String thickness by string number (index 0 = string 6, low) — SPEC §7
 const STRING_WIDTH = [3.5, 3.0, 2.5, 2.0, 1.5, 1.2];
-const STORAGE_KEY = 'neckmap.v1';
+const STORAGE_KEY = 'stringshift.v1';
+const APP_NAME = 'Stringshift';          // every name the script writes (SPEC D82)
 // Soft depth (SPEC §7d): true falls back to v6's static marker shadow if the drop filter is slow. Never user-set.
 const MARKER_LITE = false;
 // Text that fits (SPEC §7d, D72): design sizes in px (the CSS uses the same values) and the shared minimum.
@@ -2057,12 +2069,12 @@ function paperFor(lang) {
   return region && LETTER_REGIONS.includes(region.toUpperCase()) ? 'letter' : 'a4';
 }
 
-/** neckmap-<key>-<scale>-<tuning>.pdf (SPEC §7a "File name"). */
+/** <slug(APP_NAME)>-<key>-<scale>-<tuning>.pdf (SPEC §7a "File name", D85). */
 const pdfSlug = str => str.replace(/#/g, '-sharp').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 function pdfFileName(state) {
   const key = state.key.length === 2 && state.key[1] === 'b' ? `${state.key[0]}-flat` : state.key;
   const scale = SCALES.find(x => x.id === state.scale);
-  const base = ['neckmap', pdfSlug(key), pdfSlug(scale.name), pdfSlug(tuningInfo(state.strings).name)].join('-');
+  const base = [pdfSlug(APP_NAME), pdfSlug(key), pdfSlug(scale.name), pdfSlug(tuningInfo(state.strings).name)].join('-');
   return base.slice(0, 120).replace(/-+$/, '') + '.pdf';
 }
 
@@ -2087,7 +2099,7 @@ function buildPdf(state, { date, paper }) {
   const second = state.labels === 'intervals' ? 'notes' : 'intervals'; // D45
   const dateText = `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
   const footer = (c, n) => {
-    c.text(`Made with Neckmap · ${dateText}`, 0, Hc - 2, { size: 8, color: INK.muted });
+    c.text(`Made with ${APP_NAME} · ${dateText}`, 0, Hc - 2, { size: 8, color: INK.muted });
     c.text(`Page ${n} of 2`, W, Hc - 2, { size: 8, color: INK.muted, align: 'right' });
   };
   // Each content stream starts with the full-page paper fill (SPEC §7c "PDF paper").
@@ -2096,7 +2108,7 @@ function buildPdf(state, { date, paper }) {
   // Page 1: header, the board as shown, scale notes, summary, legend
   const p1 = canvas();
   pdfLogo(p1, 0, 0, 24);
-  p1.text('Neckmap', 32, 18, { font: 'F3', size: 20, color: INK.text });
+  p1.text(APP_NAME, 32, 18, { font: 'F3', size: 20, color: INK.text });
   p1.text(`${state.key} · ${scale.name}`, 0, 46, { font: 'F4', size: 16, color: INK.text });
   p1.text(pdfTuningLine(state), 0, 63, { size: 10.5, color: INK.muted });
   p1.text(`Labels: ${LABEL_WORDS[state.labels]} · Spelling: ${SPELL_WORDS[state.spelling]}`, W, 63, { size: 9, color: INK.muted, align: 'right' });
@@ -2127,8 +2139,8 @@ function buildPdf(state, { date, paper }) {
   // Page 2: compact header, the second board, five position boxes
   const p2 = canvas();
   pdfLogo(p2, 0, 0, 16);
-  p2.text('Neckmap', 22, 12, { font: 'F3', size: 13, color: INK.text });
-  p2.text(`${state.key} · ${scale.name} · ${tuning.name}`, 22 + textWidth('Neckmap', 'F3', 13) + 12, 12, { size: 10.5, color: INK.muted });
+  p2.text(APP_NAME, 22, 12, { font: 'F3', size: 13, color: INK.text });
+  p2.text(`${state.key} · ${scale.name} · ${tuning.name}`, 22 + textWidth(APP_NAME, 'F3', 13) + 12, 12, { size: 10.5, color: INK.muted });
   p2.line(0, 24, W, 24, INK.hairline, 0.75);
   pdfCaption(p2, LABEL_WORDS[second].toUpperCase(), 0, 44);
   pdfBoard(p2, 0, 52, W, state, notes, second);
@@ -2160,7 +2172,7 @@ function buildPdf(state, { date, paper }) {
     '<< /Type /Pages /Kids [7 0 R 9 0 R] /Count 2 >>',
     ...Object.values(PDF_FONTS).map(font),
     page(8), stream(p1), page(10), stream(p2),
-    `<< /Title ${pdfHexText(`Neckmap · ${state.key} ${scale.name} · ${tuning.name}`)} /Creator (Neckmap) /Producer (Neckmap) /CreationDate (${created}) >>`,
+    `<< /Title ${pdfHexText(`${APP_NAME} · ${state.key} ${scale.name} · ${tuning.name}`)} /Creator (${APP_NAME}) /Producer (${APP_NAME}) /CreationDate (${created}) >>`,
     shading(PDF_SHADINGS.note), shading(PDF_SHADINGS.root), form(circleOps, 12), form(squareOps, 13),
   ];
   let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
@@ -2227,23 +2239,28 @@ function exportPdf() {
    ===================================================================== */
 /** Console unit check for AC20, AC28, AC80 and AC97; logs only on failure. */
 function selfTest() {
+  // The name is written into PDF literal strings (/Creator, /Producer) unescaped (SPEC D82).
+  // The three static HTML names (title, meta description, header) must match APP_NAME (SPEC D82).
+  console.assert(document.title.startsWith(APP_NAME) && document.querySelector('.brand-text').textContent === APP_NAME
+    && document.querySelector('meta[name="description"]').content.includes(APP_NAME), `${APP_NAME}: static HTML name differs from APP_NAME`);
+  console.assert(/^[\x20-\x7e]+$/.test(APP_NAME) && !/[()\\]/.test(APP_NAME), `${APP_NAME}: APP_NAME must be printable ASCII without ( ) or \\`);
   const counts = {};
   TUNINGS.forEach(t => { counts[t.group] = (counts[t.group] || 0) + 1; });
-  console.assert(TUNINGS.length === 41 && Object.values(counts).join('/') === TUNING_GROUPS, 'Neckmap: tuning table counts');
-  console.assert(new Set(TUNINGS.map(t => tuningPcs(t).join())).size === 41, 'Neckmap: duplicate tuning presets');
+  console.assert(TUNINGS.length === 41 && Object.values(counts).join('/') === TUNING_GROUPS, `${APP_NAME}: tuning table counts`);
+  console.assert(new Set(TUNINGS.map(t => tuningPcs(t).join())).size === 41, `${APP_NAME}: duplicate tuning presets`);
   // Every word the PDF can print is WinAnsi-safe (♭/♯ are drawn as vectors, SPEC D47).
   const words = [...KEYS, ...SCALES.map(x => x.name), ...TUNINGS.map(t => pdfTuningLine({ strings: tuningPcs(t) })),
-    ...Object.values(LABEL_WORDS), ...Object.values(SPELL_WORDS), 'Made with Neckmap · 18 Dec 2026', 'Tuning: Custom — Eb Ab C# F#'];
-  console.assert(words.every(w => !winAnsi(w).includes('?')), 'Neckmap: PDF text outside WinAnsi');
+    ...Object.values(LABEL_WORDS), ...Object.values(SPELL_WORDS), `Made with ${APP_NAME} · 18 Dec 2026`, 'Tuning: Custom — Eb Ab C# F#'];
+  console.assert(words.every(w => !winAnsi(w).includes('?')), `${APP_NAME}: PDF text outside WinAnsi`);
   // PDF fonts (SPEC §7c "selfTest"): four 98-entry width tables, Times widths, titles never need ♭/♯ in Times.
-  console.assert(Object.values(PDF_WIDTHS).every(t => t.length === 98 && t.every(w => Number.isInteger(w) && w > 0)), 'Neckmap: PDF width tables');
-  console.assert(Math.abs(textWidth('Neckmap', 'F3', 10) - 37.21) < 0.01 && Math.abs(textWidth('A · Minor pentatonic', 'F4', 10) - 89.44) < 0.01, 'Neckmap: Times widths');
+  console.assert(Object.values(PDF_WIDTHS).every(t => t.length === 98 && t.every(w => Number.isInteger(w) && w > 0)), `${APP_NAME}: PDF width tables`);
+  console.assert(Math.abs(textWidth(APP_NAME, 'F3', 10) - 41.68) < 0.01 && Math.abs(textWidth('A · Minor pentatonic', 'F4', 10) - 89.44) < 0.01, `${APP_NAME}: Times widths`);
   const titles = KEYS.flatMap(k => SCALES.map(x => `${k} · ${x.name}`));
-  console.assert(titles.every(t => !/[♭♯]/.test(t) && !winAnsi(t).includes('?')), 'Neckmap: PDF titles');
+  console.assert(titles.every(t => !/[♭♯]/.test(t) && !winAnsi(t).includes('?')), `${APP_NAME}: PDF titles`);
   const semis = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 };
   SCALES.forEach(sc => {
     const expected = sc.formula.split(' ').map(t => mod12(semis[t.replace(/[#b]/g, '')] + (t.split('#').length - 1) - (t.split('b').length - 1)));
-    console.assert(spellScale('C', sc, 'auto').map(n => n.pc).join() === expected.join(), `Neckmap: formula ${sc.id}`);
+    console.assert(spellScale('C', sc, 'auto').map(n => n.pc).join() === expected.join(), `${APP_NAME}: formula ${sc.id}`);
   });
 }
 

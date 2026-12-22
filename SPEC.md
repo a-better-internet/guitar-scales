@@ -1,6 +1,6 @@
 # SPEC: Stringshift (guitar scale visualizer, v6.3; formerly "Neckmap")
 
-Status: **v6.3 drafted and reviewed, awaiting user approval.** v6.3 renames the app from "Neckmap" to **Stringshift** at the user's request ("Can we call the app Stringshift?"; D82–D86). The visible name, the `<title>`, the PDF's brand, footer, metadata and file names change; saved settings move from `neckmap.v1` to `stringshift.v1` with a one-time migration in the pre-paint script (D83); the portrait brand drops from 20px to 17px so the longer word leaves the Settings toggle its v6.2 width and the board its v6.2 size (D84). Nothing else changes: the board, markers, colours, chrome, layouts, fit, tunings and the PDF's layout. Spec in §7f; acceptance criteria AC159–AC166; open questions in §11. Build notes will go in §19. **History is kept as written:** decisions, ACs, build notes and earlier status lines that say "Neckmap" describe what was true then; read them as "Stringshift" where they describe the current app (D86).
+Status: **v6.3 built and reviewed.** (Spec approved by the user; built by the single builder; build notes in §19.) v6.3 renames the app from "Neckmap" to **Stringshift** at the user's request ("Can we call the app Stringshift?"; D82–D86). The visible name, the `<title>`, the PDF's brand, footer, metadata and file names change; saved settings move from `neckmap.v1` to `stringshift.v1` with a one-time migration in the pre-paint script (D83); the portrait brand drops from 20px to 17px so the longer word leaves the Settings toggle its v6.2 width and the board its v6.2 size (D84). Nothing else changes: the board, markers, colours, chrome, layouts, fit, tunings and the PDF's layout. Spec in §7f; acceptance criteria AC159–AC166; open questions in §11. Build notes are in §19. **History is kept as written:** decisions, ACs, build notes and earlier status lines that say "Neckmap" describe what was true then; read them as "Stringshift" where they describe the current app (D86).
 
 v6.2 built and reviewed. (Spec approved by the user; built by the single builder; build notes in §18.) v6.2 replaces the mint and violet marker colours with warm ones that match the parchment-and-brass chrome and the rosewood neck: brass-gold note circles and garnet root squares (the user's choice, "A · Brass & Garnet", from `docs/screenshots/warm-palette-options.png`; D76–D81). Only colour values change: tokens, the header logo's marker shapes, the PDF's `INK` table and its shading stops. Shapes, sizes, domes, glints, the board, the chrome and the layouts are unchanged. Spec in §7e; acceptance criteria AC148–AC158; ACs that named the old colours are amended in place (listed in AC156); open questions in §11. Build notes in §18.
 
@@ -1921,3 +1921,67 @@ Built by the single builder from the approved §7e. Reviewed: no code findings (
 - Spec sync: the inlay ΔE00 floor in D81, §7e and AC154 now says 16.7 (the measured minimum, under the light grain stroke); the §18 change count is corrected; D79 states that §7e's stop values are normative (the `rootShade` half-way rounding).
 - Recorded for a later recolour, not done now: derive the PDF shading stops from `INK.note`/`INK.root` with a small pure `mix()` helper instead of hand-written hex, so a recolour touches two values. That would change `rootShade` to `#77202c` and the PDF hashes.
 - Test note: in the final run AC65 (ac4, portrait card collapse) failed once and then passed three reruns in a row; it is timing-sensitive in headless Chromium, like AC35. All other suites passed on the first run.
+
+## 19. Build notes (v6.3)
+
+Built by the single builder from the approved §7f. Not yet reviewed.
+
+**What changed in `index.html`** (the rename only; nothing else):
+- `<meta name="description">`, `<title>` and the header's `.brand-text` read "Stringshift" (static literals, D82).
+- Pre-paint script: the D83 migration as sketched in §7f (`KEY`/`OLD_KEY`, copy the raw string only when the new key is missing, remove the old key only after the copy or when the new key exists, then read the theme from `cur`), inside the existing `try`; the comment calls `OLD_KEY` "the pre-v6.3 key". `'neckmap.v1'` is the file's only "neckmap".
+- Constants: `STORAGE_KEY = 'stringshift.v1'` and `APP_NAME = 'Stringshift'` beside it. `APP_NAME` feeds the PDF brand on both pages, page 2's subtitle x, the footer, `/Title`, `/Creator`, `/Producer`, the file-name prefix (`pdfSlug(APP_NAME)`; the doc comment reads `<slug(APP_NAME)>-…`), the `selfTest` WinAnsi word, its Times-Italic width check (41.68) and every `console.assert` message prefix.
+- `selfTest` gains a first assert: `APP_NAME` matches `/^[\x20-\x7e]+$/` and contains no `(`, `)` or `\`.
+- CSS: `.layout-portrait .header .brand` is 17px (was 20px, D84), with a comment citing D84. Wide (24px) and short landscape (20px) unchanged.
+- Static search (AC159): "neckmap" once (the legacy key in the pre-paint script); all 8 `/string\s*shift/i` matches are "Stringshift" or "stringshift.v1".
+
+**Elsewhere:** `docs/sample-export.pdf` regenerated (Letter, defaults, fixed date; SHA-256 = the Letter defaults hash below). A repository search outside `.git`, `SPEC.md` and `docs/screenshots/` finds "neckmap" only in `index.html`. `CLAUDE.md` and `.claude/agents/reviewer.md` unchanged (they name no app).
+
+**Baselines (AC161, AC162, AC164), captured before any edit** from `git show b514be1:index.html` (saved as `scratchpad/v62b/index.html`, script `base63.js`, output `scratchpad/base63/`): `#boardSvg` `outerHTML` and header measurements at 1440×900, 768×1024, 390×844, 360×640, 844×390, 640×360, 375×548 and 390×664, defaults and stress, Light and Dark; PDFs (defaults, Diminished W-H in Notes and in Intervals; Letter and A4). The v6.2 defaults equal §18's (Letter 80,739 / `2eea6133…`, A4 83,784 / `f92b4796…`).
+
+**Tests (Chromium, `file://`).** v2 `ac.js` 34/34, v3 `ac3.js` 13/13 (AC40 SKIP, retired), v4 `ac4.js` 14/14, v5 `ac5.js` 21/21, v6 `ac6.js` 16/16, v6.1 `ac61.js` 17/17 (including the forced-colours axe run, AC138), `hov61.js` pass (both themes), v6.2 `ac62.js` 9/9, new `ac63.js` 7/7 (AC159–AC164 plus no console errors and no network requests). axe-core: `axe6.js` 14/14 and `axe5.js` 8/8 runs with no violations. AC35 and AC65 did not flake this run.
+
+**Suite amendments (AC165; the v6.2 copies are kept as `*.v62.js`):**
+- `ac.js` (AC1): title "Stringshift". AC35/AC36 needed no change (they read `app.state` and stub storage, not a key).
+- `ac4.js` (AC65): storage key `stringshift.v1`.
+- `ac5.js` (AC81, AC84, AC86, AC87, AC95, AC97 and the retired sweep checks): key `stringshift.v1`, file names `stringshift-…`, `/F3` words, page text, `/Title` and the Times-Italic word read "Stringshift".
+- `ac6.js` (AC121, AC126): §19 hashes; the footer words after the brand may start +1.78pt in the v5.1 bbox comparison (the right-aligned "Page n of 2" may not); `h1` "Stringshift".
+- `ac61.js` (AC142, AC143): §19 hashes, and the bytes must also differ from v6.2; AC143's bbox comparison with v6 uses AC164's exceptions.
+- `ac62.js` (AC155): bbox comparison with v6.1 uses AC164's exceptions; AC150 still compares the board with v6.1 (unchanged, AC162).
+- `ac3.js`, `hov61.js`, `axe5.js`, `axe6.js`: unchanged (no name or key in them).
+- The shared comparison is `scratchpad/bbox63.js` (see D-B62).
+
+**Decisions made while building:**
+- **D-B60 (selfTest count).** `selfTest` has 8 asserts, all with the `` `${APP_NAME}: …` `` prefix; AC159's static check counts them. The bad-name check runs three test copies (`Bad(Name)`, a backslash, `Strïngshift`); the ASCII assert fires once in each.
+- **D-B61 (375×548 line 1 grows half a step).** D84 says the toggle's text sizes equal v6.2's at 375×548. With the defaults, `#stLine1` goes from 14px to **14.5px** there, because the toggle is 2.2px wider (203.5px vs 201.3px). Header (63px) and marker size (24px) are unchanged, which is what AC161 tests; the change is only a gain. Everywhere else the portrait toggle text is as v6.2. As §7f predicted, the short-landscape summary drops one step at 640×360 with the defaults (16 → 15px) and at 844×390 in the stress state (15 → 14.5px); the bar stays 44px.
+- **D-B62 (bbox matching by position).** AC164's "word for word" comparison matches each baseline word to an unused new word with the expected text and position (`bbox63.js`), not by index. Reason: in one file (Diminished W-H, Intervals, A4) `pdftotext` lists some page-2 interval labels in a different order after the subtitle grows, although every word is at its old position. All 2,268 words in the six files match: the brand words start where they did, page 2's subtitle words start **+5.81pt**, the footer words after the brand **+1.78pt**, and every other word lies within 0.5pt on all four edges. A negative control (v6.2 Letter against v6.2 A4) fails as it should.
+- **D-B63 (migration test harness).** AC160 seeds storage with an init script guarded by a `sessionStorage` flag (so a reload does not reseed), spies on `Storage.prototype.setItem`/`removeItem` for `localStorage` only, and records `data-theme` with a `MutationObserver` when `<body>` is first parsed. An extra case with a dark system scheme (old key Dark, new key Light) confirms the old theme never paints.
+
+**Measured values:**
+- Header (AC161), both themes, defaults and stress. Brand 17px at 360×640, 375×548, 390×664 and 390×844; 20px at 844×390 and 640×360; 24px at 768×1024 and 1440×900. Always one line box, inside the row and the viewport, no overflow. Portrait header and marker size equal v6.2 everywhere (63/27, 63/32, 63/28, 63/24 with the defaults; 72/26, 73/32, 73/27, 73/24 in the stress state). The Settings toggle is 188.5px at 360 (v6.2: 186.3), and line 1 stays on one line at the defaults. Wide header 63px; tagline 16px on one line at 768 and 1440.
+- Board (AC162): `#boardSvg` is byte-identical to v6.2 in all 10 cases. A theme change makes 0 SVG mutations. Geometry (board key, m, header height, equal/blend positions, scroll height) equals v6.2 in 13 cases, including 390×1200, 640×360 and 768×1024.
+- PDF names (AC163): longest file name 83 characters (`stringshift-c-sharp-melodic-minor-ascending-f-sharp-f-sharp-f-sharp-f-sharp-e-b.pdf`) over 13,243 combinations; none cut. Page 2's subtitle ends by x **361.3** at most (§7f estimated about 366; W is 720 on Letter). `textWidth(APP_NAME, 'F3', 10)` 41.68 = reportlab.
+- **PDF (AC164; replaces §18's reference)**, `date: new Date(2026, 11, 18, 9, 30)`:
+  - Defaults, Letter: **80,779 bytes**, SHA-256 `f577d90b163665e8041dac3d2d4e93eebb98954edecbd827d860f5c0e327e301` (= `docs/sample-export.pdf`).
+  - Defaults, A4: **83,824 bytes**, SHA-256 `400e11046facec0bd14e0779fbbe0a64ba67a5fe14167b5fa2bc38b911b37768`.
+  - Diminished (W-H): Letter 114,603, A4 118,231. In Intervals: Letter 130,739, A4 134,392. All ≤ 150 KB.
+  - Each file is exactly 40 bytes larger than v6.2's. The bytes are identical on two calls at 390 and 1440, in Light and Dark. Structure as AC141 (two pages, `/Size 16`, Info object 11, no filter or transparency).
+
+**Files.**
+- Before/after (v6.2 vs v6.3, Light and Dark), in `docs/screenshots/`:
+  - `v6.3-compare-phone-portrait-360x640(-expanded).png` and `…-390x844(-expanded).png`;
+  - `v6.3-compare-phone-landscape-844x390(-panel).png`;
+  - `v6.3-compare-tablet-768x1024.png`, `v6.3-compare-desktop-1440x900.png`;
+  - stress state: `v6.3-compare-stress-360x640.png`, `…-844x390.png`;
+  - header crops at 2×: `v6.3-compare-header-360x640.png`, `…-390x844.png`, `…-844x390.png`, `…-640x360.png`, `…-1440x900.png` (defaults and stress at 360×640 and 640×360).
+- PDF: `v6.3-pdf-page1.png`, `v6.3-pdf-page2.png` (`pdftoppm -r 100`, before and after).
+- Scripts in the session scratchpad: `base63.js`, `bbox63.js`, `ac63.js`, `shots63.js`, `runall63.sh`.
+
+**Not verified here:** a real iPhone and WebKit (AC166's manual check). Not checked: whether "Stringshift" in Iowan Old Style keeps line 1 on one line in portrait; whether settings saved by the v6.2 build at the same address carry over in Safari with no light flash; the `stringshift-….pdf` name in Files. Windows High Contrast was only emulated.
+
+### v6.3 reviewer fixes
+- **D-B64 (theme flash if only `removeItem` throws).** The pre-paint script now reads the theme before removing `neckmap.v1`, and the removal has its own `try`, as does the JSON parse. A storage that refuses only the removal keeps the saved theme on first paint (checked with `rm63.js`: old key Dark, system Light, `removeItem` throwing → Dark at first parse and in the app). The old key then stays until a later load can remove it.
+- **D-B65 (static name check).** `selfTest` gains one assert: `document.title`, the meta description and `.brand-text` must contain `APP_NAME`. That makes 9 asserts (D-B60 said 8). The bad-name check in `ac63.js` filters by message, so it is unaffected.
+- **Spec sync.** D84's "toggle text sizes equal v6.2's" holds except at 375×548 with the defaults, where line 1 gains half a step (14 → 14.5px; D-B61). AC159's "no neckmap outside SPEC.md and docs/screenshots/" excepts the single `'neckmap.v1'` in `index.html`'s migration.
+- **Left as is.** The PDF's internal marked-content tags (`/NmRoot`, `/NmNote`, `/NmBoard`, `/NmBox`, `/NmLegend`, `/NmFlat`, `/NmSharp`) keep their old "Nm" initials. Readers never see them, and renaming them would change every hash and test for no visible gain.
+- **Recorded alternative, not adopted.** The reviewer suggested copying to the new key without ever removing the old one, so going back to a v6.2 copy keeps its settings. D83 removes it; changing that is the user's call.
+- All suites passed again after these fixes (ac 34, ac3 13, ac4 14, ac5 21, ac6 16, ac61 17, ac62 9, ac63 7, hov61, axe5 8 runs, axe6 14 runs). The PDF output is unchanged, since `selfTest` writes nothing to it.

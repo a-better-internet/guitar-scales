@@ -22,7 +22,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> /XObject << /MkN 14 0 R /MkR 15 0 R >> >> /Contents 8 0 R >>
 endobj
 8 0 obj
-<< /Length 23985 >>
+<< /Length 23993 >>
 stream
 0.98 0.97 0.95 rg
 0 0 792 612 re f
@@ -67,7 +67,7 @@ f
 43.84 569.2 l 43.84 569.73 44.27 570.16 44.8 570.16 c h
 f
 0.16 0.11 0.08 rg
-BT /F3 20 Tf 0 Tc 0 Tw 1 0 0 1 68 558 Tm (Neckmap) Tj ET
+BT /F3 20 Tf 0 Tc 0 Tw 1 0 0 1 68 558 Tm (Stringshift) Tj ET
 0.16 0.11 0.08 rg
 BT /F4 16 Tf 0 Tc 0 Tw 1 0 0 1 36 530 Tm (A \267 Minor pentatonic) Tj ET
 0.42 0.35 0.28 rg
@@ -857,7 +857,7 @@ BT /F1 12 Tf 3 Tr 75.54 Tz 0 Tc 0 Tw 1 0 0 1 167.1 130 Tm (b) Tj 0 Tr 100 Tz ET
 EMC EMC
 BT /F1 12 Tf 0 Tc 2 Tw 1 0 0 1 172.14 130 Tm (7) Tj ET
 0.42 0.35 0.28 rg
-BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 36 38 Tm (Made with Neckmap \267 18 Dec 2026) Tj ET
+BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 36 38 Tm (Made with Stringshift \267 18 Dec 2026) Tj ET
 0.42 0.35 0.28 rg
 BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 715.08 38 Tm (Page 1 of 2) Tj ET
 endstream
@@ -866,7 +866,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> /XObject << /MkN 14 0 R /MkR 15 0 R >> >> /Contents 10 0 R >>
 endobj
 10 0 obj
-<< /Length 53583 >>
+<< /Length 53591 >>
 stream
 0.98 0.97 0.95 rg
 0 0 792 612 re f
@@ -911,9 +911,9 @@ f
 41.23 571.47 l 41.23 571.82 41.51 572.11 41.87 572.11 c h
 f
 0.16 0.11 0.08 rg
-BT /F3 13 Tf 0 Tc 0 Tw 1 0 0 1 58 564 Tm (Neckmap) Tj ET
+BT /F3 13 Tf 0 Tc 0 Tw 1 0 0 1 58 564 Tm (Stringshift) Tj ET
 0.42 0.35 0.28 rg
-BT /F1 10.5 Tf 0 Tc 0 Tw 1 0 0 1 118.37 564 Tm (A \267 Minor pentatonic \267 Standard) Tj ET
+BT /F1 10.5 Tf 0 Tc 0 Tw 1 0 0 1 124.18 564 Tm (A \267 Minor pentatonic \267 Standard) Tj ET
 0.87 0.82 0.76 RG
 0.75 w 36 552 m 756 552 l S
 0.48 0.31 0.07 rg
@@ -2663,13 +2663,13 @@ BT /F2 8 Tf 0 Tc 0 Tw 1 0 0 1 713.46 131 Tm (5) Tj ET
 BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 740.34 131 Tm (6) Tj ET
 EMC
 0.42 0.35 0.28 rg
-BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 36 38 Tm (Made with Neckmap \267 18 Dec 2026) Tj ET
+BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 36 38 Tm (Made with Stringshift \267 18 Dec 2026) Tj ET
 0.42 0.35 0.28 rg
 BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 715.08 38 Tm (Page 2 of 2) Tj ET
 endstream
 endobj
 11 0 obj
-<< /Title <FEFF004E00650063006B006D00610070002000B7002000410020004D0069006E006F0072002000700065006E007400610074006F006E00690063002000B70020005300740061006E0064006100720064> /Creator (Neckmap) /Producer (Neckmap) /CreationDate (D:20261218093000) >>
+<< /Title <FEFF0053007400720069006E006700730068006900660074002000B7002000410020004D0069006E006F0072002000700065006E007400610074006F006E00690063002000B70020005300740061006E0064006100720064> /Creator (Stringshift) /Producer (Stringshift) /CreationDate (D:20261218093000) >>
 endobj
 12 0 obj
 << /ShadingType 3 /ColorSpace /DeviceRGB /Coords [-0.24 0.4 0 -0.24 0.4 1.5] /Extend [true true] /Function << /FunctionType 3 /Domain [0 1] /Bounds [0.35 0.75] /Encode [0 1 0 1 0 1] /Functions [<< /FunctionType 2 /Domain [0 1] /C0 [0.94 0.84 0.65] /C1 [0.9 0.73 0.42] /N 1 >> << /FunctionType 2 /Domain [0 1] /C0 [0.9 0.73 0.42] /C1 [0.89 0.71 0.37] /N 1 >> << /FunctionType 2 /Domain [0 1] /C0 [0.89 0.71 0.37] /C1 [0.69 0.55 0.29] /N 1 >>] >> >>
@@ -2702,15 +2702,15 @@ xref
 0000000426 00000 n 
 0000000524 00000 n 
 0000000719 00000 n 
-0000024757 00000 n 
-0000024953 00000 n 
-0000078590 00000 n 
-0000078854 00000 n 
-0000079318 00000 n 
-0000079786 00000 n 
-0000080037 00000 n 
+0000024765 00000 n 
+0000024961 00000 n 
+0000078606 00000 n 
+0000078894 00000 n 
+0000079358 00000 n 
+0000079826 00000 n 
+0000080077 00000 n 
 trailer
 << /Size 16 /Root 1 0 R /Info 11 0 R >>
 startxref
-80339
+80379
 %%EOF
