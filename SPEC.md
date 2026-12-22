@@ -1,6 +1,6 @@
 # SPEC: Stringshift (guitar scale visualizer, v6.4; formerly "Neckmap")
 
-Status: **v6.4 drafted and reviewed, awaiting user approval.** v6.4 makes the Export PDF button easier to spot, at the user's request ("can we make the 'export PDF' button just a bit more obvious? even just highlighting it as a button could work"). From the mockup `docs/screenshots/pdf-button-options.png` the user chose **"A · Brass outline"** and the label **"Export PDF"** (D87–D91): the raised plate keeps its fill and shadow and gains a 1.5px brass border with brass text and icon, in normal case at 14px. Its place is unchanged (by the board; in the panel on short landscape). The PDF, the board, the markers and every other control are unchanged. Spec in §7g; acceptance criteria AC167–AC175; open questions in §11. Build notes will go in §20.
+Status: **v6.4 built and reviewed.** (Spec approved by the user; built by the single builder; build notes in §20.) v6.4 makes the Export PDF button easier to spot, at the user's request ("can we make the 'export PDF' button just a bit more obvious? even just highlighting it as a button could work"). From the mockup `docs/screenshots/pdf-button-options.png` the user chose **"A · Brass outline"** and the label **"Export PDF"** (D87–D91): the raised plate keeps its fill and shadow and gains a 1.5px brass border with brass text and icon, in normal case at 14px. Its place is unchanged (by the board; in the panel on short landscape). The PDF, the board, the markers and every other control are unchanged. Spec in §7g; acceptance criteria AC167–AC175; open questions in §11. Build notes in §20.
 
 v6.3 built and reviewed. (Spec approved by the user; built by the single builder; build notes in §19.) v6.3 renames the app from "Neckmap" to **Stringshift** at the user's request ("Can we call the app Stringshift?"; D82–D86). The visible name, the `<title>`, the PDF's brand, footer, metadata and file names change; saved settings move from `neckmap.v1` to `stringshift.v1` with a one-time migration in the pre-paint script (D83); the portrait brand drops from 20px to 17px so the longer word leaves the Settings toggle its v6.2 width and the board its v6.2 size (D84). Nothing else changes: the board, markers, colours, chrome, layouts, fit, tunings and the PDF's layout. Spec in §7f; acceptance criteria AC159–AC166; open questions in §11. Build notes are in §19. **History is kept as written:** decisions, ACs, build notes and earlier status lines that say "Neckmap" describe what was true then; read them as "Stringshift" where they describe the current app (D86).
 
@@ -2063,7 +2063,7 @@ Built by the single builder from the approved §7e. Reviewed: no code findings (
 
 ## 19. Build notes (v6.3)
 
-Built by the single builder from the approved §7f. Not yet reviewed.
+Built by the single builder from the approved §7f. Reviewed; see "v6.3 reviewer fixes".
 
 **What changed in `index.html`** (the rename only; nothing else):
 - `<meta name="description">`, `<title>` and the header's `.brand-text` read "Stringshift" (static literals, D82).
@@ -2124,3 +2124,53 @@ Built by the single builder from the approved §7f. Not yet reviewed.
 - **Left as is.** The PDF's internal marked-content tags (`/NmRoot`, `/NmNote`, `/NmBoard`, `/NmBox`, `/NmLegend`, `/NmFlat`, `/NmSharp`) keep their old "Nm" initials. Readers never see them, and renaming them would change every hash and test for no visible gain.
 - **Recorded alternative, not adopted.** The reviewer suggested copying to the new key without ever removing the old one, so going back to a v6.2 copy keeps its settings. D83 removes it; changing that is the user's call.
 - All suites passed again after these fixes (ac 34, ac3 13, ac4 14, ac5 21, ac6 16, ac61 17, ac62 9, ac63 7, hov61, axe5 8 runs, axe6 14 runs). The PDF output is unchanged, since `selfTest` writes nothing to it.
+
+## 20. Build notes (v6.4)
+
+Built by the single builder from the approved §7g. Reviewed; see "v6.4 reviewer fixes".
+
+**What changed in `index.html`** (CSS and the button's markup only; no JS change):
+- `.export-btn` removed from the D62 small-label selector list (its comment now says the button left the group in v6.4). The shared plate rule (`.export-btn, .settings-toggle, .summary-btn`) and its `:active` rule are untouched.
+- The existing `.export-btn` block ("Export PDF (SPEC D67, §7d)") is **replaced in place** by §7g's block, followed directly by the `@media (hover: hover) { .export-btn:hover:not(:active) { … } }` ring. No other `.export-btn` rule was added; `.export-btn svg`, the layout placement rules and the reduced-motion rule are unchanged.
+- `.layout-wide .strip-row`: `grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(128px, 1fr); column-gap: 12px` (edited in the existing rule, with a comment citing D90).
+- `.layout-portrait .strip-title`: `flex-basis: calc(100% - 136px); margin-right: 136px` (was 80px; edited in place).
+- Markup: `<button type="button" class="export-btn" id="exportPdf">` (no `aria-label`), span text "Export PDF". The icon is unchanged.
+- The CSS section comment "STRIP ROW: scale notes + the quiet Export button" now names the v6.4 button.
+
+**Baselines (AC167, AC171, AC173), captured before any edit** from `git show 4c03398:index.html` (`scratchpad/v63b/index.html`, script `base64.js`, output `scratchpad/base64/`): `#boardSvg` `outerHTML`; header height, marker size, chip rows and `#strip`'s rect at 1440×900, 768×1024, 700/710/750/760×900, 390×844, 360×640, 844×390, 640×360, 375×548 and 390×664 (defaults, stress, 8 chips, 7 chips; Light and Dark); the Settings toggle's and summary button's computed plate styles; PDFs. The v6.3 defaults equal §19's (Letter 80,779 / `f577d90b…`, A4 83,824 / `400e1104…`).
+
+**Tests (Chromium, `file://`).** v2 `ac.js` 34/34, v3 `ac3.js` 13/13 (AC40 SKIP, retired), v4 `ac4.js` 14/14, v5 `ac5.js` 21/21, v6 `ac6.js` 16/16, v6.1 `ac61.js` 17/17 (including the forced-colours axe run), `hov61.js` pass (both themes), v6.2 `ac62.js` 9/9, v6.3 `ac63.js` 7/7, new `ac64.js` 9/9 (AC167–AC173 plus no console errors and no network requests). axe-core: `axe6.js` 14/14 and `axe5.js` 8/8 runs with no violations; the forced-colours axe runs in `ac64.js` (AC169) report none. AC35 and AC65 did not flake this run.
+
+**Suite amendments (AC174; the v6.3 copies are kept as `ac6.v63.js`, `ac61.v63.js`):**
+- `ac6.js` AC114: `#exportPdf` leaves the small-label check; its "not serif" check stays. AC120: no `aria-label`, text "Export PDF", width ≤ 128, 14px, `text-transform: none`, border 1px or 1.5px, colour `--accent`; the no-overlap check also runs at 768×1024 with 7 chips (it already ran with 8).
+- `ac61.js` AC132: for `#exportPdf` only, border 1px/1.5px `--accent` and colour `--accent`; toggle and summary as before. AC133: the toggle plate keeps 14.04 / 12.48; `#exportPdf`'s brass text line box is a hard check ≥ 6.16 / 7.16 (measured 6.35 / 7.49; extremes 6.16 / 7.16).
+- No other suite named the old label or the `aria-label`; they ran unchanged.
+
+**Decisions made while building:**
+- **D-B66 (the body's HTML comment kept).** The `<!-- Scale notes and the quiet Export PDF button (SPEC D67) … -->` comment inside `<body>` still says "quiet". It was left as is so that AC173's "the only markup change in `<body>` is the `aria-label` and the span text" holds exactly (`ac64.js` compares the two bodies after applying just those two changes). Only the CSS section comment was updated.
+- **D-B67 (AC171's 700×900 exception covers the stress state).** The stress state (C# Melodic minor) has 7 chips, as Melodic minor does. At 700×900 both are two rows in v6.4 (v6.3: one row, its button overlapping the last chip), which is §7g's case; `ac64.js` applies the exception to any 7-chip state at 700×900. Every other size and state has v6.3's row count.
+- **D-B68 (AC169's "background behind the button").** `ac64.js` takes the nearest ancestor whose background colour has non-zero alpha, falling back to the system `Canvas` colour. In forced colours at 1440×900 the board card's background computes as fully transparent `rgba(255, 255, 255, 0)`, so the comparison is with `Canvas` (white, Light emulation; black, Dark). The border (`rgb(0,0,0)` / `rgb(255,255,255)`, 1px) differs from it and from the button's own (transparent) fill in every case.
+
+**Measured values:**
+- Button 121.9 × 44px in every layout and theme (v6.3: 77.7), one line, `scrollWidth ≤ clientWidth`, no horizontal overflow (AC171, 52 cases). Border computes as 1px (Chromium), solid, `--accent` on all sides; text, icon stroke `--accent`; 14px, 700, system sans.
+- States (AC168): rest `--plate-shadow`; hover `--plate-shadow` + `0 0 0 1px --accent`, rect unchanged; pressed `--plate-pressed`, `translateY(1px)`, border kept, no ring; reduced motion: `transform: none`, transitions 0s; touch (390×844): `(hover: hover)` false and no ring after a tap; keyboard focus 3px solid `--focus`, 2px offset.
+- Contrast (AC170): Light text 6.82 / 6.16, line box 6.35, border vs surface 6.77, vs plate 6.16, pressed band 5.19, focus 6.77. Dark 7.16 / 8.22, line box 7.49, 8.22, 7.16, pressed band 8.63, focus 8.22.
+- Wide gaps (AC171): 1440×900 with 8 chips 216.5px clear; 768×1024 defaults 39.0px, 7 and 8 chips 18.1px, one row; 700×900 8 chips two rows (as v6.3), 43.0px clear. With the status shown (768 defaults/7/8 chips, 1440 and 700 with 8 chips) chip rows and `#strip`'s rect are unchanged; with the defaults at 1440 and 768 the strip is centred in the row (±1px).
+- Portrait: the title's box ends 14.1px left of the button at 390 and 360 (card collapsed and expanded); title one line; no chip overlap; header and marker size equal v6.3's.
+- Status line (AC172): right edges equal (0.00px) at 1440, 768 and 390; left edges equal at 844 (panel); the link fires one download; at 768 with 8 chips the chips stay on one row and in place.
+- Nothing else (AC173): `#boardSvg` identical to v6.3 in 10/10 cases; a theme change makes 0 mutations in `#layer-board`; PDF Letter 80,779 `f577d90b…` and A4 83,824 `400e1104…` (= §19); `docs/sample-export.pdf` not regenerated, still the Letter hash; `#stripRow`'s children (`#strip`, `#exportPdf`, `#exportStatus`) unchanged; AC70–AC72, AC95, AC120 and AC163 pass.
+
+**Files.** In `docs/screenshots/`:
+- Before/after (v6.3 vs v6.4, Light and Dark): `v6.4-compare-phone-portrait-360x640(-expanded).png`, `…-390x844(-expanded).png`, `v6.4-compare-phone-landscape-844x390(-panel).png`, `v6.4-compare-tablet-768x1024.png`, `v6.4-compare-desktop-1440x900.png`.
+- Strip-row crops at 2×: `v6.4-strip-1440x900.png`, `v6.4-strip-768x1024-8chips.png`, `v6.4-strip-390x844.png`, `v6.4-strip-360x640.png`; open-panel crops: `v6.4-panel-844x390.png`, `v6.4-panel-640x360.png`.
+- `v6.4-states-1440x900.png` (rest, hover, pressed, keyboard focus; Light and Dark); `v6.4-forced-colours.png` (1440×900 and 844×390 panel, with and without focus, Light and Dark emulation).
+- Scripts in the session scratchpad: `base64.js`, `ac64.js`, `shots64.js`, `runall64.sh`.
+
+**Not verified here:** a real iPhone and WebKit (AC175's manual check): how WebKit draws the 1.5px border at 3×, whether the label fits on one line in SF Pro (expected narrower than DejaVu Sans Bold), no hover ring after a tap, the visible press and the share sheet. Windows High Contrast was only emulated (`forcedColors: 'active'`).
+
+### v6.4 reviewer fixes
+- The reviewer found no functional defect.
+- **Stale comments fixed.** The markup comment no longer calls the button "quiet" (it now cites D87), and the portrait strip-row comment says "Export PDF". `ac64.js`'s body comparison accepts that comment change, so D-B66 no longer applies.
+- **JS unchanged, verified.** The pre-paint script and the main script are byte-identical to 4c03398's; v6.4 changes only CSS, the button markup and two comments.
+- **For the iPhone check (AC175).** iOS Safari may not apply `:active` to a tapped button unless a touch listener exists, so the pressed shadow and 1px shift may not show on tap (a pre-existing limit, shared by the Settings toggle and summary plates). If the user sees no press, the fix is one passive `touchstart` listener on `document`; it is not added now, because it is a JS change outside the approved spec.
+- **Recorded, not changed.** The 128px button width is a measured fit (121.9px in the test font), not enforced by CSS. A shared `--export-w` token used for `max-width`, the grid column and the portrait title margin would enforce it; this is noted for a later pass.

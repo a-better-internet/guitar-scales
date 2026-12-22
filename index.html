@@ -192,8 +192,8 @@ button, select, input { font: inherit; color: inherit; }
   gap: 14px;
 }
 
-/* Small upper-case labels: field labels, legends, strip title, Export (SPEC D62) */
-.field > label, .field > legend, .strip-title, .export-btn {
+/* Small upper-case labels: field labels, legends, strip title (SPEC D62; the Export button left this group in v6.4, D87) */
+.field > label, .field > legend, .strip-title {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 13px;
   font-weight: 700;
@@ -439,17 +439,25 @@ option, optgroup { background-color: var(--surface); color: var(--text); -webkit
 
 .panel-head { display: none; }
 
-/* Export PDF (SPEC D67, §7d): a small raised plate by the board. */
+/* Export PDF (SPEC D67, §7d; v6.4 §7g, D87-D90): a raised plate by the board with a brass outline,
+   brass text and icon, reading "Export PDF". Comes after the shared plate rule, so its border and colour win. */
 .export-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 12px;
+  display: inline-flex; align-items: center; gap: 6px;
+  min-width: 44px; min-height: 44px; padding: 0 12px;
+  border: 1.5px solid var(--accent);          /* was 1px var(--border), from the plate rule */
   border-radius: 6px;
-  color: var(--text);
+  color: var(--accent);                       /* text and the currentColor icon; was var(--text) */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px; font-weight: 700; line-height: normal;
+  text-transform: none; letter-spacing: 0;
+  white-space: nowrap; flex: none;
   cursor: pointer;
+}
+/* Hover ring (D89), hover devices only. :active keeps the shared plate rule (--plate-pressed, translateY(1px)).
+   The :not(:active) matters: that rule comes earlier in the file with the same specificity, so a plain :hover
+   rule would hide the pressed shadow. */
+@media (hover: hover) {
+  .export-btn:hover:not(:active) { box-shadow: var(--plate-shadow), 0 0 0 1px var(--accent); }
 }
 .export-btn svg { flex: none; display: block; }
 .export-status { margin: 0; text-align: right; }
@@ -545,7 +553,7 @@ select.peg {
 /* A geometry rebuild draws markers in their final state, without animation. */
 
 /* =====================================================================
-   STRIP ROW: scale notes + the quiet Export button (SPEC D67)
+   STRIP ROW: scale notes + the Export PDF button (SPEC D67; v6.4 brass outline, D87-D90)
    ===================================================================== */
 .strip-row {
   margin-top: 14px;
@@ -554,7 +562,10 @@ select.peg {
 }
 .layout-wide .strip-row {
   display: grid;
-  grid-template-columns: minmax(72px, 1fr) minmax(0, auto) minmax(72px, 1fr);
+  /* v6.4 (D90): column 3 never narrower than the button's 128px cap; a fixed minimum, so the
+     spanning #exportStatus never changes the tracks. Was minmax(72px, 1fr) ... minmax(72px, 1fr). */
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(128px, 1fr);
+  column-gap: 12px;
   align-items: center;
 }
 .layout-wide .strip { grid-column: 2; }
@@ -662,10 +673,11 @@ select.peg {
 .layout-portrait .field-labels .seg-opts,
 .layout-portrait .field-spelling .seg-opts { display: flex; }
 .layout-portrait .board-card { padding: 4px 8px; }
-/* Strip row in portrait: the title takes its own line, PDF sits at its right end. */
+/* Strip row in portrait: the title takes its own line, Export PDF sits at its right end. */
 .layout-portrait .strip-row { position: relative; margin-top: 10px; padding-bottom: 6px; }
-/* The title line keeps 80px clear at its right for the PDF button (a margin, so the title's box never sits under the button). */
-.layout-portrait .strip-title { flex-basis: calc(100% - 80px); margin-right: 80px; display: flex; align-items: center; min-height: 44px; }
+/* The title line keeps 136px clear at its right for the Export PDF button (a margin, so the title's box never sits under
+   the button; v6.4 D90, was 80px; the button is <= 128px wide). */
+.layout-portrait .strip-title { flex-basis: calc(100% - 136px); margin-right: 136px; display: flex; align-items: center; min-height: 44px; }
 .layout-portrait .strip-row .export-btn { position: absolute; top: 10px; right: 0; }
 .layout-short .theme-seg .seg-text { display: none; }
 .layout-short .theme-seg label > span { padding: 0; }
@@ -850,12 +862,12 @@ select.peg {
         <div id="boardSvg"></div>
       </div>
     </div>
-    <!-- Scale notes and the quiet Export PDF button (SPEC D67). In short landscape
+    <!-- Scale notes and the Export PDF button (SPEC D67; v6.4 D87). In short landscape
          render() moves the button and its status line to the end of the settings panel. -->
     <div class="strip-row" id="stripRow">
       <div class="strip" id="strip" role="group" aria-label="Notes in this scale"></div>
-      <button type="button" class="export-btn" id="exportPdf" aria-label="Export PDF">
-        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v7.2M3.8 5.6L7 8.8l3.2-3.2M1.8 10.6v1c0 .4.3.7.7.7h9c.4 0 .7-.3.7-.7v-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PDF</span>
+      <button type="button" class="export-btn" id="exportPdf">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v7.2M3.8 5.6L7 8.8l3.2-3.2M1.8 10.6v1c0 .4.3.7.7.7h9c.4 0 .7-.3.7-.7v-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Export PDF</span>
       </button>
       <p class="export-status" id="exportStatus" role="status"></p>
     </div>
