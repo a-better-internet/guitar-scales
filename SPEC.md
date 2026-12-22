@@ -1,6 +1,8 @@
-# SPEC: Stringshift (guitar scale visualizer, v6.4; formerly "Neckmap")
+# SPEC: Stringshift (guitar scale visualizer, v6.5; formerly "Neckmap")
 
-Status: **v6.4 built and reviewed.** (Spec approved by the user; built by the single builder; build notes in §20.) v6.4 makes the Export PDF button easier to spot, at the user's request ("can we make the 'export PDF' button just a bit more obvious? even just highlighting it as a button could work"). From the mockup `docs/screenshots/pdf-button-options.png` the user chose **"A · Brass outline"** and the label **"Export PDF"** (D87–D91): the raised plate keeps its fill and shadow and gains a 1.5px brass border with brass text and icon, in normal case at 14px. Its place is unchanged (by the board; in the panel on short landscape). The PDF, the board, the markers and every other control are unchanged. Spec in §7g; acceptance criteria AC167–AC175; open questions in §11. Build notes in §20.
+Status: **v6.5 drafted and reviewed, awaiting user approval.** v6.5 gives the layout breathing room, at the user's request ("The UI feels very crammed … add a border with a slight bit of breathing room around the fret board? Same with the 'Stringshift' logo and the button revealing the menu … I don't want to fill the screen 98-100% as it is right now"). From the mockup `docs/screenshots/room-options.png` the user chose **"Soft"** and **"Keep 15 frets on screen"** (D92–D99): wider page margins (14–18px), a roomier header (10px top and bottom, below any safe-area inset), the board in a padded card with 10px corners and a faint shadow in every layout that has room for it (landscape from 700px wide, at no extra height), a 1160px column on desktop, and a portrait fit that subtracts the new space exactly (read from the computed styles, not hard-coded), so all 15 frets still fit and the markers shrink by at most 2px. Colours, the board's drawing, markers, controls, text sizes and the PDF are unchanged. Spec in §7h; acceptance criteria AC176–AC186; open questions in §11. No build yet.
+
+v6.4 built and reviewed. (Spec approved by the user; built by the single builder; build notes in §20.) v6.4 makes the Export PDF button easier to spot, at the user's request ("can we make the 'export PDF' button just a bit more obvious? even just highlighting it as a button could work"). From the mockup `docs/screenshots/pdf-button-options.png` the user chose **"A · Brass outline"** and the label **"Export PDF"** (D87–D91): the raised plate keeps its fill and shadow and gains a 1.5px brass border with brass text and icon, in normal case at 14px. Its place is unchanged (by the board; in the panel on short landscape). The PDF, the board, the markers and every other control are unchanged. Spec in §7g; acceptance criteria AC167–AC175; open questions in §11. Build notes in §20.
 
 v6.3 built and reviewed. (Spec approved by the user; built by the single builder; build notes in §19.) v6.3 renames the app from "Neckmap" to **Stringshift** at the user's request ("Can we call the app Stringshift?"; D82–D86). The visible name, the `<title>`, the PDF's brand, footer, metadata and file names change; saved settings move from `neckmap.v1` to `stringshift.v1` with a one-time migration in the pre-paint script (D83); the portrait brand drops from 20px to 17px so the longer word leaves the Settings toggle its v6.2 width and the board its v6.2 size (D84). Nothing else changes: the board, markers, colours, chrome, layouts, fit, tunings and the PDF's layout. Spec in §7f; acceptance criteria AC159–AC166; open questions in §11. Build notes are in §19. **History is kept as written:** decisions, ACs, build notes and earlier status lines that say "Neckmap" describe what was true then; read them as "Stringshift" where they describe the current app (D86).
 
@@ -36,6 +38,7 @@ Scope: the single file `index.html`, with no build step, no frameworks, and no n
 8. **v5:** a clean PDF of the current scale that saves to a phone or a desktop (§7a).
 9. ~~**v5:** a play-along mode that reveals the board fret by fret, for exercises and memorisation (§7b).~~ **Retired in v5.1** (D58).
 10. **v6:** chrome with its own character (warm paper, brass, serif display type) instead of the default iOS look, while the neck stays as it is. Export PDF becomes a small, quiet control (§7c). **v6.4:** still small and in the same place, but outlined in brass and labelled "Export PDF" so it reads as a button (§7g).
+11. **v6.5:** the page breathes: visible margins round the board, the logo and the Settings toggle, without losing any of the 15 frets on a portrait phone (§7h).
 
 ## 3. Non-goals (this build)
 
@@ -140,6 +143,14 @@ Scope: the single file `index.html`, with no build step, no frameworks, and no n
 | D89 | **States.** Rest as D87. **Hover** (only under `@media (hover: hover)`, and not while pressed): a second, 1px brass ring outside the border, `box-shadow: var(--plate-shadow), 0 0 0 1px var(--accent)`, so the outline looks 2.5px thick; no size or colour change, no layout shift. **Pressed** (`:active`): §7d's `--plate-pressed` inset shadow and `translateY(1px)`, the 1.5px brass border kept, no hover ring. **Focus:** the global 3px `--focus` outline at 2px offset (unchanged). **Reduced motion:** as today (transitions `0s`, pressed `transform: none`). **Forced colours:** no new rule; the system draws the border, text and icon in its button colours, drops the gradient and shadows, and the outline marks focus (measured, §7g). | v6.1 plates had no hover (D-B55); a button that now asks to be pressed should answer the pointer. A ring in box-shadow changes no metric, so the fit, the grid and the portrait placement are untouched; text contrast is the same in every state. |
 | D90 | **Fit: the button never wraps, and its neighbours make room.** `white-space: nowrap; flex: none`. D74's rule (a box width that never depends on its own text) is for `fitText` targets; the button is not one, its width is its text, and that is accepted, because two things guarantee room: **wide** — the strip-row grid becomes `minmax(0, 1fr) minmax(0, auto) minmax(128px, 1fr)` with `column-gap: 12px`. The button's column is never narrower than the button's 128px cap, and its minimum is a fixed length, so it does not depend on any content: `#exportStatus`, which spans all three columns, cannot change the track sizes (with `max-content` its "PDF ready: Download PDF" text widened column 3 and wrapped or off-centred the chips; critic, v6.4). The chips stay ≥ 12px from the button (18.1px measured when squeezed). They are centred when there is room and otherwise shift left. They wrap where v6.3 wrapped, and also where v6.3's chips ran into its button (700×900 with 7 chips; §7g); **portrait** — the "Scale notes" title keeps **136px** clear at its right (was 80px). The button must be ≤ **128px** wide, so ≥ 8px stays between the title's box and the button. Measured in the test environment: **121.9px** (was 77.7px). | At 768×1024 with 7 or 8 chips the v6.3 grid let the wider button overlap the last chip (measured); a content-sized column 3 would let the status line move the chips, and at 360 and 390 wide the 80px margin put the title's box under the button. Both rules are CSS only; `render()` and the export-move code are unchanged. |
 | D91 | **Contrast at the worst point.** Brass text on the plate: light `#7a4e12` on `--plate-top` `#fbf9f3` 6.82, on `--plate-bottom` `#f3ede3` **6.16**; dark `#d9a84e` on `#2c2219` **7.16**, on `#1d1611` 8.22 (≥ 4.5:1). The border (non-text, ≥ 3:1) against the card or panel (`--surface`) 6.77 / 8.22 and against the plate just inside it ≥ 6.16 / 7.16. The hover ring is the same colour on the same card. Pressed: the inset shadow darkens only the top 1–3px, above the text; light plate-top + 12% black is 5.19 against brass (dark only gets darker, so higher). Focus ring as today (6.77 / 8.22 on the card). | AA for text (CLAUDE.md) and 3:1 for the control's boundary. In v6.1 the plate's `--border` edge (1.41 / 1.34) was decorative; the brass border is now a real 3:1 boundary. |
+| D92 | **v6.5: "Soft" breathing room (user's choices: "Soft" and "Keep 15 frets on screen", from `docs/screenshots/room-options.png`).** Page side margin `clamp(14px, 4vw, 18px)` (was 12px) in portrait and wide; header padding 10px top and bottom (was 8px; the top is added to the safe-area inset, D99) and the same side margin as the page; portrait: 12px between the header and the board card (was 6px), board card padding `12px clamp(8px, 3vw, 12px) 6px` (was `4px 8px`); wide: the column is 1160px (was 1240px) and the board card padding `clamp(16px, 2vw, 24px)` (D97); short landscape from 700px wide (D96): 18px at the sides (was 8px), the board in a bordered `--surface` card with `2px 10px` padding (was no card), and the vertical cost of that card paid back by 6px body padding top and bottom and a 4px bar-to-card gap (were 8px and 6px), so the page's height is exactly v6.4's; every card has 10px corners and the board card a faint shadow (D93, D98). Values from the mockup script's "Soft" `lv(...)` call except where D95–D99 say otherwise. Exact CSS in §7h. **Supersedes** D65's "radius 4px" and "no drop shadow" for the board card, the controls card and the panel, D66's portrait and wide header height (63 → **67px**), §7's fit overhead (header margin 6, card padding 4/4, safety 4), D-B3's 8px short-landscape padding where D96 applies, and D-B11's 1240px column. | The user: the UI "feels very crammed … More breathing room will make this look more sophisticated and intentional vs. thrown together. I don't want to fill the screen 98-100%". Of "Now", "Soft" and "Generous" they chose Soft; and they chose keeping all 15 frets on a portrait screen over keeping the marker size. |
+| D93 | **Spacing tokens.** The new spacing values are custom properties in `:root`, the same in both themes: `--page-x`, `--header-y`, `--header-gap`, `--card-radius`, `--board-pad-top`, `--board-pad-portrait`, `--fit-room`, `--board-pad-wide`, `--app-max`, `--short-x`, `--short-y`, `--short-gap`, `--board-pad-short` (values in §7h). The shadow is a colour, so `--card-shadow` is set per theme in `:root` and `[data-theme="dark"]` (CLAUDE.md: colours come from custom properties; themes swap only variables). No colour literal appears outside the token blocks. All cards share `--card-radius` (10px): `.controls`, `.board-card` and the short-landscape panel (which is `.controls`), so no card is left at the old 4px beside a 10px one. Each selector that v6.5 touches keeps **one** rule per property: the two `.layout-portrait .header { margin-bottom }` rules of v6.4 (12px at ≈ line 240, overridden by 6px at ≈ line 625) become one. | One place to tune the room later (the "Generous" step would be a change of token values only). The mockup rounded only the board card; a 4px controls card next to a 10px board card reads as two styles. Duplicate rules are how the dead 12px crept in. |
+| D94 | **The portrait fit reads the spacing it must leave, instead of hard-coding it.** `geometry()` computes `above = header margin-bottom + board card border-top-width + board card padding-top` from `getComputedStyle`, and `room` from a separate token, `--fit-room` (read from the board card's computed style), and `avail = Hv − Hh − above − room − 66` (was `Hv − Hh − 6 − 8 − 4 − 66`). `--fit-room` is the breathing space left between the bottom of the board and the bottom of the visible area; it is defined as `var(--board-pad-top)` (12px), so by default the board has the same room below it as above it inside its card, but it can be tuned on its own. The card's bottom padding is **not** counted: the scale strip sits between the board and the card's bottom edge, below the fold in portrait (D-B4), so the old formula's "+4 bottom padding" only ever left slack. The board card is pinned once in `setup()` as `E.boardCard`, not looked up on every pass. Everything else in §7's formula stands (`mMax`, `mEq`, the 24px floor and fallback, the blend test, font sizes, D35, D36, D37). With the v6.5 values: `above` 25, `room` 12 (v6.4 effectively left 7px below the board). | The user chose "keep 15 frets on screen", so the fit must subtract the new space exactly. Reading computed values keeps CSS and JS from drifting: the mockup's patch subtracted a guessed 30px (16px too much), and a hard-coded constant silently breaks the next spacing change (measured: with v6.4's constant and a 20px card top padding the board overruns the screen by 9px; with D94 the board still ends 12px above the bottom). A separate token makes "room below the board" a design value rather than a side effect of the card's padding. |
+| D95 | **The Settings toggle gives 2px a side so line 1 still fits at 360px.** `#settingsToggle` padding becomes `2px 4px` (was `2px 6px`, D-B51) at every portrait width. Measured at 360×640 (test environment): with the wider margins alone the toggle is 183.7px, its lines' box 149.7px, and the defaults' line 1 ("A · Minor pentatonic", 150.7px at 13px) wraps, so the header grows to 77px (the mockup's three lines). With 4px padding the lines' box is **153.7px** (v6.4: 154.5) and line 1 is on one line. The toggle stays ≥ 44px tall, its plate, chevron, gap and text sizes are unchanged. **Header height:** 67px at the defaults in portrait and wide (63 + the 2 × 2px of the chosen header padding); with the stress state 76px at 360 and 77px at 375–430 (v6.4: 72/73), i.e. the same line layout as v6.4 plus 4px everywhere. The toggle's text sizes and line counts equal v6.4's at 360, 390 and 430 wide in the defaults, stress and 8-chip states, except line 1 at 375×548 (defaults) and 412 wide (8 chips): half a step smaller (14.5 → 14px; 17 → 16.5px). **Supersedes** D-B51's 6px and D84's "toggle ≥ 185px at 360" budget (the budget is now the lines' box ≥ 151px). | Of six ways measured (§7h), this is the only one that keeps the user's full margin round the logo and the toggle, the brand's size (D84) and the 8px gaps, at the cost of 2px inside the plate, where it isn't seen as crowding. |
+| D96 | **Short landscape: the card from 700px wide, at no cost in height (critic, v6.5).** The gate is width only, `@media (min-width: 700px)`: Safari's landscape viewport with its bars showing is about 330–380px tall (a 390-tall iPhone gives about 340–365), so a height gate would hide the card on the phones it is for. Height is paid for instead: the card's 2px border and `2px` top and bottom padding (6px in all) are exactly what the body padding (8 → 6px, twice) and the bar-to-card gap (6 → 4px) give back, so the page's total height equals v6.4's at every size and **no viewport scrolls more than in v6.4**. The width comes from the 18px sides and the card's 10px side padding; below 700px wide there is no width to spare, so the v6.4 short layout stands there (8px padding, no card). Measured (§7h): at 844×340 v6.4 already scrolls 16px, and so does v6.5; at 844×365, 932×380 and 844×390 neither scrolls; 640×360 and 667×330 keep v6.4's look and numbers (667×330 scrolls 26px in both). The board sits 1px higher than in v6.4 and 21px further from each side. | AC9 (whole board, no scroll, where v6.4 had none) outranks vertical room, and on a landscape phone the side room is what the user sees as breathing space; the height there is already spent on the six strings. The Soft mockup's 10px body padding and 6px card padding would add 18px of height and make 844×365 scroll 9px. |
+| D97 | **Wide board card padding `clamp(16px, 2vw, 24px)`, not a flat 24px.** 16px up to 800px wide (as v6.4), rising to 24px at 1200px and above (as the mockup at 1440). With a flat 24px, a 768px tablet loses 2px of marker (31 → 29) and Diminished (W-H)'s 8 chips wrap to two rows; with the clamp it loses 1px (31 → 30) and every chip row equals v6.4's at 700, 768 and 1440 wide. | The mockup only showed 1440×900. Tablets have less width to give, and D90's strip-row fit should not regress. |
+| D98 | **The board card's shadow, both themes, every layout with a card.** `--card-shadow`: light `0 1px 3px rgba(0, 0, 0, .08)` (the mockup's); dark `0 1px 3px rgba(0, 0, 0, .4)` (the mockup's .08 is invisible on `#15100c`; .4 gives the same faint lift). It is on `.board-card` in portrait, wide and short landscape from 700px wide (D96); the controls card and the panel keep theirs (none / `--shadow`). The shadow is decorative and never carries a boundary: the 1px `--border` edge stays. | The mockup showed the shadow on the portrait card only; one rule for the board card wherever it is a card is simpler and reads as the same object at every size. |
+| D99 | **Header top: `calc(var(--header-y) + env(safe-area-inset-top))`, sides `max(var(--page-x), env(…))` (critic, v6.5).** Where there is a top inset (a notch or Dynamic Island with the page under the status bar, e.g. a Home Screen web app in portrait), the header's content gets its 10px of room *below* the inset; v6.4's `max(8px, inset)` put the toggle right under the status bar. In Safari's browser UI the top inset is 0, so nothing changes there (67px). The sides keep `max()`: a side inset (landscape notch) is already empty space beside the content, so adding the margin to it would only take width from the board. The short-landscape bar keeps `max(var(--short-y), env(safe-area-inset-top))` (landscape has no top inset). The portrait fit reads the header's height, so a taller header with an inset is fitted automatically. | Room around the toggle is what the user asked for; under a status bar it must be measured from the bar, not from the screen edge. |
 
 ## 5. Requirement 1: orientation
 
@@ -359,7 +370,7 @@ The marker tokens are the same in both themes because the board is rosewood in b
 - **Theme toggle in portrait:** a "Theme" field, last in the card, with the same 3-state segmented control. **v6:** last again, since Export PDF leaves the card (D67); the order is …Labels, Spelling, Theme.
 - **Fit formula (portrait):**
   - `Hv` comes from D37. `Hh` is the header's `offsetHeight` (about 61px including its border). 6px header margin, 4px board-card padding at the top and bottom, and a 4px safety margin.
-  - `avail = Hv − Hh − 6 − 8 − 4 − 66`, where 66 = peg row 46 + open-column extra 8 + nut 8 + end pad 4.
+  - `avail = Hv − Hh − 6 − 8 − 4 − 66`, where 66 = peg row 46 + open-column extra 8 + nut 8 + end pad 4. **v6.5 (D94):** `avail = Hv − Hh − above − room − 66`, with `above` (header margin-bottom + card border-top + card padding-top) and `room` (card padding-top) read from the computed styles; §7h.
   - Board length along the neck: `46 + (m + 8) + 8 + F + 4`, with `F` = the 15-fret length.
   - `mMax = min(32, S − 10)`.
   - `mEq = min(mMax, floor((avail − 60) / 16))`, from `m + 15·(m + 4) ≤ avail`.
@@ -605,7 +616,7 @@ The violet root chip on the dark card is 3.14:1 as a shape, and it keeps its 2px
 
 **Header (D66).**
 - Portrait and wide: sticky glass as D28, `border-bottom: 3px double var(--border)` (two 1px lines with a 1px gap), the `@supports` fallback to `--surface` kept.
-- **Portrait height stays 63px**: padding 8 + toggle 44 + padding 8 + rule 3. Wide: 8 + 44 + 8 + 3 = 63 (was 61).
+- **Portrait height stays 63px**: padding 8 + toggle 44 + padding 8 + rule 3. Wide: 8 + 44 + 8 + 3 = 63 (was 61). **v6.5:** padding 10 + 44 + 10 + 3 = **67** in both (D92, D95).
 - Short landscape: unchanged, 44px, no rule, not sticky, transparent over the page.
 - Wide header contents: brand, tagline, then the theme tabs at the right (icons plus words).
 
@@ -621,7 +632,7 @@ The violet root chip on the dark card is 3.14:1 as a shape, and it keeps its 2px
 **Settings toggle and summary button (D64).** Both: `background: transparent`, no `backdrop-filter`, no box border, `border-bottom: 1.5px solid var(--control-border)`, `border-radius: 0`, the chevron in `--muted`. The Settings toggle: `height: 44px`, `padding: 2px 0 2px 4px` (two lines are 20.4 + 16.8px). The summary button: `height: 44px`, one serif line. Their accessible names, behaviour and the chevron's rotation are unchanged (AC64, AC66).
 
 **Cards and chips (D65).**
-- `.controls`, `.board-card`: `border-radius: 4px; border: 1px solid var(--border); box-shadow: none; background: var(--surface)`. Padding unchanged (portrait board card `4px 8px`; short landscape board card none).
+- `.controls`, `.board-card`: `border-radius: 4px; border: 1px solid var(--border); box-shadow: none; background: var(--surface)`. Padding unchanged (portrait board card `4px 8px`; short landscape board card none). **v6.5:** radius `--card-radius` (10px) for both and the panel; the board card has `--card-shadow` and new padding; short landscape has a board card from 700px wide (D92–D99, §7h).
 - Short-landscape panel: radius 4px, 1px `--border`, `box-shadow: var(--shadow)`. The panel close ✕: 44×44, transparent, no border, `--text`, hover `--surface-2`.
 - `.chip-dot`: no `background-image`, no `box-shadow`; mint fill with the `--chip-edge` 1px edge; root chips violet with the 2px `--root-ring`, radius 9px (≤ 25%). AC38's colours hold.
 
@@ -795,7 +806,7 @@ All new colours are custom properties. Light in `:root`, dark in `[data-theme="d
 
 **Raised plates (Export PDF, Settings toggle, summary button).** Shared rule: `border: 1px solid var(--border); background: linear-gradient(to bottom, var(--plate-top), var(--plate-bottom)); box-shadow: var(--plate-shadow); color: var(--text)`. `:active`: `box-shadow: var(--plate-pressed); transform: translateY(1px)`. Transition `box-shadow .12s, transform .12s`.
 - `#exportPdf`: `border-radius: 6px; padding: 0 12px`; text `--text` (was `--muted`); size, icon, label, accessible name and place as D67. About 80px wide (≤ 96, AC120). **v6.4:** border and text become `--accent`, label "Export PDF" at 14px, ≤ 128px wide (§7g, D87–D90).
-- `#settingsToggle`: `border-radius: 8px; padding: 2px 6px; gap: 4px; min-height: 44px` (D-B51; was 2px 10px / 8px in the draft) (was a fixed 44px height); the bottom rule goes into the plate border.
+- `#settingsToggle` (**v6.5:** padding `2px 4px`, D95): `border-radius: 8px; padding: 2px 6px; gap: 4px; min-height: 44px` (D-B51; was 2px 10px / 8px in the draft) (was a fixed 44px height); the bottom rule goes into the plate border.
 - `#summaryBtn` (short landscape): `border-radius: 8px; padding: 0 10px; min-height: 44px`, the same plate. (Not in the mockup; it is the Settings toggle's short-landscape twin, D64.)
 - Text on plates: light 15.52 (top) / 14.04 (bottom); dark 12.48 / 14.34. The pressed inset shadow covers the top 1–3px only.
 - The plate's `--border` edge (1.41 / 1.34) is decorative (**v6.4:** except on `#exportPdf`, whose brass border is ≥ 3:1, D91): a plate is identified by its text, as a text tab was. The 3:1 rule still applies to the field wells' bottom rule and to the focus ring.
@@ -1156,6 +1167,150 @@ Re-measured after the critic's review with `minmax(128px, 1fr)` (`scratchpad/v64
 
 CLAUDE.md's five, each in Light and Dark: 360×640, 390×844 (portrait and 844×390 landscape), 768×1024, 1440×900; plus 640×360 (panel) and 700×900 (narrowest wide).
 
+## 7h. v6.5: breathing room (D92–D99)
+
+**Scope.** CSS spacing, radius and one shadow; one line of the portrait fit in `geometry()` (D94). **Not changed:** colours other than the new `--card-shadow`, the board's drawing and markup rules (its size follows the fit), markers, controls and their sizes (apart from the Settings toggle's side padding, D95), text sizes, `fitText` and its targets, the fold, D37's latch, the short-landscape bar (44px) and panel (apart from its corner radius), the strip row and Export PDF (§7g), the move logic, the tunings and the PDF (bytes unchanged). One `render()` path, as before. Source: the mockup script `scratchpad/dir/room.js`, option "Soft"; measurements from a scratch copy, `scratchpad/v65m/fin2.html` (scripts `p.js`, `q.js`, `sh.js`, `sb.js`, `sa2.js`, `w.js`, `o3.js`, `m.js` there; `fin.html` is the pre-critic draft, equal to `fin2.html` in portrait and wide), test environment, Chromium, phone emulation for portrait and short landscape.
+
+### Tokens (D93)
+
+In `:root` (spacing: both themes); `--card-shadow` also in `[data-theme="dark"]`.
+
+| Token | Value | Used by |
+|---|---|---|
+| `--page-x` | `clamp(14px, 4vw, 18px)` (14.4 at 360, 15 at 375, 15.6 at 390, 17.2 at 430, 18 from 450) | body side padding and the full-bleed header's cancelling margins and side padding, portrait and wide |
+| `--header-y` | `10px` | header padding top (`calc(var(--header-y) + env(safe-area-inset-top))`, D99) and bottom, portrait and wide |
+| `--header-gap` | `12px` | portrait header margin-bottom (was 6px) |
+| `--card-radius` | `10px` | `.controls`, `.board-card`, the short-landscape panel (was 4px) |
+| `--board-pad-top` | `12px` | portrait board card top padding |
+| `--board-pad-portrait` | `var(--board-pad-top) clamp(8px, 3vw, 12px) 6px` | portrait board card (was `4px 8px`) |
+| `--fit-room` | `var(--board-pad-top)` (12px) | room the portrait fit leaves below the board (D94); tuned by overriding `--fit-room` itself (a custom property resolves `var()` where it is declared, so overriding `--board-pad-top` on the card alone does not move it) |
+| `--board-pad-wide` | `clamp(16px, 2vw, 24px)` | wide board card (was 16px; D97) |
+| `--app-max` | `1160px` | `.layout-wide .app` and `.layout-wide .header-inner` max-width (was 1240px) |
+| `--short-x` / `--short-y` | `18px` / `6px` | short-landscape body padding from 700px wide, each `max(…, env(safe-area-inset-…))` (was 8px / 8px; D96) |
+| `--short-gap` | `4px` | short-landscape bar-to-card gap from 700px wide (header margin-bottom; was 6px) |
+| `--board-pad-short` | `2px 10px` | short-landscape board card from 700px wide (was none; D96) |
+| `--card-shadow` | light `0 1px 3px rgba(0, 0, 0, .08)`; dark `0 1px 3px rgba(0, 0, 0, .4)` | `.board-card` wherever it is a card (D98) |
+
+### CSS (replacing values in place; no second rule for the same selector)
+
+```
+body { padding: max(12px, env(safe-area-inset-top)) max(var(--page-x), env(safe-area-inset-right))
+               max(12px, env(safe-area-inset-bottom)) max(var(--page-x), env(safe-area-inset-left)); }
+.layout-portrait .header, .layout-wide .header {
+  margin: calc(-1 * max(12px, env(safe-area-inset-top))) calc(-1 * max(var(--page-x), env(safe-area-inset-right)))
+          14px calc(-1 * max(var(--page-x), env(safe-area-inset-left)));
+  padding: calc(var(--header-y) + env(safe-area-inset-top)) max(var(--page-x), env(safe-area-inset-right))  /* D99 */
+           var(--header-y) max(var(--page-x), env(safe-area-inset-left)); }
+.layout-portrait .header { margin-bottom: var(--header-gap); }      /* the ONLY rule for this selector and property: delete
+                                                                       v6.4's dead 12px (≈ line 240) and edit the 6px (≈ line 625) */
+.layout-portrait .settings-toggle { padding: 2px 4px; }              /* D95, was 2px 6px */
+.controls, .board-card { border-radius: var(--card-radius); }        /* edit the existing rules; the panel is .controls */
+.board-card { box-shadow: var(--card-shadow); }                      /* was none */
+.layout-portrait .board-card { padding: var(--board-pad-portrait); }   /* --fit-room is read by geometry(), D94 */
+.layout-wide .app, .layout-wide .header-inner { max-width: var(--app-max); }   /* .app and .header-inner base rules keep 1240px for nothing else; set the value there */
+.layout-wide .board-card { padding: var(--board-pad-wide); }
+@media (min-width: 700px) {                                          /* D96: width only, never height */
+  .layout-short { padding: max(var(--short-y), env(safe-area-inset-top)) max(var(--short-x), env(safe-area-inset-right))
+                           max(var(--short-y), env(safe-area-inset-bottom)) max(var(--short-x), env(safe-area-inset-left)); }
+  .layout-short .header { margin-bottom: var(--short-gap); }
+  .layout-short .board-card { padding: var(--board-pad-short); background: var(--surface);
+                              border: 1px solid var(--border); box-shadow: var(--card-shadow); }
+}
+```
+
+The v6.4 `.layout-short .board-card { padding: 0; background: none; border: 0; box-shadow: none }`, `.layout-short { padding: 8px … }` and `.layout-short .header { margin-bottom: 6px }` rules stay as the base for short layouts under 700px wide; the media block overrides them (the same selectors with a media condition, not a second unconditional rule). The builder may arrange the selectors differently if the computed values are the same. The short-landscape panel's `top: max(8px, …)`, width and max-height are unchanged; its radius follows `--card-radius`.
+
+### Portrait fit (D94)
+
+In `geometry()`, replacing `const avail = fitHeight() - app.els.header.offsetHeight - 6 - 8 - 4 - 66;`:
+
+```
+const cardCS = getComputedStyle(E.boardCard);                 // pinned once in setup(): E.boardCard = document.querySelector('.board-card')
+const above = parseFloat(getComputedStyle(E.header).marginBottom) + parseFloat(cardCS.borderTopWidth) + parseFloat(cardCS.paddingTop);
+const room = parseFloat(cardCS.getPropertyValue('--fit-room'));   // breathing room kept below the board (D94)
+const avail = fitHeight() - E.header.offsetHeight - above - room - 66;
+```
+
+`app.fitChrome = [above, room]` is recorded for the tests. Read after `fitText` (as `offsetHeight` already is), so it costs no extra forced layout. The collapsed fold and `.app`'s portrait gap are 0, so nothing else sits between the header and the card.
+
+**Measured (defaults unless noted; `F` = the 15-fret length; gap = visible bottom − board bottom).**
+
+| Viewport | Header v6.4 → v6.5 | m v6.4 → v6.5 | F v6.4 → v6.5 | Spacing | Gap below board | Result |
+|---|---|---|---|---|---|---|
+| 360×640 | 63 → 67 | 27 → **25** | 466 → 445 | equal | 7 → 12 | fits |
+| 375×548 | 63 → 67 | 24 → 24 | 420 → 420 | equal | page scrolls, as in v6.4: the board's bottom is 54px below the fold (v6.4: 36px; +4 header, +6 gap, +8 card top) | fallback |
+| 390×664 | 63 → 67 | 28 → **27** | 489 → 467 | equal | 7 → 12 | fits |
+| 390×750 | 63 → 67 | 32 → 32 | — | equal | 7 → 12 | fits |
+| 390×844 | 63 → 67 | 32 → 32 | 665 → 642 | blend → **equal** (D35: the blend no longer fits at m 32) | 7 → 12 | fits |
+| 430×740 | 63 → 67 | 32 → **31** | — | equal | 7 → 12 | fits |
+| 390×1200 | 63 → 67 | 32 → 32 | — | blend | — | fits |
+| 360×640 stress | 72 → 76 | 26 → 25 | — | equal | 7 → 12 | fits |
+| 390×664 stress | 73 → 77 | 27 → 26 | — | equal | 7 → 12 | fits |
+| 390×844 stress | 73 → 77 | 32 → 32 | — | equal | 7 → 12 | fits |
+| 375×548 stress | 73 → 77 | 24 → 24 | — | equal | page scrolls (64px; v6.4 46px) | fallback |
+
+Labels stay ≥ 12px bold (12px at 360×640 and 390×664, 14px at 390×844); every fret space ≥ m + 4. The 24px floor and the fallback are unchanged. With the card collapsed and the defaults, the gaps around the board at 360×640 are: viewport edge to card 14.4px, card edge to board 11.8px (1px border + 10.8px padding; the fret-number gutter is inside the board), header bottom to card 12px, card top to board 13px, board bottom to visible bottom 12px. **Derived, not hard-coded** (360×640): with the card's top padding forced to 20px, v6.4's constant overruns the screen by 9px; D94 gives `above` 33, m 25 and still leaves 12px below the board. With `--fit-room: 20px`, D94 gives m 25 and leaves 20px. **Side room** (viewport edge to the board's edge, through the card): 21 → 27px at 360, 21 → 30px at 390, 23 → 32px at 430. **The card's bottom edge** is below the fold in portrait, as v6.4's was: the scale strip and Export PDF sit under the board inside the card, one scroll away (D67), so on the first screen the card reads as a frame on three sides with 12px of room under the board.
+
+**D37.** Unchanged: the latch holds `Hv`; the spacing is read on every geometry pass, so a spacing change by a breakpoint re-fits on the next render with no growth of the latched height. The geometry key still decides rebuilds (D24).
+
+### Header (D95)
+
+Six ways of keeping line 1 on one line at 360×640 were measured on the scratch copy (`m.js`); header height with the defaults / stress state:
+
+| Option | Logo from the left edge at 360 | Header 360 | Lines' box 360 | Line 1 at 390 |
+|---|---|---|---|---|
+| Soft as mocked | 14.4 | **77** / 91 (line 1 wraps) | 149.7 | 15px |
+| Header side 12px below 376px | 12 (no extra room at 360) | 67 / 76 | 154.5 | 15px |
+| Brand and header gaps 8 → 6px | 14.4 | 67 / 76 | 153.7 | 15.5px |
+| Header side 14px + gap 6px | 14 | 67 / 76 | 152.5 | 15px |
+| Brand 17 → 16px | 14.4 | 67 / 76 | 155.7 | 15.5px |
+| **Toggle padding 6 → 4px (chosen)** | **14.4** | **67 / 76** | **153.7** | **15.5px (= v6.4)** |
+
+**Safe-area top (D99):** with a 47px top inset (computed, not emulated: Chromium's test build cannot set `env()` insets) the header is 47 + 10 + 44 + 10 + 3 = 114px (v6.4 `max(8px, 47px)`: 102px) and the board is fitted to what is left; with no inset (Safari's browser UI) it is 67px.
+
+Measured with the chosen option: logo left and toggle right are both `--page-x` from the viewport edge (14.4 / 15 / 15.6 / 17.2px at 360 / 375 / 390 / 430); the toggle's top is 10px below the header's top; the toggle is 183.7 / 197.5 / 211.3 / 248.1px wide. Wide: brand left = board card left = 18px at 768, 132.5px at 1440 (header and column share `--app-max`).
+
+### Short landscape (D96)
+
+Measured at Safari-like landscape heights (bars showing) and at the full-screen sizes, phone emulation, defaults. "Page scroll" is `scrollHeight − innerHeight`; "board bottom" is `#boardSvg`'s bottom edge from the viewport's top.
+
+| Viewport | Look | m v6.4 → v6.5 | Page scroll v6.4 / v6.5 | Board scroll | Board bottom v6.4 / v6.5 | Board from the sides |
+|---|---|---|---|---|---|---|
+| 844×340 | card | 32 → 32 | **16 / 16** (v6.4 already scrolls) | 0 | 348 / 347 | 8 → 29 |
+| 844×365 | card | 32 → 32 | 0 / 0 | 0 | 348 / 347 | 8 → 29 |
+| 932×380 | card | 32 → 32 | 0 / 0 | 0 | 348 / 347 | 8 → 29 |
+| 844×390 | card | 32 → 32 | 0 / 0 | 0 | 348 / 347 | 8 → 29 |
+| 812×375 | card | 32 → 32 | 0 / 0 | 0 | 348 / 347 | 8 → 29 |
+| 700×340 | card | 32 → 29 | 16 / 16 | 0 | 348 / 347 | 8 → 29 |
+| 667×330 | v6.4 (under 700 wide) | 29 → 29 | **26 / 26** (v6.4 already scrolls) | 0 | 348 / 348 | 8 |
+| 640×360 | v6.4 (under 700 wide) | 28 → 28 | 0 / 0 | 0 | 348 / 348 | 8 |
+
+From 700px wide: the bar's top is 6px from the viewport's top (was 8), the card's top 4px below the bar (was 6), the board 3px inside the card (1px border + 2px), the card's bottom at 350 (2px below v6.4's board bottom), the card's left edge 18px from the viewport's. Total height is identical to v6.4 (6 + 44 + 4 + 1 + 2 + 290 + 2 + 1 + 6 = 8 + 44 + 6 + 290 + 8 = 356px), so every page-scroll value equals v6.4's. With AC9's 47px side insets at 844×390 and 844×340 the board still fits its width with m 32 and no board scroll (page scroll 0 / 16, as v6.4). **640×360 cannot take the card:** its 15 frets at 34px already use the whole 624px, so it keeps v6.4's layout exactly. The Soft mockup's values (10px body, `6px 10px` card) would have added 18px: 844×365 would scroll 9px and 844×340 34px. The open panel is unchanged at 844×390, 844×340, 932×380 and 640×360 (rect, internal scroll 12 / 62 / 22 / 42px, Export button 17px in, 121.9px wide) except its 10px corners. On the card the landscape fret numbers and pegs sit on `--surface` instead of the page grain: fret numbers 6.36 / 7.24 (were grain worst 5.19 / 5.73).
+
+### Wide (D97)
+
+| Viewport | m v6.4 → v6.5 | Card padding | Chip rows (defaults / 7 / 8 chips / stress) | Export clear of the last chip |
+|---|---|---|---|---|
+| 1440×900 | 36 → 36 | 24 | 1 / 1 / 1 / 1 (= v6.4) | 246.5 / 194.5 / 168.5 px |
+| 1180×820 | 36 → 36 | 23.6 | 1 / 1 / 1 / 1 | ≥ 153 |
+| 1024×768 | 36 → 36 | 20.5 | 1 / 1 / 1 / 1 | ≥ 75 |
+| 768×1024 | 31 → **30** | 16 | 1 / 1 / 1 / 1 (= v6.4) | 33 / 18.1 / 18.1 / 18.1 |
+| 700×900 | 28 → 28 | 16 | 1 / 2 / 2 / 2 (= v6.4) | 18.1 / 37 / 37 / 37 |
+
+At 700×900 the board already scrolled inside its own container in v6.4 (by 19px); now by 31px (AC5 allows it). No page overflow anywhere. Header 67px.
+
+### Strip row and Export PDF
+
+Portrait: the button's right edge stays on the strip row's right edge (now 11.8–13px inside the card's border, was 9px); its top 13px below the row's top; the title's box ends 14.1px left of it; no chip overlaps it; the title is on one line (360, 390, 430 wide; defaults, stress, 8 chips). Wide: D90's grid is unchanged; the status line still moves nothing (AC171's check reruns). Short landscape: in the panel, unchanged.
+
+### Contrast and other modes
+
+No text or control colour changes; every text pair keeps its background (the only move is short-landscape fret numbers from the page onto the card, which raises them). The shadow is decorative. Forced colours drop the shadow; the 1px border stays. Reduced motion: nothing new moves. Safe areas: every new side value is `max(value, env(…))`, so notches and the home bar still win; the header's top is `calc(10px + inset)` (D99). The PDF is untouched (AC164's hashes stand).
+
+### Test sizes
+
+CLAUDE.md's five, each in Light and Dark: 360×640, 390×844 (portrait and 844×390 landscape), 768×1024, 1440×900; plus 375×548, 390×664, 390×750, 430×740 (fit); 844×340, 844×365, 932×380, 667×330, 700×340, 812×375 and 640×360 (D96, Safari-like landscape heights); and 700×900 (narrowest wide).
+
 ## 8. Fret count: 15
 
 - 12 frets cut off pentatonic boxes that start at frets 10–12.
@@ -1177,6 +1332,7 @@ CLAUDE.md's five, each in Light and Dark: 360×640, 390×844 (portrait and 844×
 9. **v6.1:** soft depth (domed markers, wells, a brass tab key, raised plates) and text that shrinks, then wraps. (M)
 10. **v6.2:** warm brass-gold notes and garnet roots that match the chrome and the neck, on screen and in the PDF. (S)
 11. **v6.4:** a brass-outlined "Export PDF" button that reads as a button. (S)
+12. **v6.5:** "Soft" breathing room: page margins, a roomier header and the board in a padded, rounded card, with the portrait fit derived from the computed spacing. (S)
 
 **Backlog (ranked):**
 
@@ -1707,7 +1863,79 @@ Unless a test says otherwise, v6.4 tests run in Chromium from `file://` with `lo
      - **Screenshots.** Before (the v6.3 build) and after Playwright screenshots at the five sizes, Light and Dark (portrait also with the card expanded, short landscape with the panel open), as `docs/screenshots/v6.4-compare-*.png`; close crops at 2× of the strip row at 1440×900, 768×1024 (8 chips), 390×844 and 360×640, and of the button in the open panel at 844×390 and 640×360, Light and Dark; crops of the rest, hover, pressed and keyboard-focus states at 1440×900, Light and Dark, and of the forced-colours rendering. `docs/sample-export.pdf` is not regenerated (the PDF is unchanged; AC173 checks its hash).
      - **iPhone check (manual, user).** In Safari, Light and Dark: the button under the board reads "Export PDF" on one line in brass, looks pressable, shows no hover ring after a tap, gives a visible press, and still opens the share sheet; the "Scale notes" title beside it in portrait is clear of it; the brass border looks even and clearly visible at the phone's 3× density (Chromium computes it as 1px; WebKit's drawing is unverified).
 
+**v6.5: breathing room (D92–D99, §7h)**
+
+Unless a test says otherwise, v6.5 tests run in Chromium from `file://` with `localStorage` cleared, at §7h's test sizes, in Light and Dark; portrait sizes and short landscape use phone emulation (`isMobile`, `hasTouch`; D-B51); portrait with the card collapsed. "Defaults", "stress state" (C# Melodic minor (ascending), Open G sus4), "7 chips" and "8 chips" are as in the v6.4 ACs. "The v6.4 build" is commit `b154644` (`git show b154644:index.html`); the builder saves it to the scratchpad and captures its baselines before any edit (AC179, AC182, AC184). Lengths are CSS px, ±0.5 unless stated.
+
+176. **Tokens.**
+     - `getComputedStyle(document.documentElement)` gives `--page-x`, `--header-y`, `--header-gap`, `--card-radius`, `--board-pad-top`, `--board-pad-portrait`, `--fit-room`, `--board-pad-wide`, `--app-max`, `--short-x`, `--short-y`, `--short-gap`, `--board-pad-short` with §7h's values (resolved), the same in Light and Dark; `--card-shadow` is §7h's light value under Light and its dark value under Dark.
+     - A static check of the `<style>`: `--card-shadow` is declared in both `:root` and `[data-theme="dark"]`; no `rgb(`, `rgba(`, `#hex` or `hsl(` literal appears outside the two token blocks (AC11's rule, rerun); none of the new spacing values is written as a literal in a layout rule (each rule uses the token).
+     - **One rule per property** (CSSOM walk over `document.styleSheets`, media rules included with their condition): exactly one style rule whose selector is `.layout-portrait .header` sets `margin-bottom`, and its value is `var(--header-gap)`; no other unconditional rule sets `margin-bottom` on a selector matching only the portrait header; the header's computed `margin-bottom` in portrait is 12px. The same walk finds one unconditional rule each for `.layout-portrait .board-card` padding and `.layout-wide .board-card` padding.
+177. **Portrait room.** At 360×640, 375×548, 390×664, 390×844 and 430×740, defaults, Light and Dark:
+     - the brand's logo `svg` left edge and the Settings toggle's right edge (from the viewport's right) both equal `--page-x` resolved (14.4 / 15 / 15.6 / 15.6 / 17.2); the board card's left and right edges equal it too;
+     - the toggle's top is 10px below the header's top; the header's computed `padding-top` is `calc(10px + env(safe-area-inset-top))` as authored (static check) and 10px resolved; `header.offsetHeight` is **67**; the toggle is ≥ 44px tall and its computed padding is `2px 4px`;
+     - the board card's top is 12px below the header's bottom; `#boardSvg`'s top is 13px below the card's top (1px border + 12px); its left is 1px + `clamp(8px, 3vw, 12px)` inside the card; the card computes `border-radius` 10px and `box-shadow` `--card-shadow`;
+     - no horizontal overflow (AC5).
+178. **Portrait fit (D94).** Collapsed, both themes:
+     - Defaults: (header, m) = (67, 25) at 360×640, (67, 24, page scrolls, equal spacing, every fret space 28 ±1) at 375×548, (67, 27) at 390×664, (67, 32) at 390×750, (67, 32, equal) at 390×844, (67, 31) at 430×740, (67, 32, blend) at 390×1200. Stress state: (76, 25) at 360×640, (77, 24, page scrolls) at 375×548, (77, 26) at 390×664, (77, 32) at 390×844.
+     - Wherever it fits (every case above except 375×548): `scrollY` 0, `#boardWrap`'s bottom ≤ `innerHeight − 12` and > `innerHeight − 12 − 17` (the fit leaves the 12px room, and not more than one marker step plus the 16px per-step rounding), the fret-15 slots fully in the viewport, every fret space ≥ m + 4, labels ≥ 12px bold, and m equals `mEq` from D94's formula with the measured header (AC72's method).
+     - `app.fitChrome` is `[25, 12]` in portrait. A static check finds `E.boardCard` assigned once in `setup()` and no `querySelector('.board-card')` inside `geometry()`.
+     - **Derived, not hard-coded** (each in a fresh page at 360×640, then `app.fitLatch = null; render()`): a style tag `.layout-portrait .board-card { padding-top: 20px }` gives `app.fitChrome` `[33, 12]`, m 25 and a 12px gap below the board; `:root { --fit-room: 20px }` gives `[25, 20]`, m 25 and a 20px gap; a header `margin-bottom` of 20px gives `above` 33 and the board's top fully visible.
+     - **D37:** AC70's latch checks rerun: shrinking `visualViewport` height re-fits, growing it by < 150px does not; a `<select>` with focus or a zoom ≠ 1 blocks the shrink.
+179. **Header text (D95).** At the defaults, the stress state and 8 chips, both themes: `#stLine1` and `#stLine2` compute the same font size and line count as in the v6.4 build at 360×640, 390×664, 390×844 and 430×740, with two exceptions: at 375×548 (defaults) and 412×915 (8 chips) line 1 may be 0.5px smaller. At 360×640 with the defaults, line 1 is on one line and `.st-lines` is ≥ 151px wide. The portrait header is exactly 4px taller than the v6.4 build's in every case (63 → 67, 72 → 76, 73 → 77). The brand is 17px on one line (AC161).
+180. **Short landscape (D96).** Phone emulation, defaults and stress state, both themes.
+     - **Safari-like heights.** At 844×340, 844×365, 932×380, 700×340, 812×375 and 844×390 (card) and at 667×330 and 640×360 (no card): `document.documentElement.scrollHeight − innerHeight` equals the v6.4 build's at the same size and state (expected with the defaults: 16, 0, 0, 16, 0, 0, 26, 0), and `#boardSvg`'s bottom is ≤ the v6.4 build's + 0.5; `#boardWrap` never scrolls sideways; m is 32 everywhere from 812 wide, 29 at 700×340 and 667×330, 28 at 640×360.
+     - **With the card** (≥ 700px wide): the body computes padding 6px top and bottom and 18px left and right; `.header` margin-bottom 4px; the bar is 44px with its top 6px from the viewport's; `.board-card` computes padding `2px 10px`, a 1px solid `--border` border, background `--surface`, radius 10px and `--card-shadow`; its left edge is 18px from the viewport's; `#boardSvg` is 29px from each side and 3px below the card's top.
+     - **Without it** (< 700px wide): body padding 8px, header margin-bottom 6px, `.board-card` padding 0 with no border, background or shadow, and `#boardSvg`'s `outerHTML` equals the v6.4 build's (defaults and stress) at 640×360 and 667×330.
+     - AC9's 47px side-inset check passes at 844×390 (no scroll, m 32) and at 844×340 (no board scroll; page scroll 16, as v6.4).
+     - Panel open at 844×390, 844×340, 932×380 and 640×360: the panel's rect, its `scrollHeight − clientHeight` and `#exportPdf`'s offset and width equal the v6.4 build's; its `border-radius` is 10px; AC171's short-landscape checks pass.
+181. **Wide (D97).** Both themes:
+     - `.app` and `.header-inner` compute `max-width: 1160px`; at 1440×900 the board card is 1160px wide and centred (left 132.5), and the brand's left equals the card's left; the body's side padding is 18px at 768 and 1440; the header is 67px.
+     - `.board-card` padding: 16px at 700×900 and 768×1024, 24px at 1440×900 (and `2vw` between, e.g. 20.48px at 1024×768); radius 10px; `--card-shadow`.
+     - m: 36 at 1440×900 and 1024×768, 30 at 768×1024, 28 at 700×900. No page overflow (AC5).
+     - Chip rows equal the v6.4 build's at 700×900, 768×1024 and 1440×900 for the defaults, 7 chips, 8 chips and the stress state; every chip sharing the button's vertical span ends ≥ 11px left of it; AC171's "status shown" invariance passes.
+182. **Rebuild discipline and stability.** AC43 (theme change: no SVG mutation), AC75 (no rebuild on key, scale, tuning, label, spelling or fold changes) and AC139's stability check (≤ 2 renders, second with zero fit writes) pass at 390×844 and 360×640. Opening and closing the portrait card keeps `#layer-board` and the geometry key (D36). The header's `ResizeObserver` and `--header-h` follow the 67px header (`scroll-padding-top` ≥ 67 + 8).
+183. **Strip row and Export PDF.** Portrait at 360×640, 390×844 and 430×740 (collapsed and expanded; defaults, stress, 8 chips): `#exportPdf`'s right edge is within 1px of `.strip-row`'s; its top within 16px of the row's top; `.strip-title`'s box ends ≥ 8px left of it and is on one line; no `.chip` overlaps it. AC172's status-line alignment passes at 1440×900, 768×1024, 390×844 and 844×390 (panel). AC167, AC168 and AC170 pass unchanged.
+184. **Nothing else changed.**
+     - Every colour token other than the new `--card-shadow`, every `.field`, tab, peg, select and plate computed style (other than the toggle's side padding) equals the v6.4 build's; `fitText`'s targets keep their max and min (AC137).
+     - The PDF: the defaults' Letter and A4 bytes equal §19's sizes and SHA-256 hashes; file names as AC163.
+     - The only script change is in `geometry()`'s portrait branch (and the `E.boardCard` reference in `setup()`); the pre-paint script is byte-identical to the v6.4 build's.
+     - axe-core: no serious or critical violations at the five sizes plus 844×340 and 640×360, Light and Dark (portrait collapsed and expanded, short landscape with the panel open), and with `forcedColors: 'active'` at 1440×900 and 390×844. AC123's text walk passes (short-landscape fret numbers now on `--surface`).
+     - Reduced motion: no new transition or animation (AC14).
+185. **Amended ACs, per suite** (the builder makes exactly these edits before running the suites; v6.4 copies kept as `*.v64.js`; every other check runs as it is):
+     - **`ac4.js`** — AC70: expected m `390x664` 28 → **27**, `430x740` 32 → **31** (`390x750` stays 32); the "board bottom ≤ `innerHeight`" check becomes "≤ `innerHeight − 12` (±1)". The latch check's `m664 === 28` and `mFocused === 28` (≈ line 128–129) become **27**. AC72: unchanged (equal spacing at the four sizes, blend at 390×1200 with m 32). AC71 unchanged.
+     - **`ac6.js`** — AC117: the "toggle ≥ 185px at 360×640" check becomes "`.st-lines` ≥ 151px and `#stLine1` on one line with the defaults". AC118 (≈ line 241): portrait and wide `r.h === 63` → **67**; short stays 44. AC119 (≈ lines 249, 257): card and panel `borderRadius === '4px'` → **'10px'**; `.controls` keeps `boxShadow === 'none'`; `.board-card` expects `--card-shadow` (resolved per theme) instead of `none`, except on short landscape under 700px wide (no box). AC122 (≈ lines 362–369): drop the `#boardSvg` comparison with v6.1 and replace the fit values with AC178's (m 27 at 390×664, 31 at 430×740, 25 at 360×640; 24 and scrolling at 375×548).
+     - **`ac61.js`** — AC139 (≈ lines 398–418): `hh === 63` → **67**, and the stress bound `s.hh − 63 ≤ 18` → `s.hh − 67 ≤ 18`; the geometry key is compared with the same run's defaults key (taken before the stress change), not with the v6 baseline `k6.key`. AC147 (≈ line 609): `wantH` 63 → **67** for portrait and wide; 44 for short.
+     - **`ac62.js`** — AC150 (≈ line 143): the `#boardSvg` `outerHTML` comparison with the v6.1 baseline runs only at 640×360 (it is no longer equal at the other sizes, because the board's geometry changed on purpose); the colour checks of AC150 stay.
+     - **`ac63.js`** — AC161 (≈ line 160): `expect` becomes `{ '360x640-def': [67, 25], '390x844-def': [67, 32], '390x664-def': [67, 27], '375x548-def': [67, 24], '360x640-stress': [76, 25], '390x844-stress': [77, 32], '390x664-stress': [77, 26] }`; the toggle-width check becomes AC117's new one; the wide header (≈ line 186) 63 → **67**. AC162 (≈ line 200): the `#boardSvg` comparison with v6.2 runs only at 640×360.
+     - **`ac64.js`** — AC171 portrait: header and m from AC178 (the `base64` portrait baselines no longer apply). AC173 (≈ line 233): the `#boardSvg` comparison with v6.3 runs only at 640×360; its call into `ac4.js` (≈ line 255) uses the amended `ac4.js`.
+     - **`ac.js`, `ac3.js`, `ac5.js`, `hov61.js`, `axe5.js`, `axe6.js`**: no change expected (AC5, AC9, AC47–AC50 and the PDF checks hold as written); fixed only if one turns out to hard-code 63px, 4px radius, a v6.4 marker size or the 6/8/4 fit constants, and that is recorded in the build notes.
+     - In SPEC terms: AC70, AC117, AC118, AC119, AC122, AC139, AC147, AC150, AC161, AC162, AC171 and AC173 are amended as above; AC71, AC72, AC5, AC9, AC10, AC50, AC120 and AC167–AC172 (apart from AC171's portrait values) are not.
+186. **Regression and process.**
+     - All existing suites pass with only the AC185 amendments: `ac.js`, `ac3`–`ac6`, `ac61.js`, `hov61.js`, `ac62.js`, `ac63.js`, `ac64.js`, `axe5.js`, `axe6.js` (including forced colours), in `/tmp/claude-0/s/924926543015/scratchpad/`. **Builder work, before running them** (keep the v6.4 copies as `*.v64.js`): `ac4.js` (AC70, AC72), `ac6.js` (AC117–AC119), `ac61.js` (AC139, AC147), `ac63.js` (AC161, AC162), `ac64.js` (AC171, AC173) take the AC185 values; the rest run as they are and are fixed only if one hard-codes 63px, 4px radius, a v6.4 marker size or the 6/8/4 fit constants. A new `ac65.js` covers AC176–AC184, plus no console errors and no network requests. If a suite is missing, the builder rebuilds the checks it needs from the ACs as written and says so in the build notes. AC35's and AC65's known headless timing flakes are rerun, not ignored.
+     - **Screenshots.** Before (the v6.4 build) and after Playwright screenshots at the five sizes, Light and Dark (portrait also with the card expanded, short landscape with the panel open), as `docs/screenshots/v6.5-compare-*.png`; also 844×340, 932×380 and 640×360 (D96: card at Safari-like heights, and the no-card look), 360×640 and 390×844 in the stress state, and 2× crops of the portrait header at 360×640 and 390×844 and of the board card's corners at 390×844 and 1440×900 (Light and Dark, to judge the radius and the dark shadow). `docs/sample-export.pdf` is not regenerated (AC184 checks its hash).
+     - **iPhone check (manual, user).** In Safari, portrait and landscape, Light and Dark: margins visible round the logo, the Settings toggle and the board; on a 390-wide or larger iPhone, all 15 frets on screen in portrait without scrolling with the bars expanded; **on an iPhone SE / 8 (375×548 visible with the bars) the page still scrolls in portrait to reach the last frets, exactly as in v6.4** (by about 18px more); the toggle's first line on one line at the defaults in Iowan Old Style; in landscape with the bars showing, the board in its card with room at the sides and no more scrolling than v6.4 (none on a 390-tall iPhone unless v6.4 scrolled too); the notch and home bar still clear of the board; the card's shadow faint but present in Dark; added to the Home Screen, the header's content sits 10px below the status bar.
+
 ## 11. Open Questions
+
+**v6.5: no blocking questions.** The user chose "Soft" and "Keep 15 frets on screen" (D92). The critic's review is applied (D96, D99, D94's `--fit-room`, AC176's single-rule check, AC185's per-suite list).
+
+**v6.5: what the user should know** (stated plainly, also in AC186's iPhone check):
+- **iPhone SE / 8 in portrait still scrolls**, exactly as in v6.4: with Safari's bars showing (375×548) the 15 frets don't fit even at the 24px minimum marker, so the page scrolls to the last frets, now by about 18px more (54px instead of 36px). Every 390-wide or larger iPhone fits all 15 frets on one screen.
+- **In portrait the card's bottom edge is below the fold**, as before: the scale notes and Export PDF sit under the board inside the card, one scroll away. On the first screen the card frames the board on three sides, with 12px of room under the board.
+- **Side room in portrait** (screen edge to the board) grows from about 21px to 27–32px (27 at 360 wide, 30 at 390, 32 at 430).
+- **Landscape on an iPhone:** the board gets its card and 29px of room at each side (was 8px) from 700px wide, and the page is exactly as tall as in v6.4, so it scrolls no more than before: not at all with 356px of visible height or more (e.g. 844×365 on a 390-tall iPhone with the bars showing); 16px at 844×340, exactly as v6.4 (D96).
+
+**v6.5: decided in this draft, not asked** (tell us if any is wrong):
+- **The header is 4px taller (63 → 67px)**, because Soft's header has 10px above and below the toggle instead of 8px, as in the mockup. Keeping 8px would keep 63px and cost the board nothing at the measured sizes (the markers are the same either way), but the logo and toggle would get room only at the sides. Under a status bar (Home Screen web app) the 10px is added below it (D99).
+- **To keep "A · Minor pentatonic" on one line at 360px wide, the Settings toggle's text moves 2px closer to its own border** (side padding 6 → 4px, D95), rather than narrowing the page margin round the header, shrinking the brand, or tightening the logo and brand gaps. Five alternatives were measured (§7h).
+- **Landscape trades a little vertical room for side room (D96):** the bar sits 6px from the top (was 8) and 4px above the card (was 6), and the card has only 2px inside it above and below the board, so the card costs no height. The mockup's 10px / 6px would have made a 390-tall iPhone scroll in landscape.
+- **Landscape phones under 700px wide keep today's edge-to-edge board** (640×360, iPhone SE's 667×375): the 15 frets need every pixel of width there.
+- **Tablets get a little less card padding than desktop** (16px at 768, rising to 24px at 1200+, D97), so a 768px tablet loses 1px of marker size instead of 2 and the 8-note scales keep one row of chips.
+- **All cards get 10px corners**, the settings card and the landscape panel included, not only the board card as in the mockup (D93).
+- **The board card's faint shadow is on in every layout that has the card, and a little stronger in Dark** (the mockup's value is invisible on the dark page, D98).
+- **At 390×844 the frets become evenly spaced** (D35): with 23px less height the slightly realistic spacing no longer fits at the full 32px marker size, and a full-size marker wins over realism, as decided in v4. Phones with about 860px of visible height or more (measured: blend at 390×860, equal at 390×856) still get it.
+- **Markers in portrait shrink by 1–2px at most:** 27 → 25 at 360×640, 28 → 27 at 390×664, 32 → 31 at 430×740; unchanged at 390×844 and 390×750 (§7h).
 
 **v6.4: no blocking questions.** The user chose "A · Brass outline" and the label "Export PDF" (D87).
 
