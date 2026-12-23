@@ -727,12 +727,14 @@ select.peg {
 /* =====================================================================
    LAYOUT: SHORT LANDSCAPE (height < 500px)
    The header doubles as a 44px summary bar; controls open as a panel.
+   The bottom padding does not reserve the home-indicator inset (D101): only the card's edge and the
+   non-interactive fret numbers sit near it, and the board is fitted to the visible height (D102).
    ===================================================================== */
 .layout-short {
   padding:
     max(8px, env(safe-area-inset-top))
     max(8px, env(safe-area-inset-right))
-    max(8px, env(safe-area-inset-bottom))
+    8px
     max(8px, env(safe-area-inset-left));
 }
 .layout-short .app { gap: 6px; max-width: none; }
@@ -751,7 +753,7 @@ select.peg {
     padding:
       max(var(--short-y), env(safe-area-inset-top))
       max(var(--short-x), env(safe-area-inset-right))
-      max(var(--short-y), env(safe-area-inset-bottom))
+      var(--short-y)
       max(var(--short-x), env(safe-area-inset-left));
   }
   .layout-short .header { margin-bottom: var(--short-gap); }
@@ -773,8 +775,9 @@ select.peg {
   left: 50%;
   transform: translateX(-50%);
   width: min(560px, calc(100vw - 24px));
-  max-height: calc(100vh - 16px);
-  max-height: calc(100dvh - 16px);
+  /* keeps its bottom edge, and every control scrolled inside it, above the home-indicator inset (D106) */
+  max-height: calc(100vh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)));
+  max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)));
   overflow-y: auto;
   box-shadow: var(--shadow);
 }
@@ -1014,6 +1017,7 @@ const TUNINGS = [
 const TUNING_GROUPS = '6/6/7/4/4/3/11'; // checked by selfTest (AC80)
 
 const FRETS = 15;
+const SHORT_S_MIN = 40; // landscape string spacing floor (SPEC D104; the user chose 40px pegs, option b)
 const SINGLE_INLAYS = [3, 5, 7, 9, 15];
 const DOUBLE_INLAY = 12;
 const STRONG_FRETS = [3, 5, 7, 9, 12, 15];
@@ -1185,6 +1189,7 @@ const app = {
   boardKey: '',
   fitLatch: null,
   fitChrome: null,              // [above, room] the portrait fit last subtracted (D94; read by the tests)
+  fitShort: null,               // { chrome, avail, S, R } of the last short-landscape fit (D106; read by the tests)
   slots: [],
   blendPos: null,
   equalPos: null,
@@ -1302,9 +1307,21 @@ function setup() {
   };
   // Width/orientation changes re-render on the next frame; height-only changes
   // (Safari's bars, keyboard, native pickers) are debounced past the bar animation (SPEC D37).
-  let lastWidth = window.innerWidth, heightTimer = 0;
+  // 400ms after a width change (a rotation) the latch is cleared and the fit re-read once, so a height
+  // reported mid-rotation cannot leave an undersized board that the regrow rule would keep (D105).
+  let lastWidth = window.innerWidth, heightTimer = 0, rotateTimer = 0;
   const onResize = () => {
-    if (window.innerWidth !== lastWidth) { lastWidth = window.innerWidth; schedule(); return; }
+    if (window.innerWidth !== lastWidth) {
+      lastWidth = window.innerWidth; schedule();
+      clearTimeout(rotateTimer);
+      rotateTimer = setTimeout(() => {
+        // Same guards as the latch (D37): never re-read while a native picker is open or the page is pinch-zoomed.
+        const vv = window.visualViewport, zoomed = vv && Math.abs(vv.scale - 1) > 0.01;
+        const pickerOpen = document.activeElement && document.activeElement.tagName === 'SELECT';
+        if (!zoomed && !pickerOpen) { app.fitLatch = null; schedule(); }
+      }, 400);
+      return;
+    }
     if (computeLayout() !== app.layout) { clearTimeout(heightTimer); schedule(); return; } // e.g. portrait ↔ short
     clearTimeout(heightTimer);
     heightTimer = setTimeout(schedule, 350);
@@ -1327,8 +1344,8 @@ function setup() {
     new ResizeObserver(() => {
       const hh = E.header.offsetHeight;
       document.documentElement.style.setProperty('--header-h', app.layout === 'short' ? '0px' : hh + 'px');
-      // The portrait fit subtracts the header (SPEC §7); re-fit if it changes (text zoom, wrap).
-      if (hh !== lastHH) { if (lastHH !== -1 && app.layout === 'portrait') schedule(); lastHH = hh; }
+      // The portrait and short-landscape fits subtract the header (SPEC §7, D102); re-fit if it changes (text zoom, wrap).
+      if (hh !== lastHH) { if (lastHH !== -1 && app.layout !== 'wide') schedule(); lastHH = hh; }
     }).observe(E.header);
     // Fit targets re-fit when their box width changes (SPEC §7d "When"); heights are ignored.
     const fitW = new Map();
@@ -1450,19 +1467,34 @@ function geometry(layout) {
   } else {
     const short = layout === 'short';
     g.TC = 56;
-    g.S = short ? 44 : 48;
+    g.S = 48;
+    if (short) {
+      // Fit to the latched visible height (D102, D105): trim the fret-number row first (26 -> 20), then the
+      // string spacing (44 -> SHORT_S_MIN); never larger than v6.5. Chrome comes from the computed styles (D94).
+      const px = v => parseFloat(v) || 0;
+      const bodyCS = getComputedStyle(document.body), cardCS = getComputedStyle(app.els.boardCard);
+      const chrome = px(bodyCS.paddingTop) + px(bodyCS.paddingBottom)
+        + app.els.header.offsetHeight + px(getComputedStyle(app.els.header).marginBottom)
+        + px(cardCS.borderTopWidth) + px(cardCS.borderBottomWidth) + px(cardCS.paddingTop) + px(cardCS.paddingBottom);
+      const avail = Math.floor(fitHeight()) - chrome;
+      g.S = Math.max(SHORT_S_MIN, Math.min(44, Math.floor((avail - 20) / 6)));
+      g.R = Math.max(20, Math.min(26, avail - 6 * g.S));   // fret-number row
+      app.fitShort = { chrome, avail, S: g.S, R: g.R };
+    }
     g.O = short ? 40 : 50;
     const mBase = short ? 32 : 36; // 28px floor applies when frets are narrow (e.g. 640x360)
     const fixed = g.TC + g.O + g.N + g.endPad;
     g.F = Math.min(Math.max(wrapW - fixed, 0), 1100);
-    g.m = Math.max(28, Math.min(mBase, Math.floor(g.F / FRETS) - 6));
+    // Short: markers follow S so neighbouring strings' markers keep >= 10px between them (D103).
+    g.m = Math.max(28, Math.min(mBase, short ? g.S - 10 : mBase, Math.floor(g.F / FRETS) - 6));
     if (g.F * blendMin >= g.m + 6) g.pos = blend;
     else {
       g.pos = app.equalPos;
       if (g.F / FRETS < g.m + 6) g.F = FRETS * (g.m + 6); // board scrolls inside its container
     }
     g.width = fixed + g.F;
-    g.height = 6 * g.S + 26;
+    g.R = g.R || 26;
+    g.height = 6 * g.S + g.R;
   }
   g.A = g.O + g.N + g.F + g.endPad; // total length along the neck
   g.fontMin = g.fontMin || 13;
@@ -1574,7 +1606,7 @@ function boardSvg(g) {
     const cls = STRONG_FRETS.includes(f) ? 'fnum strong' : 'fnum';
     let x, y, anchor;
     if (g.portrait) { [x, y] = [g.gutter - 8, g.head + M.center(f)]; anchor = 'end'; }
-    else { [x, y] = [g.TC + M.center(f), B + 15]; anchor = 'middle'; }
+    else { [x, y] = [g.TC + M.center(f), B + g.R / 2 + 2]; anchor = 'middle'; }
     parts.push(`<text class="${cls}" x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}" dominant-baseline="central" font-size="14">${f}</text>`);
   }
 
@@ -1847,9 +1879,10 @@ function render() {
     const ac = M.across(i);
     if (g.portrait) {
       const w = Math.max(44, g.S - 4);
-      Object.assign(peg.style, { left: (g.gutter + ac - w / 2) + 'px', top: '1px', width: w + 'px' });
+      Object.assign(peg.style, { left: (g.gutter + ac - w / 2) + 'px', top: '1px', width: w + 'px', height: '', minHeight: '' });
     } else {
-      Object.assign(peg.style, { left: '0px', top: (ac - 22) + 'px', width: (g.TC - 6) + 'px' });
+      const h = Math.min(44, g.S);   // one peg per string, edge to edge, centred on it (D104)
+      Object.assign(peg.style, { left: '0px', top: (ac - h / 2) + 'px', width: (g.TC - 6) + 'px', height: h + 'px', minHeight: h + 'px' });
     }
   });
 
