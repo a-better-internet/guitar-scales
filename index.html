@@ -93,7 +93,26 @@
   --chip-root-lo: rgba(0, 0, 0, .22);
   --chip-shadow: 0 1px 2px rgba(0, 0, 0, .25);
 
-  --header-h: 63px;
+  /* Breathing room (SPEC §7h, D92-D100). Spacing tokens are the same in both themes;
+     --card-shadow and --divider are colours, so the dark block sets them again. */
+  --page-x: clamp(14px, 4vw, 18px);              /* page side margin, portrait and wide */
+  --header-y: 10px;                              /* header padding above (after any safe-area inset, D99) and below */
+  --header-gap: 12px;                            /* portrait: header to board card */
+  --card-radius: 10px;                           /* every card: controls, board, short-landscape panel */
+  --board-pad-top: 12px;
+  --board-pad-portrait: var(--board-pad-top) clamp(8px, 3vw, 12px) 6px;
+  --fit-room: var(--board-pad-top);              /* room the portrait fit leaves below the board (D94); override this token itself to tune, as a plain px length */
+  --board-pad-wide: clamp(16px, 2vw, 24px);      /* D97 */
+  --app-max: 1160px;                             /* wide column and header content */
+  --short-x: 18px;                               /* short landscape from 700px wide (D96) */
+  --short-y: 6px;
+  --short-gap: 4px;
+  --board-pad-short: 2px 10px;
+  --divider-x: clamp(10px, calc(10px + (100vw - 360px) * 4 / 70), 14px);   /* portrait brand/toggle divider room (D100) */
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, .08);  /* board card (D98) */
+  --divider: rgba(140, 122, 102, .55);           /* --control-border at 55% (D100) */
+
+  --header-h: 67px;
   color-scheme: light;
 }
 
@@ -131,6 +150,8 @@
   --plate-bottom: #1d1611;
   --plate-shadow: 0 1px 2px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
   --plate-pressed: inset 0 1px 3px rgba(0, 0, 0, .5);
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, .4);   /* .08 is invisible on #15100c (D98) */
+  --divider: rgba(143, 122, 98, .5);             /* --control-border at 50% (D100) */
 
   color-scheme: dark;
 }
@@ -153,9 +174,9 @@ body {
   min-height: 100dvh;
   padding:
     max(12px, env(safe-area-inset-top))
-    max(12px, env(safe-area-inset-right))
+    max(var(--page-x), env(safe-area-inset-right))
     max(12px, env(safe-area-inset-bottom))
-    max(12px, env(safe-area-inset-left));
+    max(var(--page-x), env(safe-area-inset-left));
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 16px;
   line-height: 1.4;
@@ -185,7 +206,7 @@ button, select, input { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .app {
-  max-width: 1240px;
+  max-width: var(--app-max);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -211,7 +232,7 @@ button, select, input { font: inherit; color: inherit; }
   align-items: center;
   gap: 12px;
   min-height: 44px;
-  max-width: 1240px;
+  max-width: var(--app-max);
   margin: 0 auto;
 }
 
@@ -224,20 +245,19 @@ button, select, input { font: inherit; color: inherit; }
   z-index: 5;
   margin:
     calc(-1 * max(12px, env(safe-area-inset-top)))
-    calc(-1 * max(12px, env(safe-area-inset-right)))
+    calc(-1 * max(var(--page-x), env(safe-area-inset-right)))
     14px
-    calc(-1 * max(12px, env(safe-area-inset-left)));
-  padding:
-    max(8px, env(safe-area-inset-top))
-    max(12px, env(safe-area-inset-right))
-    8px
-    max(12px, env(safe-area-inset-left));
+    calc(-1 * max(var(--page-x), env(safe-area-inset-left)));
+  padding:                      /* the top room sits below any safe-area inset (D99) */
+    calc(var(--header-y) + env(safe-area-inset-top))
+    max(var(--page-x), env(safe-area-inset-right))
+    var(--header-y)
+    max(var(--page-x), env(safe-area-inset-left));
   background: var(--header-glass);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
   border-bottom: 3px double var(--border); /* the "printed page" rule */
 }
-.layout-portrait .header { margin-bottom: 12px; }
 .layout-short .header { margin-bottom: 6px; }
 .layout-short .header-inner { max-width: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -362,13 +382,13 @@ button, select, input { font: inherit; color: inherit; }
    ===================================================================== */
 .controls {
   display: grid;
-  grid-template-columns: minmax(220px, 2fr) minmax(110px, 1fr) minmax(200px, 2fr) auto auto;
+  grid-template-columns: minmax(250px, 3fr) minmax(96px, 1fr) minmax(220px, 2.4fr) auto auto; /* v6.5 D-B75: more room for long tuning names in the narrower column */
   align-items: end;
   gap: 14px 22px;
   padding: 16px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--card-radius);
   box-shadow: none;
 }
 
@@ -478,8 +498,8 @@ option, optgroup { background-color: var(--surface); color: var(--text); -webkit
   padding: 16px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 4px;
-  box-shadow: none;
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);   /* faint lift, decorative; the border is the edge (D98) */
 }
 
 .board-wrap {
@@ -622,20 +642,29 @@ select.peg {
    LAYOUT: PORTRAIT PHONE  (portrait and width < 700px, SPEC D2)
    ===================================================================== */
 .layout-portrait .app { gap: 0; }
-.layout-portrait .header { margin-bottom: 6px; }
-.layout-portrait .header .brand { font-size: 17px; gap: 8px; }   /* 17px keeps "Stringshift" within the v6.2 budget (SPEC D84) */
-.layout-portrait .header-inner { gap: 8px; }
+.layout-portrait .header { margin-bottom: var(--header-gap); }
+/* The brand ends in a hairline divider with --divider-x of room either side (D100); the divider runs the
+   header's content height. The name is 15px up to 375 wide, 17px from 390, so the toggle keeps its width. */
+.layout-portrait .header .brand {
+  font-size: clamp(15px, calc(15px + (100vw - 375px) * 2 / 15), 17px);
+  gap: 8px;
+  align-self: stretch;
+  padding-right: var(--divider-x);
+  margin-right: var(--divider-x);
+  border-right: 1px solid var(--divider);
+}
+.layout-portrait .header-inner { gap: 0; }
 
 /* Settings toggle: a raised plate, at least 44px tall; grows if a line wraps (SPEC §7d, D74) */
 .layout-portrait .settings-toggle {
   display: flex;
   align-items: center;
-  gap: 4px;                     /* 4px gap, 6px sides (§7d said 8 / 10): D-B51 */
+  gap: 4px;                     /* 4px gap (D-B51), 4px sides (v6.5, D95) */
   flex: 1 1 auto;
   min-width: 0;
   min-height: 44px;
   margin-left: auto;
-  padding: 2px 6px;
+  padding: 2px 4px;
   border-radius: 8px;
   text-align: left;
   cursor: pointer;
@@ -672,7 +701,7 @@ select.peg {
 .layout-portrait .controls .theme-seg .seg-opts { display: flex; }
 .layout-portrait .field-labels .seg-opts,
 .layout-portrait .field-spelling .seg-opts { display: flex; }
-.layout-portrait .board-card { padding: 4px 8px; }
+.layout-portrait .board-card { padding: var(--board-pad-portrait); }   /* geometry() reads the top padding (D94) */
 /* Strip row in portrait: the title takes its own line, Export PDF sits at its right end. */
 .layout-portrait .strip-row { position: relative; margin-top: 10px; padding-bottom: 6px; }
 /* The title line keeps 136px clear at its right for the Export PDF button (a margin, so the title's box never sits under
@@ -682,6 +711,11 @@ select.peg {
 .layout-short .theme-seg .seg-text { display: none; }
 .layout-short .theme-seg label > span { padding: 0; }
 .seg-opts svg { display: block; flex: none; }
+
+/* =====================================================================
+   LAYOUT: WIDE (SPEC D97: 16px card padding up to 800px wide, 24px from 1200px)
+   ===================================================================== */
+.layout-wide .board-card { padding: var(--board-pad-wide); }
 
 /* Medium-width horizontal layouts: wrap controls onto two rows */
 @media (max-width: 1180px) {
@@ -710,6 +744,24 @@ select.peg {
 .layout-short .board-card { padding: 0; background: none; border: 0; box-shadow: none; }
 .layout-short .board-wrap { padding: 0; }
 .layout-short .board-inner svg { filter: none; }
+/* From 700px wide the board gets its card, paid for by 2px less body padding and bar gap, so the page is
+   exactly as tall as without it (D96: width only, never height; under 700 wide the rules above stand). */
+@media (min-width: 700px) {
+  .layout-short {
+    padding:
+      max(var(--short-y), env(safe-area-inset-top))
+      max(var(--short-x), env(safe-area-inset-right))
+      max(var(--short-y), env(safe-area-inset-bottom))
+      max(var(--short-x), env(safe-area-inset-left));
+  }
+  .layout-short .header { margin-bottom: var(--short-gap); }
+  .layout-short .board-card {
+    padding: var(--board-pad-short);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--card-shadow);
+  }
+}
 
 .layout-short .controls { display: none; }
 .layout-short.panel-open .controls {
@@ -1132,6 +1184,7 @@ const app = {
   pegs: [],
   boardKey: '',
   fitLatch: null,
+  fitChrome: null,              // [above, room] the portrait fit last subtracted (D94; read by the tests)
   slots: [],
   blendPos: null,
   equalPos: null,
@@ -1190,6 +1243,7 @@ function setup() {
    'settingsToggle', 'controlsFold', 'stLine1', 'stLine2', 'themeField', 'themeLegend',
    'exportPdf', 'exportStatus', 'stripRow', 'presetVal', 'keyVal', 'scaleVal'].forEach(id => { E[id] = $(id); });
   app.fit = FIT_TARGETS.map(t => ({ node: t.id ? $(t.id) : document.querySelector(t.sel), max: t.max, key: null }));
+  E.boardCard = document.querySelector('.board-card'); // pinned once: geometry() reads its spacing (D94)
   E.themeHome = E.themeField.parentNode; // header slot used outside portrait
 
   // Tuning presets, grouped
@@ -1370,7 +1424,13 @@ function geometry(layout) {
     g.N = 8;
     g.endPad = 4;
     g.S = Math.max(44, Math.floor((wrapW - g.gutter) / 6));
-    const avail = fitHeight() - app.els.header.offsetHeight - 6 - 8 - 4 - 66;
+    // Spacing above the board and the room left below it come from the computed styles, never constants (D94).
+    const cardCS = getComputedStyle(app.els.boardCard);
+    const above = parseFloat(getComputedStyle(app.els.header).marginBottom) + parseFloat(cardCS.borderTopWidth) + parseFloat(cardCS.paddingTop);
+    const roomTok = parseFloat(cardCS.getPropertyValue('--fit-room'));
+    const room = Number.isNaN(roomTok) ? parseFloat(cardCS.paddingTop) : roomTok;   // breathing room kept below the board; --fit-room must be a plain px length (calc/clamp are not resolved here), else the card's top padding is used
+    app.fitChrome = [above, room];
+    const avail = fitHeight() - app.els.header.offsetHeight - above - room - 66;
     const mMax = Math.min(32, g.S - 10);
     const mEq = Math.min(mMax, Math.floor((avail - 60) / 16));
     if (mEq >= 24) {
