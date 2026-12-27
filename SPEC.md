@@ -2750,3 +2750,11 @@ Other review notes:
 **Open.** It is not checked on the user's Android phone. The header bar stays 44px, so the header takes a slightly larger share of the screen than in desktop-site mode.
 
 **Test run.** All suites pass: ac, ac3, ac4, ac5, ac6, ac61, ac62, ac63 7/7, ac64, ac65 12/12, ac66 9/9, hov61, axe5, axe6. ac63 needed two reruns. The first run failed AC160, and the second failed AC160, AC162 and AC65. These are the known timing flakes; the geometry values matched in every run, and the third run passed 7/7.
+## v7.1: white PDF page (D110)
+- **Request:** "The export PDF pages should have a white background, it would be a waste of ink to print 'off white'".
+- **Change:** `INK.page` and `INK.open` (the open-string column, the same colour) go from `#fbf8f2` to `#ffffff`. The fretboard face stays `#f3ede3`: it marks the board's area.
+- **Results:**
+  - The page corner renders `(255, 255, 255)`.
+  - Letter is now 80,725 B, `sha256 dd4373ac00bf1ed9…` (was 80,779 B, `f577d90b…`).
+  - `docs/sample-export.pdf` is regenerated.
+  - **Open:** A4's hash is not yet re-measured. The test suites that pin the PDF hashes (AC164, AC173, AC184, AC193) need the new values.

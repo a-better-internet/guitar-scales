@@ -22,9 +22,9 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> /XObject << /MkN 14 0 R /MkR 15 0 R >> >> /Contents 8 0 R >>
 endobj
 8 0 obj
-<< /Length 23993 >>
+<< /Length 23966 >>
 stream
-0.98 0.97 0.95 rg
+1 1 1 rg
 0 0 792 612 re f
 0.31 0.16 0.11 rg
 40 572 m 56 572 l
@@ -52,7 +52,7 @@ f
 49.04 562.59 50.19 561.44 51.6 561.44 c
 53.01 561.44 54.16 562.59 54.16 564 c h
 f
-0.98 0.97 0.95 rg
+1 1 1 rg
 44.72 570.48 m 46.96 570.48 l
 47.62 570.48 48.16 569.94 48.16 569.28 c
 48.16 567.04 l 48.16 566.38 47.62 565.84 46.96 565.84 c
@@ -135,7 +135,7 @@ f
 BT /F2 9 Tf 0 Tc 0 Tw 1 0 0 1 45 454.85 Tm (E) Tj ET
 0.95 0.93 0.89 rg
 64 282 692 192 re f
-0.98 0.97 0.95 rg
+1 1 1 rg
 64 282 32 192 re f
 0.83 0.77 0.68 rg
 234.07 378 m
@@ -857,7 +857,7 @@ BT /F1 12 Tf 3 Tr 75.54 Tz 0 Tc 0 Tw 1 0 0 1 167.1 130 Tm (b) Tj 0 Tr 100 Tz ET
 EMC EMC
 BT /F1 12 Tf 0 Tc 2 Tw 1 0 0 1 172.14 130 Tm (7) Tj ET
 0.42 0.35 0.28 rg
-BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 36 38 Tm (Made with Stringshift \267 18 Dec 2026) Tj ET
+BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 36 38 Tm (Made with Stringshift \267 27 Dec 2026) Tj ET
 0.42 0.35 0.28 rg
 BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 715.08 38 Tm (Page 1 of 2) Tj ET
 endstream
@@ -866,9 +866,9 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> /XObject << /MkN 14 0 R /MkR 15 0 R >> >> /Contents 10 0 R >>
 endobj
 10 0 obj
-<< /Length 53591 >>
+<< /Length 53564 >>
 stream
-0.98 0.97 0.95 rg
+1 1 1 rg
 0 0 792 612 re f
 0.31 0.16 0.11 rg
 38.67 573.33 m 49.33 573.33 l
@@ -896,7 +896,7 @@ f
 44.69 567.06 45.46 566.29 46.4 566.29 c
 47.34 566.29 48.11 567.06 48.11 568 c h
 f
-0.98 0.97 0.95 rg
+1 1 1 rg
 41.81 572.32 m 43.31 572.32 l
 43.75 572.32 44.11 571.96 44.11 571.52 c
 44.11 570.03 l 44.11 569.58 43.75 569.23 43.31 569.23 c
@@ -975,7 +975,7 @@ f
 BT /F2 9 Tf 0 Tc 0 Tw 1 0 0 1 45 504.85 Tm (E) Tj ET
 0.95 0.93 0.89 rg
 64 332 692 192 re f
-0.98 0.97 0.95 rg
+1 1 1 rg
 64 332 32 192 re f
 0.83 0.77 0.68 rg
 234.07 428 m
@@ -2663,13 +2663,13 @@ BT /F2 8 Tf 0 Tc 0 Tw 1 0 0 1 713.46 131 Tm (5) Tj ET
 BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 740.34 131 Tm (6) Tj ET
 EMC
 0.42 0.35 0.28 rg
-BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 36 38 Tm (Made with Stringshift \267 18 Dec 2026) Tj ET
+BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 36 38 Tm (Made with Stringshift \267 27 Dec 2026) Tj ET
 0.42 0.35 0.28 rg
 BT /F1 8 Tf 0 Tc 0 Tw 1 0 0 1 715.08 38 Tm (Page 2 of 2) Tj ET
 endstream
 endobj
 11 0 obj
-<< /Title <FEFF0053007400720069006E006700730068006900660074002000B7002000410020004D0069006E006F0072002000700065006E007400610074006F006E00690063002000B70020005300740061006E0064006100720064> /Creator (Stringshift) /Producer (Stringshift) /CreationDate (D:20261218093000) >>
+<< /Title <FEFF0053007400720069006E006700730068006900660074002000B7002000410020004D0069006E006F0072002000700065006E007400610074006F006E00690063002000B70020005300740061006E0064006100720064> /Creator (Stringshift) /Producer (Stringshift) /CreationDate (D:20261227175814) >>
 endobj
 12 0 obj
 << /ShadingType 3 /ColorSpace /DeviceRGB /Coords [-0.24 0.4 0 -0.24 0.4 1.5] /Extend [true true] /Function << /FunctionType 3 /Domain [0 1] /Bounds [0.35 0.75] /Encode [0 1 0 1 0 1] /Functions [<< /FunctionType 2 /Domain [0 1] /C0 [0.94 0.84 0.65] /C1 [0.9 0.73 0.42] /N 1 >> << /FunctionType 2 /Domain [0 1] /C0 [0.9 0.73 0.42] /C1 [0.89 0.71 0.37] /N 1 >> << /FunctionType 2 /Domain [0 1] /C0 [0.89 0.71 0.37] /C1 [0.69 0.55 0.29] /N 1 >>] >> >>
@@ -2702,15 +2702,15 @@ xref
 0000000426 00000 n 
 0000000524 00000 n 
 0000000719 00000 n 
-0000024765 00000 n 
-0000024961 00000 n 
-0000078606 00000 n 
-0000078894 00000 n 
-0000079358 00000 n 
-0000079826 00000 n 
-0000080077 00000 n 
+0000024738 00000 n 
+0000024934 00000 n 
+0000078552 00000 n 
+0000078840 00000 n 
+0000079304 00000 n 
+0000079772 00000 n 
+0000080023 00000 n 
 trailer
 << /Size 16 /Root 1 0 R /Info 11 0 R >>
 startxref
-80379
+80325
 %%EOF
