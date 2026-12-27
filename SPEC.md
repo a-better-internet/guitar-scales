@@ -2823,3 +2823,16 @@ These come from the `audit-ai-design-slop` review, at the user's request ("Fix t
 **Tests to update:**
 - hov61 and AC132 pin the old checked colours.
 - Any check of the footer text pins the old copy.
+
+## v7.3: rotation smoothness and a centred landscape board (D112)
+**1. Rotation.** The user reported "the transition between portrait and landscape is jerkier than before".
+- **Cause:** v7's springs and fades played while the page re-laid out for the new orientation: the 0.5s fold, the plates and the segment colours.
+- **Fix:** a width change adds `reflowing` to `<html>`, which suspends every transition and animation. The class is removed two frames after the 400ms post-rotation re-read (D105), so the page settles in one step and motion resumes afterwards.
+- Checked in Chromium: the class is on during the resize and gone after 700ms, with no errors. Not yet checked on a device.
+
+**2. Centring.** The user said the landscape board sat "slightly indented more to the right".
+- **Cause:** with `viewport-fit=cover`, Android (and iPhone) report a side safe-area inset only on the camera-cutout side, so the short layout padded that side alone.
+- **Fix:** both sides of the short layout, at both widths (`max(8px, …)` and `max(var(--short-x), …)`), now use the larger of the two insets.
+- With a simulated 40px left cutout: the gaps were 40/18 and are now 40/40 at 844×390 and 750×297. There is no horizontal overflow, and S is unchanged (44 and 35).
+
+**Tests:** ac66's AC191 pins the old padding rules. AC193's portrait scroll changes (183 vs 204) because the shorter v7.2 footer is one line. Both are expected and are to be updated along with the other v7 test amendments. axe5 is clean.

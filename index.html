@@ -745,9 +745,9 @@ select.peg {
 .layout-short {
   padding:
     max(8px, env(safe-area-inset-top))
-    max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-left), env(safe-area-inset-right))
     8px
-    max(8px, env(safe-area-inset-left));
+    max(8px, env(safe-area-inset-left), env(safe-area-inset-right));   /* v7.3: both sides take the larger inset, so the board stays centred when only the camera side has one */
 }
 .layout-short .app { gap: 6px; max-width: none; }
 .layout-short .tagline,
@@ -764,9 +764,9 @@ select.peg {
   .layout-short {
     padding:
       max(var(--short-y), env(safe-area-inset-top))
-      max(var(--short-x), env(safe-area-inset-right))
+      max(var(--short-x), env(safe-area-inset-left), env(safe-area-inset-right))
       var(--short-y)
-      max(var(--short-x), env(safe-area-inset-left));
+      max(var(--short-x), env(safe-area-inset-left), env(safe-area-inset-right));
   }
   .layout-short .header { margin-bottom: var(--short-gap); }
   .layout-short .board-card {
@@ -843,6 +843,8 @@ select.peg {
   .layout-short.panel-open .scrim { animation: fade-in .15s ease-out both !important; }
 }
 @keyframes fade-in { from { opacity: 0; } }
+/* v7.3: set for ~400ms after a width change (a rotation), so springs and fades don't play while the page re-lays out. */
+.reflowing *, .reflowing *::before, .reflowing *::after { transition: none !important; animation: none !important; }
 /* Solid chrome when the user asks for less transparency or more contrast (v7). */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .layout-portrait .header,
@@ -1344,13 +1346,17 @@ function setup() {
   let lastWidth = window.innerWidth, heightTimer = 0, rotateTimer = 0;
   const onResize = () => {
     if (window.innerWidth !== lastWidth) {
-      lastWidth = window.innerWidth; schedule();
+      lastWidth = window.innerWidth;
+      // v7.3: no transitions or animations while the layout re-flows for a rotation; they resume once it settles.
+      document.documentElement.classList.add('reflowing');
+      schedule();
       clearTimeout(rotateTimer);
       rotateTimer = setTimeout(() => {
         // Same guards as the latch (D37): never re-read while a native picker is open or the page is pinch-zoomed.
         const vv = window.visualViewport, zoomed = vv && Math.abs(vv.scale - 1) > 0.01;
         const pickerOpen = document.activeElement && document.activeElement.tagName === 'SELECT';
         if (!zoomed && !pickerOpen) { app.fitLatch = null; schedule(); }
+        requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('reflowing')));
       }, 400);
       return;
     }
