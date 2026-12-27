@@ -2799,3 +2799,12 @@ Branch `claude/apple-design-retool`, made from v6.7. Source: `.agents/skills/app
   - **Sampled before the motion settles:** AC67 (portrait fold), AC95, AC120, AC124, AC132, AC147, AC171, AC191 and AC193's panel rect (the landscape panel's entry animation), and AC168 (the hover ring on the spring's tail, 0.98px of 1px). AC173, AC178, AC183 and AC187 fail only because they run those suites inside them.
 - Against a scratch copy with the motion settled (`scratchpad/v7s/settled.html`: panel animation off, fold .2s, plates .12s), ac3, ac4 and ac61 pass in full, and ac6 fails only AC112's pinned alpha.
 - **Open:** amend these suites to wait for `--spring-dur` and expect the v7 values before this branch is merged.
+
+## v7.1: white PDF page (D110)
+- **Request:** "The export PDF pages should have a white background, it would be a waste of ink to print 'off white'".
+- **Change:** `INK.page` and `INK.open` (the open-string column, the same colour) go from `#fbf8f2` to `#ffffff`. The fretboard face stays `#f3ede3`: it marks the board's area.
+- **Results:**
+  - The page corner renders `(255, 255, 255)`.
+  - Letter is now 80,725 B, `sha256 dd4373ac00bf1ed9…` (was 80,779 B, `f577d90b…`).
+  - `docs/sample-export.pdf` is regenerated.
+  - **Open:** A4's hash is not yet re-measured. The test suites that pin the PDF hashes (AC164, AC173, AC184, AC193) need the new values.

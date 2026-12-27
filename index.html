@@ -1068,14 +1068,14 @@ const DEFAULTS = {
   controlsOpen: false, // portrait settings fold (SPEC D33)
 };
 
-/* PDF export data (SPEC §7a). Sizes in pt, colours from the v6 "PDF paper" palette (§7c, D68). */
+/* PDF export data (SPEC §7a). Sizes in pt, colours from the v6 "PDF paper" palette (§7c, D68). Page and open column are pure white (v7.1: no ink spent on the paper). */
 const PDF_PAPER = { letter: [792, 612], a4: [841.89, 595.28] };
 const LETTER_REGIONS = ['US', 'CA', 'MX', 'PH'];
 const PDF_MARGIN = 36;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const INK = {
-  page: '#fbf8f2', text: '#2a1d14', muted: '#6b5848', caption: '#7a4e12', hairline: '#ddd2c1',
-  face: '#f3ede3', open: '#fbf8f2', inlay: '#d3c4ad', wire: '#a08b75', string: '#7d6a58', nut: '#3d2e22',
+  page: '#ffffff', text: '#2a1d14', muted: '#6b5848', caption: '#7a4e12', hairline: '#ddd2c1',
+  face: '#f3ede3', open: '#ffffff', inlay: '#d3c4ad', wire: '#a08b75', string: '#7d6a58', nut: '#3d2e22',
   pill: '#ece3d4', note: '#e3b55f', noteEdge: '#7a4e12', noteText: '#2a1d14', root: '#9e2a3a',
   rootText: '#ffffff', wood: '#4e2a1b',
   // Marker shading (SPEC §7d, D75; v6.2 brass and garnet, D79): the screen dome composited over the base colours, opaque.
