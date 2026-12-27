@@ -2808,3 +2808,18 @@ Branch `claude/apple-design-retool`, made from v6.7. Source: `.agents/skills/app
   - Letter is now 80,725 B, `sha256 dd4373ac00bf1ed9…` (was 80,779 B, `f577d90b…`).
   - `docs/sample-export.pdf` is regenerated.
   - **Open:** A4's hash is not yet re-measured. The test suites that pin the PDF hashes (AC164, AC173, AC184, AC193) need the new values.
+
+## v7.2: audit fixes 1 and 2 (D111)
+These come from the `audit-ai-design-slop` review, at the user's request ("Fix the top two").
+
+**1. Footer.** The phrase "Strings numbered 1 (high) to 6 (low)" is removed. The pegs show note names, and the string numbers exist only in the pegs' screen-reader labels, so the text pointed at nothing on screen. The footer now reads "Square = root · Circle = scale note".
+
+**2. Selected segment.** The checked tab in Labels, Spelling and Theme is now a raised plate on the track instead of the filled brass key.
+- It uses the plate gradient and plate shadow, plus a 1px `--border` ring.
+- Its text is `--text` at weight 700. Contrast is the plate's, already AA, and axe6 is clean in 14 runs.
+- Forced-colours mode keeps Highlight.
+- The strong brass now marks actions only, such as Export PDF.
+
+**Tests to update:**
+- hov61 and AC132 pin the old checked colours.
+- Any check of the footer text pins the old copy.

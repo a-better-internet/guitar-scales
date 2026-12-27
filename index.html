@@ -378,9 +378,12 @@ button, select, input { font: inherit; color: inherit; }
   transition: color .15s, box-shadow .15s;
 }
 .seg-opts input:checked + span {
-  color: var(--on-accent);
-  background: linear-gradient(to bottom, var(--key-top) 0%, var(--accent) 55%, var(--key-bottom) 100%);
-  box-shadow: var(--key-shadow);
+  /* v7.2 (audit): a raised light tab on the track, not a filled brass key, so the current setting stops
+     outshouting the actions; the strong brass is kept for actions (Export PDF). */
+  color: var(--text);
+  font-weight: 700;
+  background: linear-gradient(to bottom, var(--plate-top), var(--plate-bottom));
+  box-shadow: var(--plate-shadow), 0 0 0 1px var(--border);
 }
 @media (hover: hover) { .seg-opts label:hover > input:not(:checked) + span { color: var(--text); } }
 .seg-opts input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -957,7 +960,7 @@ select.peg {
     </div>
   </main>
 
-  <footer class="footer">Square = root · Circle = scale note · Strings numbered 1 (high) to 6 (low)</footer>
+  <footer class="footer">Square = root · Circle = scale note</footer>
 </div>
 
 <script>
