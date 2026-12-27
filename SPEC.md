@@ -1,6 +1,8 @@
 # SPEC: Stringshift (guitar scale visualizer, v6.6; formerly "Neckmap")
 
-Status: **v6.6 built and reviewed.** v6.6 makes the short-landscape board fit the visible height on an iPhone in Safari, at the user's request ("the browser address bar makes landscape mode's fretboard not quite fit in a single screen. can we make it ever so slightly smaller so it fits"). **Cause, measured:** the short-landscape page is a fixed 356px tall (§7h D96), and on a real iPhone the body's bottom padding is `max(6px, env(safe-area-inset-bottom))` = the 21px home-indicator inset, so it is 371px against roughly 340–365px of visible height with Safari's bars showing (an estimate, not measured on a device): 6–31px of scroll. Chromium's emulation (inset 0) only ever showed the 356px. v6.6 (D101–D107): stop reserving the home-indicator strip in short landscape (only non-interactive fret numbers sit near it); fit the board to the latched visible height, read from the computed styles as D94 does for portrait, by trimming the fret-number row first (26 → 20px) and only then the string spacing; never larger than today. **Pegs:** the user chose option b (40px floor, §11): pegs may go below 44px tall in landscape, down to 40px, only when that is the only way to fit. The open panel now keeps clear of the home-indicator inset, and the fit is re-read once after a rotation settles (critic, v6.6). Portrait, wide and the PDF are unchanged. Spec in §7i; acceptance criteria AC188–AC197; preview `scratchpad/v66m/v66-preview.png`.
+Status: **v6.7 built (lean pass at the user's request: no screenshots, no spec/critic subagents).** v6.7 (D108) lowers the short-landscape floors so the board fits Android Chrome's landscape viewport in mobile mode, which on the user's phone leaves only about 297px of visible height (estimated from their screenshots), below v6.6's 326px minimum. The user asked for it to match the scale Chrome's "desktop site" mode gives.
+
+Previous status: v6.6 built and reviewed.
 
 v6.5 built and reviewed. v6.5 gives the layout breathing room, at the user's request ("The UI feels very crammed … add a border with a slight bit of breathing room around the fret board? Same with the 'Stringshift' logo and the button revealing the menu … I don't want to fill the screen 98-100% as it is right now"). From the mockup `docs/screenshots/room-options.png` the user chose **"Soft"** and **"Keep 15 frets on screen"** (D92–D99): wider page margins (14–18px), a roomier header (10px top and bottom, below any safe-area inset), the board in a padded card with 10px corners and a faint shadow in every layout that has room for it (landscape from 700px wide, at no extra height), a 1160px column on desktop, and a portrait fit that subtracts the new space exactly (read from the computed styles, not hard-coded), so all 15 frets still fit and the markers shrink by at most 2px. In the portrait header a thin vertical divider now separates the logo and name from the Settings toggle, with 10–14px of room on each side (D100; the user's "A · Divider" from `docs/screenshots/header-options.png`). **Departure from the mockup:** to keep the 67px header, the name is 15px below 390 wide (rising to 17px at 390), where the mockup kept a fixed 17px; and the room is 10–14px, not a fixed 14px. The board's drawing, markers, controls, text sizes (apart from the portrait name, 15px on phones up to 375 wide) and the PDF are unchanged, and the only new colour tokens are the card shadow and the divider. Spec in §7h; acceptance criteria AC176–AC187; open questions in §11. Approved by the user and built (build notes §21).
 
@@ -2710,3 +2712,41 @@ Other review notes:
 - **Alternative not taken:** sizing landscape from `100svh` instead of the latched height. That would make the board always small, even when Safari's bars are hidden, and it needs device checks.
 - **Retests:** ac65 12/12 and ac66 9/9 pass after the fixes.
 - **Final run after the fixes:** all suites pass: ac 34, ac3 13, ac4 14, ac5 21, ac6 16, ac61 17, ac62 9, ac63 7, ac64 9, ac65 12, ac66 9, hov61, axe5 8 runs, axe6 14 runs.
+
+
+## v6.7: Android Chrome landscape fit (D108)
+**Request.** The user sent two screenshots from an Android phone in Chrome, mobile mode and "desktop site" mode. In mobile mode the landscape board was cut off. They asked to "match the scale of the desktop screenshot". They also asked for less screenshot validation to save tokens, so this pass has no screenshots, mockups or spec/critic subagents.
+
+**Cause.** The visible height estimated from the screenshots is about 297 CSS px; the device pixel ratio is about 2.4, worked out from the 44px summary bar. That leaves avail 231, but `SHORT_S_MIN = 40` needs at least 260, so the page scrolled about 30px. Desktop-site mode is about 980px wide, so everything renders at about 0.77× physical size and the strings come out about 34 mobile-CSS-px apart.
+
+**D108 changes:**
+- `SHORT_S_MIN` goes from 40 to 32.
+- The short-layout marker floor goes from 28 to 22. Portrait and wide keep 28.
+- The pegs follow S, so they are `min(44, S)` and can be as small as 32px tall in landscape. The user's request extends the D104 exception they approved at 40px.
+- Labels stay at least 13px, and fret numbers stay 14px.
+- Nothing changes at any size where v6.6 already fitted, which is any visible height from 326px up.
+
+**Measured (Chromium, mobile emulation, file://):**
+
+| Viewport | S | R | m | Pegs | Scroll |
+|---|---|---|---|---|---|
+| 750×297 | 35 | 21 | 25 | 35 | 0 |
+| 780×290 | 34 | 20 | | | 0 |
+| 800×280 | 32 | 22 | 22 | | 0 |
+| 740×320 | 39 | | | | 0 |
+| 844×320 | 39 | 20 | 29 | | 0 (v6.6 scrolled 6px) |
+
+- The board fits down to about 278px of visible height.
+- 844×340 and up are unchanged.
+
+**Tests.** `ac66.js` is updated and the v6.6 copy is saved as `ac66.v66.js`:
+- SMIN is 32;
+- 844×320 now expects scroll 0;
+- 750×297 and 800×280 are added;
+- the marker invariant is now at least 22;
+- the 844×330 checks still expect S 40;
+- the diff check allows the D108 marker line.
+
+**Open.** It is not checked on the user's Android phone. The header bar stays 44px, so the header takes a slightly larger share of the screen than in desktop-site mode.
+
+**Test run.** All suites pass: ac, ac3, ac4, ac5, ac6, ac61, ac62, ac63 7/7, ac64, ac65 12/12, ac66 9/9, hov61, axe5, axe6. ac63 needed two reruns. The first run failed AC160, and the second failed AC160, AC162 and AC65. These are the known timing flakes; the geometry values matched in every run, and the third run passed 7/7.

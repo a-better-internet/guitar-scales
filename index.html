@@ -1017,7 +1017,7 @@ const TUNINGS = [
 const TUNING_GROUPS = '6/6/7/4/4/3/11'; // checked by selfTest (AC80)
 
 const FRETS = 15;
-const SHORT_S_MIN = 40; // landscape string spacing floor (SPEC D104; the user chose 40px pegs, option b)
+const SHORT_S_MIN = 32; // landscape string spacing floor (SPEC D104, D108: lowered from 40 so Android Chrome's ~300px landscape fits)
 const SINGLE_INLAYS = [3, 5, 7, 9, 15];
 const DOUBLE_INLAY = 12;
 const STRONG_FRETS = [3, 5, 7, 9, 12, 15];
@@ -1486,7 +1486,7 @@ function geometry(layout) {
     const fixed = g.TC + g.O + g.N + g.endPad;
     g.F = Math.min(Math.max(wrapW - fixed, 0), 1100);
     // Short: markers follow S so neighbouring strings' markers keep >= 10px between them (D103).
-    g.m = Math.max(28, Math.min(mBase, short ? g.S - 10 : mBase, Math.floor(g.F / FRETS) - 6));
+    g.m = Math.max(short ? 22 : 28, Math.min(mBase, short ? g.S - 10 : mBase, Math.floor(g.F / FRETS) - 6));   // D108: short floor 22
     if (g.F * blendMin >= g.m + 6) g.pos = blend;
     else {
       g.pos = app.equalPos;
