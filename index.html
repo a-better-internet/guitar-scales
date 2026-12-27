@@ -50,7 +50,8 @@
   --peg-text: #f3ede3;
   --fretnum: #6b5848;
   --fretnum-strong: #2a1d14;
-  --header-glass: rgba(243, 237, 227, .92);
+  --header-glass: rgba(243, 237, 227, .8);      /* v7: lighter material, content shows through the blur */
+  --glass-edge: rgba(255, 255, 255, .55);
   --shadow: 0 8px 24px rgba(42, 29, 20, .16);   /* short-landscape panel only */
   --scrim: rgba(42, 29, 20, .45);
   --chip-edge: #7a4e12;         /* brass alone is 1.79:1 on the card; same in both themes (SPEC D77) */
@@ -103,6 +104,10 @@
   --board-pad-portrait: var(--board-pad-top) clamp(8px, 3vw, 12px) 6px;
   --fit-room: var(--board-pad-top);              /* room the portrait fit leaves below the board (D94); override this token itself to tune, as a plain px length */
   --board-pad-wide: clamp(16px, 2vw, 24px);      /* D97 */
+  /* Motion (v7, apple-design): a critically damped spring (damping 1, response .35s), no overshoot.
+     CSS transitions start from the on-screen value, so every one of these can be reversed mid-way. */
+  --spring: linear(0, .075 5%, .227 10%, .39 15%, .536 20%, .656 25%, .75 30%, .821 35%, .873 40%, .911 45%, .938 50%, .957 55%, .971 60%, .98 65%, .986 70%, .991 75%, .994 80%, .996 85%, .997 90%, .998 95%, 1);
+  --spring-dur: .5s;
   --app-max: 1160px;                             /* wide column and header content */
   --short-x: 18px;                               /* short landscape from 700px wide (D96) */
   --short-y: 6px;
@@ -134,7 +139,8 @@
   --peg-text: #efe5d6;
   --fretnum: #b5a28b;
   --fretnum-strong: #efe5d6;
-  --header-glass: rgba(21, 16, 12, .92);
+  --header-glass: rgba(21, 16, 12, .8);
+  --glass-edge: rgba(255, 236, 210, .07);
   --shadow: 0 12px 32px rgba(0, 0, 0, .6);
   --scrim: rgba(8, 5, 3, .62);
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b5a28b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -254,9 +260,10 @@ button, select, input { font: inherit; color: inherit; }
     var(--header-y)
     max(var(--page-x), env(safe-area-inset-left));
   background: var(--header-glass);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
   border-bottom: 3px double var(--border); /* the "printed page" rule */
+  box-shadow: inset 0 -1px 0 var(--glass-edge); /* light catching the glass's lower edge (v7) */
 }
 .layout-short .header { margin-bottom: 6px; }
 .layout-short .header-inner { max-width: none; }
@@ -274,7 +281,7 @@ button, select, input { font: inherit; color: inherit; }
   font-size: 24px;
   font-weight: 700;
   font-style: italic;
-  letter-spacing: -.01em;
+  letter-spacing: -.015em;   /* display size: tighter tracking (v7) */
   white-space: nowrap;
 }
 .brand svg { flex: none; display: block; }
@@ -298,11 +305,13 @@ button, select, input { font: inherit; color: inherit; }
   background: linear-gradient(to bottom, var(--plate-top), var(--plate-bottom));
   box-shadow: var(--plate-shadow);
   color: var(--text);
-  transition: box-shadow .12s, transform .12s;
+  transition: box-shadow .3s var(--spring), transform .3s var(--spring);
 }
+/* Press feedback lands on the pointer-down frame (no transition in); the release springs back (v7). */
 .export-btn:active, .settings-toggle:active, .summary-btn:active {
   box-shadow: var(--plate-pressed);
   transform: translateY(1px);
+  transition-duration: 0s;
 }
 
 /* Short-landscape summary bar button: a plate, the Settings toggle's twin (SPEC D64, §7d). */
@@ -673,18 +682,18 @@ select.peg {
 .st-line1, .st-line2 { color: var(--text); }
 .st-line1 { font-family: var(--font-serif); font-size: 17px; font-weight: 700; }
 .st-line2 { font-size: 14px; font-weight: 500; }
-.st-chev { flex: none; color: var(--muted); transition: transform .2s ease; }
+.st-chev { flex: none; color: var(--muted); transition: transform var(--spring-dur) var(--spring); }
 .settings-toggle[aria-expanded="true"] .st-chev { transform: rotate(180deg); }
 
 .layout-portrait .controls-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows .2s ease;
+  transition: grid-template-rows var(--spring-dur) var(--spring);
 }
 .layout-portrait .controls-fold.open { grid-template-rows: 1fr; }
 .layout-portrait .controls-fold-inner { display: block; min-height: 0; overflow: hidden; }
 .layout-portrait .controls-fold-inner > .controls { margin-bottom: 10px; }
-.layout-portrait .controls-fold:not(.open) .controls { visibility: hidden; transition: visibility 0s linear .2s; }
+.layout-portrait .controls-fold:not(.open) .controls { visibility: hidden; transition: visibility 0s linear var(--spring-dur); }
 .layout-portrait .board-wrap { padding: 0; }
 .layout-portrait .board-inner svg { display: block; }
 .layout-portrait .footer { margin-top: 12px; }
@@ -780,13 +789,21 @@ select.peg {
   max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)));
   overflow-y: auto;
   box-shadow: var(--shadow);
+  transform-origin: 50% 0;
+  animation: sheet-in var(--spring-dur) var(--spring) backwards;
 }
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(.97); filter: blur(4px); }
+  to   { opacity: 1; transform: translateX(-50%); filter: none; }
+}
+@keyframes scrim-in { from { opacity: 0; } }
 .layout-short.panel-open .scrim {
   display: block;
   position: fixed;
   inset: 0;
   z-index: 10;
   background: var(--scrim);
+  animation: scrim-in .25s ease-out backwards;
 }
 .layout-short .panel-head {
   grid-column: 1 / -1;
@@ -796,7 +813,7 @@ select.peg {
   padding-bottom: 6px;
   border-bottom: 3px double var(--border);
 }
-.panel-head h2 { margin: 0; font-family: var(--font-serif); font-style: italic; font-weight: 700; font-size: 20px; }
+.panel-head h2 { margin: 0; font-family: var(--font-serif); font-style: italic; font-weight: 700; font-size: 20px; letter-spacing: -.01em; line-height: 1.15; }
 .layout-short .field-tuning { grid-column: 1 / -1; }
 .layout-short .controls .export-btn { grid-column: 1 / -1; justify-self: start; }
 .layout-short .controls .export-status { grid-column: 1 / -1; text-align: left; }
@@ -818,6 +835,18 @@ select.peg {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .export-btn:active, .settings-toggle:active, .summary-btn:active { transform: none; } /* pressed shadow only */
+  /* A gentle, non-vestibular equivalent: the short-landscape panel and scrim cross-fade, nothing moves (v7). */
+  .layout-short.panel-open .controls { animation: fade-in .15s ease-out both !important; }
+  .layout-short.panel-open .scrim { animation: fade-in .15s ease-out both !important; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+/* Solid chrome when the user asks for less transparency or more contrast (v7). */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .layout-portrait .header,
+  .layout-wide .header { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --border: var(--text); --divider: var(--text); }
 }
 </style>
 </head>

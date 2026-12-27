@@ -1,6 +1,8 @@
 # SPEC: Stringshift (guitar scale visualizer, v6.6; formerly "Neckmap")
 
-Status: **v6.7 built (lean pass at the user's request: no screenshots, no spec/critic subagents).** v6.7 (D108) lowers the short-landscape floors so the board fits Android Chrome's landscape viewport in mobile mode, which on the user's phone leaves only about 297px of visible height (estimated from their screenshots), below v6.6's 326px minimum. The user asked for it to match the scale Chrome's "desktop site" mode gives.
+Status: **v7 (apple-design craft) built on branch `claude/apple-design-retool`; awaiting the user's look on device.** The user asked to retool the UI with the installed `apple-design` skill and chose "Apple craft, keep the look": the luthier style, wood neck, brass and layout stay, and the skill's motion, material, typography and accessibility rules are applied (D109). A lean pass at the user's request: no screenshots, no spec/critic subagents.
+
+Previous status: v6.7 built (on `claude/sweet-cannon-a2gong`).
 
 Previous status: v6.6 built and reviewed.
 
@@ -2750,3 +2752,50 @@ Other review notes:
 **Open.** It is not checked on the user's Android phone. The header bar stays 44px, so the header takes a slightly larger share of the screen than in desktop-site mode.
 
 **Test run.** All suites pass: ac, ac3, ac4, ac5, ac6, ac61, ac62, ac63 7/7, ac64, ac65 12/12, ac66 9/9, hov61, axe5, axe6. ac63 needed two reruns. The first run failed AC160, and the second failed AC160, AC162 and AC65. These are the known timing flakes; the geometry values matched in every run, and the third run passed 7/7.
+
+
+## v7: Apple craft, keep the look (D109)
+Branch `claude/apple-design-retool`, made from v6.7. Source: `.agents/skills/apple-design/SKILL.md`, sections 1, 3, 4, 12, 14 and 15. The layout, geometry, colours (apart from the two glass tokens below), board drawing and PDF are unchanged.
+
+**1. Motion (§3 interruptibility, §4 springs).**
+- A new `--spring` token, a `linear()` easing that samples a critically damped spring (damping 1, response .35s, no overshoot), with `--spring-dur` .5s.
+- It drives the portrait settings fold, the Settings chevron and the plates' release.
+- CSS transitions start from the value on screen, so a fold reverses smoothly if the user taps again mid-way.
+
+**2. Press feedback (§1 response).**
+- Export PDF, the Settings toggle and the summary button go to their pressed state on the pointer-down frame: `:active` has `transition-duration: 0s`.
+- Releasing springs back over .3s.
+
+**3. Material (§12).**
+- The sticky header glass is now 80% opaque (was 92%), with `blur(20px) saturate(160%)` (was 14px and 140%), so the content scrolling under it shows through as a real material.
+- A 1px inset highlight along its lower edge uses the new token `--glass-edge`: light `rgba(255,255,255,.55)`, dark `rgba(255,236,210,.07)`.
+- The printed-page double rule stays, as part of the luthier look.
+
+**4. Materialize, don't just fade (§12).**
+- The short-landscape settings panel enters with opacity, scale .97 → 1, an 8px rise and blur 4px → 0, all on the spring. The scrim fades in over .25s.
+- Fill mode is `backwards`, so no `filter` or transform is left on the panel once it has settled; a leftover filter can soften text in Safari.
+- Closing stays instant, because the panel is shown and hidden with `display`.
+
+**5. Accessibility (§14).**
+- `prefers-reduced-motion`: everything still stops, but the landscape panel and scrim now cross-fade over .15s instead of appearing abruptly.
+- `prefers-reduced-transparency` or `prefers-contrast: more`: the header becomes the solid `--surface`, with no blur and no edge highlight.
+- `prefers-contrast: more`: `--border` and `--divider` become `--text`.
+
+**6. Typography (§15, size-specific tracking).**
+- Brand (24px display): −.015em (was −.01em).
+- Panel heading (20px): −.01em, line-height 1.15.
+- Small upper-case labels keep their positive .16em. Body text stays at 0.
+
+**Not taken from the skill:**
+- Gesture physics (§2, §5, §6 and §9): the app has no drag, swipe or sheet gestures, and adding them would be new features.
+- Sound and haptics (§13).
+- System font for the chrome (§15): the serif is part of the chosen look.
+- Scroll-edge fade instead of the divider: the double rule is part of the look.
+
+**Tests (v7), with the actual file unless noted:**
+- These pass: ac 34, ac62 9, hov61 and ac5 21 (with the motion settled). The accessibility scans are clean: axe5 8 runs and axe6 14.
+- These fail for intended reasons:
+  - **Pinned values:** AC39 and AC112 (glass alpha .92 → .8), AC74 (fold .2s → .5s), and AC184 and AC193 (token and diff comparisons against v6.4 and v6.5).
+  - **Sampled before the motion settles:** AC67 (portrait fold), AC95, AC120, AC124, AC132, AC147, AC171, AC191 and AC193's panel rect (the landscape panel's entry animation), and AC168 (the hover ring on the spring's tail, 0.98px of 1px). AC173, AC178, AC183 and AC187 fail only because they run those suites inside them.
+- Against a scratch copy with the motion settled (`scratchpad/v7s/settled.html`: panel animation off, fold .2s, plates .12s), ac3, ac4 and ac61 pass in full, and ac6 fails only AC112's pinned alpha.
+- **Open:** amend these suites to wait for `--spring-dur` and expect the v7 values before this branch is merged.
